@@ -23,7 +23,7 @@ public:
 	       const std::vector<boost::shared_ptr<SpectralDomain> >& Samp_grid,
 	       const std::vector<boost::shared_ptr<Time> >& Tm,
 	       const std::vector<boost::shared_ptr<SpectralRange> >& Rad);
-  %python_attribute(number_spectrometer, virtual int);
+  virtual int number_spectrometer() const;
   virtual DoubleWithUnit latitude(int i) const;
   void set_latitude(int i, const DoubleWithUnit& V);
   virtual DoubleWithUnit longitude(int i) const;

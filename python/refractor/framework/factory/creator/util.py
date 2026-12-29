@@ -18,6 +18,15 @@ def as_vector_string(string_vals):
         vec_str.push_back(str_val)
     return vec_str
 
+def clear_pressure(pressure):
+    """The pressure whose levels a profile is given at. With cloud handling the levels change when the cloud is
+    switched on, while a profile (temperature, VMR, aerosol) keeps the levels it was made with, so it is given the
+    clear pressure. What is calculated from the profiles for the radiative transfer takes the pressure itself."""
+
+    if isinstance(pressure, rf.PressureWithCloudHandling):
+        return pressure.pressure_clear
+    return pressure
+
 class ExtendedFormatter(Formatter):
     """An extended format string formatter
 
@@ -66,4 +75,5 @@ __all__ = [
     "ExtendedFormatter",
     "ObjectCapture",
     "as_vector_string",
+    "clear_pressure",
 ]

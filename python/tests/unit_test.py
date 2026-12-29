@@ -15,3 +15,10 @@ def test_number_divided_by_unit():
 def test_unit_divided_by_something_else_is_a_type_error():
     with pytest.raises(TypeError):
         rf.Unit("m") / "s"
+
+
+# A class with == and no hash can't be in a set or be a dictionary's key.
+# Origin: review pass 1, S27
+def test_unit_hash():
+    assert len({rf.Unit("m"), rf.Unit("m"), rf.Unit("s")}) == 2
+    assert {rf.Unit("m s^-1"): 1}[rf.Unit("m / s")] == 1

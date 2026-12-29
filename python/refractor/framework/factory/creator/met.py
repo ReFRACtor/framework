@@ -6,7 +6,7 @@ from .. import param
 import refractor.framework as rf
 
 class ValueFromMet(Creator):
-    "Extracts the surface pressure value from the attached meterological file"
+    "Extracts a field of the meteorological data, by its name"
 
     met = param.InstanceOf(rf.Meteorology)
     field = param.Scalar(str)

@@ -128,3 +128,22 @@ def test_solar_reference_spectrum_normalize_input():
     assert len(c.normalize_input("grid", grid, 4)) == 4
     with pytest.raises(param.ParamError, match="Unhandled"):
         c.normalize_input("grid", 5, 4)
+
+
+# Origin: review pass 1 of 2026-12, P23: the longer of the lists was cut, and a
+# missing doppler was replaced by a file name
+def test_solar_model_different_lengths(lam, tmp_path):
+    a = build(creator.solar_model.SolarAbsorptionTable, solar_data_file=solar_file, num_channels=3)
+    c = build(creator.solar_model.SolarContinuumTable, solar_data_file=solar_file, num_channels=2)
+    with pytest.raises(param.ParamError, match="differ"):
+        build(creator.solar_model.SolarAbsorptionAndContinuum, doppler=doppler(lam), absorption=a, continuum=c)
+    fname = tmp_path / "a.dat"
+    write_solar_file(fname)
+    with pytest.raises(param.ParamError, match="more solar_data_files"):
+        build(creator.solar_model.SolarReferenceSpectrumAsciiFile, solar_data_files=[str(fname)] * 3,
+              doppler=doppler(lam)[:2], domain_units="nm", range_units="W / m^2 / micron", num_channels=3)
+    grid = rf.ArrayWithUnit_double_1(np.linspace(750.0, 780.0, 31), "nm")
+    irr = rf.ArrayWithUnit_double_1(np.linspace(1.0, 2.0, 31), "W / m^2 / micron")
+    with pytest.raises(param.ParamError, match="2 doppler objects for 3 channels"):
+        build(creator.solar_model.SolarReferenceSpectrum, grid=grid, irradiance=irr, num_channels=3,
+              doppler=doppler(lam)[:2])

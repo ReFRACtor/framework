@@ -242,8 +242,8 @@ class TestLevelL1bCache(BaseForTesting):
         return Level1bCache(ExampleLevel1b(self.t.create(), "2014090915251774"))
 
     def check(self, f1, f2):
-        assert f1.number_spectrometer == f2.number_spectrometer
-        for i in range(f1.number_spectrometer):
+        assert f1.number_spectrometer() == f2.number_spectrometer()
+        for i in range(f1.number_spectrometer()):
             assert f1.latitude(i) == approx(f2.latitude(i))
             assert f1.longitude(i) == approx(f2.longitude(i))
             assert f1.sounding_zenith(i) == approx(f2.sounding_zenith(i))
@@ -613,21 +613,46 @@ class TestSolarAbsorptionAndContinuum(object):
         v2 = serialize_read_binary(t)
         self.check(v1, v2)
 
+    # The solar spectrum on a few points of the A band
     def check(self, v1, v2):
-        pass
+        sd = SpectralDomain(np.array([13140.0, 13142.5, 13145.0]),
+                            Unit("cm^-1"))
+        s1 = v1.solar_spectrum(sd)
+        s2 = v2.solar_spectrum(sd)
+        assert np.all(s1.spectral_range.data > 0)
+        assert s2.spectral_range.data == approx(s1.spectral_range.data,
+                                                rel=1e-14)
+        assert s2.spectral_range.units == s1.spectral_range.units
+
+# What the forward model calculates without the RT (minutes for this one)
+def check_same_forward_model(f1, f2):
+    assert type(f1) is type(f2)
+    assert f2.num_channels == f1.num_channels
+    for i in range(f1.num_channels):
+        assert f2.spectral_domain(i).data == approx(f1.spectral_domain(i).data,
+                                                    rel=1e-14)
+    # The LsiRt's low stream RT holds the atmosphere
+    a1, a2 = (f.radiative_transfer.low_stream_radiative_transfer.atmosphere
+              for f in (f1, f2))
+    od = a1.optical_depth_wrt_rt(13000.0, 0).value
+    assert np.all(od > 0)
+    assert a2.optical_depth_wrt_rt(13000.0, 0).value == approx(od, rel=1e-14)
 
 def test_pickle(isolated_dir, sample_forward_model):
-    pickle.dump(sample_forward_model, open("fmodel.pkl", "wb"))
-    
+    with open("fmodel.pkl", "wb") as f:
+        pickle.dump(sample_forward_model, f)
+    with open("fmodel.pkl", "rb") as f:
+        check_same_forward_model(sample_forward_model, pickle.load(f))
+
 def test_forward_model(isolated_dir, sample_forward_model):
     t = serialize_write_binary(sample_forward_model)
-    print('{:,}'.format(len(t)))
-    f2 = serialize_read_binary(t)
+    check_same_forward_model(sample_forward_model, serialize_read_binary(t))
     # Repeat with full RT state
     SpurrRt.serialize_full_state_set(True)
-    t = serialize_write_binary(sample_forward_model)
-    SpurrRt.serialize_full_state_set(False)
-    print('{:,}'.format(len(t)))
-    f2 = serialize_read_binary(t)
-    
-    
+    try:
+        t_full = serialize_write_binary(sample_forward_model)
+    finally:
+        SpurrRt.serialize_full_state_set(False)
+    assert len(t_full) > len(t)
+    check_same_forward_model(sample_forward_model,
+                             serialize_read_binary(t_full))

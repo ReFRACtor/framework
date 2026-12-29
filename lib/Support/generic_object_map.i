@@ -23,16 +23,17 @@ def __contains__(self, key):
   return key in self.keys()
   
 def __getitem__(self, key):
+  if(key not in self):
+    raise KeyError(key)
   return self.get_generic(key)
       
 def __setitem__(self, key, v):
   return self.set_generic(key, v)
       
 def __getattr__(self, key):
-  v = self.get_generic(key)
-  if(v is None):
-    raise AttributeError()
-  return v
+  if(key not in self):
+    raise AttributeError(f"{type(self).__name__} has no object named {key!r}")
+  return self.get_generic(key)
       }
 };
 }

@@ -52,3 +52,6 @@ from .input import (
 
 # Adds methods to GenericObject, and has nothing to import by name
 from . import generic_object_extend
+
+# Sends the C++ messages to Python's logging, and has nothing to import by name
+from . import python_logger

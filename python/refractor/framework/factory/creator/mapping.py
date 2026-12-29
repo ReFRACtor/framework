@@ -3,6 +3,7 @@ import numpy as np
 import refractor.framework as rf
 
 from .base import Creator
+from .util import clear_pressure
 from .. import param
 
 class Linear(Creator):
@@ -45,7 +46,7 @@ class Gaussian(Creator):
     linear_aod = param.Scalar(bool, default=True)
 
     def create(self, **kwargs):
-        return rf.StateMappingGaussian(self.pressure(), self.linear_aod())
+        return rf.StateMappingGaussian(clear_pressure(self.pressure()), self.linear_aod())
 
 
 class InterpolateLinearLinear(Creator):
@@ -81,7 +82,7 @@ class InterpolateLinearLog(Creator):
         return rf.StateMappingInterpolateLinearLog(self.pressure_to(), self.pressure_from())
 
 class Composite(Creator):
-    '''Creator for Gaussian mapping'''
+    '''Creator for a mapping composed of others'''
 
     mappings = param.Iterable(rf.StateMapping)
 

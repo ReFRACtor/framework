@@ -341,3 +341,23 @@ def test_ground_piecewise_empty_and_reversed_windows(lam):
     assert len(both) > 0
     assert set(with_empty) <= set(both)
     np.testing.assert_array_equal(flipped, both)
+
+
+# Origin: review pass 1 of 2026-12, P8: the angles were taken as degrees in
+# any unit, and the weights were written into the caller's array
+@pytest.mark.parametrize("brdf_type", [0, 1])
+def test_brdf_weight_from_continuum_units_and_input(lam, brdf_type):
+    params = static_value("/Ground/Brdf/a_priori")
+    before = params.copy()
+
+    def weights(units):
+        return build(creator.ground.BrdfWeightFromContinuum,
+                     solar_zenith=lam["solar_zenith"].convert(units),
+                     observation_zenith=lam["observation_zenith"].convert(units),
+                     relative_azimuth=lam["relative_azimuth"].convert(units),
+                     continuum_albedo=np.array([[0.2, 0.0], [0.3, 0.0], [0.25, 0.0]]),
+                     brdf_parameters=params, brdf_type=brdf_type, num_channels=3)
+    in_degrees = weights("deg")
+    assert np.array_equal(params, before)
+    assert in_degrees is not params
+    assert weights("rad") == approx(in_degrees)

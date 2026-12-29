@@ -341,7 +341,10 @@ class BrdfWeightFromContinuum(Creator):
         vza = self.observation_zenith()
         azm = self.relative_azimuth()
         alb_cont = self.continuum_albedo()
-        params = self.brdf_parameters()
+
+        # Need to copy since we are editing this array in place, and it is the caller's
+        params = self.brdf_parameters().copy()
+
         brdf_type = self.brdf_type()
         num_channels = self.num_channels()
 
@@ -361,7 +364,8 @@ class BrdfWeightFromContinuum(Creator):
         for chan_idx in range(num_channels):
             kernel_params = params[chan_idx, brdf_indexes.kernel_indexes]
 
-            alb_calc = brdf_class.kernel_value_at_params(kernel_params, sza[chan_idx].value, vza[chan_idx].value, azm[chan_idx].value)
+            alb_calc = brdf_class.kernel_value_at_params(kernel_params, sza[chan_idx].convert("deg").value,
+                                                         vza[chan_idx].convert("deg").value, azm[chan_idx].convert("deg").value)
             weight = alb_cont[chan_idx, 0] / alb_calc
             
             # Replace correct parameter index with new weight
@@ -384,12 +388,7 @@ class GroundCoxmunk(Creator):
 
     def create(self, **kwargs):
         # Coxmunk portion
-        windspeed_retrieved = self.windspeed_retrieved()
-
-        if windspeed_retrieved is not None:
-            mapping = rf.StateMappingAtIndexes(np.array([windspeed_retrieved]).astype(bool))
-        else:
-            mapping = rf.StateMappingLinear()
+        mapping = rf.StateMappingAtIndexes(np.array([self.windspeed_retrieved()]).astype(bool))
 
         coxmunk_obj = rf.GroundCoxmunk(self.windspeed(), self.refractive_index(), mapping)
 

@@ -422,3 +422,58 @@ def test_micro_window_ranges_with_bad_sample_mask():
               bad_sample_mask=np.zeros((3, 10), dtype=bool))
     assert isinstance(w, rf.SpectralWindowRange)
     assert w.range_array.value.shape == (3, 1, 2)
+
+
+# Origin: review pass 1 of 2026-12, P23: a full range given from high to low
+# held no microwindow
+def test_micro_window_ranges_descending():
+    full = np.array([[0.75, 0.78], [1.59, 1.63]])
+    mw = rf.ArrayWithUnit_double_2(np.array([[0.76, 0.77], [1.6, 1.62]]), "micron")
+    up, down = (build(creator.forward_model.MicroWindowRanges, micro_windows=mw,
+                      full_ranges=rf.ArrayWithUnit_double_2(f, "micron")).range_array.value
+                for f in (full, full[:, ::-1].copy()))
+    assert down == approx(up)
+    with pytest.raises(param.ParamError, match="Could not find channel"):
+        build(creator.forward_model.MicroWindowRanges, micro_windows=mw,
+              full_ranges=rf.ArrayWithUnit_double_2(full[:1], "micron"))
+
+
+# Origin: review pass 1 of 2026-12, P23: the C++ class has constructors for 1
+# and 3 channels, so 2 were SWIG's overload error
+@pytest.mark.parametrize("num_channels", [1, 2])
+def test_nonuniform_spectrum_sampling_channels(num_channels):
+    domain = rf.SpectralDomain(np.linspace(1e4 / 0.77, 1e4 / 0.76, 10), rf.Unit("cm^-1"))
+
+    def sampling():
+        return build(creator.forward_model.NonuniformSpectrumSampling, num_channels=num_channels,
+                     high_res_spacing=rf.DoubleWithUnit(0.01, "cm^-1"), channel_domains=[domain] * num_channels)
+    if num_channels == 1:
+        assert isinstance(sampling(), rf.NonuniformSpectrumSampling)
+    else:
+        with pytest.raises(param.ParamError, match="1 or 3 channels, not 2"):
+            sampling()
+
+
+# Origin: review pass 1 of 2026-12, P23: -1 was the last channel
+def test_fluorescence_effect_negative_channel(lam):
+    with pytest.raises(param.ParamError, match="Channel index -1 is negative"):
+        build(creator.forward_model.FluorescenceEffect, store=lam,
+              coefficients=np.array([-1.35039e-09, 0.0016]),
+              reference_point=rf.ArrayWithUnit_double_1(np.array([0.757]), "micron"),
+              cov_unit=rf.Unit("ph / s / m^2 / micron sr^-1"), which_channels=[-1])
+
+
+# Origin: review pass 1 of 2026-12, P23: the components were looked up with
+# "in", which is false for another Python object of the same C++ object
+def test_oss_forward_model_creator_finds_components_by_object():
+    ground = rf.GroundLambertianPiecewise(
+        rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 5), "micron"),
+        np.full(5, 0.2), rf.StateMappingLinear())
+    again = rf.GenericObject.convert_to_most_specific_class(ground)
+    assert again is not ground and again.is_same_ptr(ground)
+    c = make(creator.forward_model.OssForwardModel, ground=ground)
+    assert len(c.ground_flags([again])[1]) == 5
+    other = rf.GroundLambertianPiecewise(
+        rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 5), "micron"),
+        np.full(5, 0.2), rf.StateMappingLinear())
+    assert len(c.ground_flags([other])[1]) == 0

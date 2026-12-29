@@ -23,6 +23,13 @@ def test_eigen_solver_generic(opt_props):
 
     pca_solver = rf.PCAEigenSolverGeneric(data_list, 4)
 
+    # Every array of the list came through as it was: the solver's mean is
+    # the mean over the points of each one's logarithm.
+    mean = pca_solver.data_mean()
+    assert len(mean) == len(data_list)
+    for m, d in zip(mean, data_list):
+        assert m == approx(np.mean(np.log(d), axis=1), rel=1e-12)
+
 def test_bad_element(opt_props):
 
     data_list = []

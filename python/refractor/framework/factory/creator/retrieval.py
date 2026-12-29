@@ -86,20 +86,21 @@ class SVObserverComponents(Creator):
             ss_iden = rec_obj.sub_state_identifier
             self.retrieval_components[ss_iden] = rec_obj
 
+    def component_matches(self, comp_re, iden):
+        "Whether an item of the include, exclude or order list, a name or a regular expression, means this component"
+
+        if comp_re in self.alt_component_names:
+            # Convert alternative names to one that will match against the sub_state_identifier strings
+            comp_re = self.alt_component_names[comp_re]
+        elif not re.search('/', comp_re) and comp_re in self.sub_comp_names:
+            # The item is the whole name after the last slash of one of the possible components, so it means
+            # that name only: "O3" is not "HNO3", and "CO" is not "CO2"
+            comp_re = "/" + re.escape(comp_re) + "$"
+
+        return re.search(comp_re, iden) is not None
+
     def in_component_list(self, iden, comp_list):
-
-        for comp_re in comp_list:
-            if comp_re in self.alt_component_names:
-                # Convert alternative names to one that will match against the sub_state_identifier strings
-                comp_re = self.alt_component_names[comp_re]
-            elif not re.search('/', comp_re) and comp_re in self.sub_comp_names:
-                # If the items does not contain a slash but matches something after a slash in the list of 
-                # possible components, prepend a slash to prevent spurious matches, ie, "O3" matching "HNO3"
-                comp_re = "/" + comp_re
-
-            if re.search(comp_re, iden):
-                return True
-        return False
+        return any(self.component_matches(comp_re, iden) for comp_re in comp_list)
 
     def is_included(self, iden):
 
@@ -136,7 +137,7 @@ class SVObserverComponents(Creator):
         def sort_key(comp_tuple):
             found_order = None
             for idx, ord_item in enumerate(order):
-                if re.search(ord_item, comp_tuple[0]):
+                if self.component_matches(ord_item, comp_tuple[0]):
                     found_order = idx
                     break
 
@@ -314,7 +315,9 @@ class MaxAPosterioriBase(Creator):
 
     def init_state_vector(self):
 
-        self.state_vector().update_state(self.a_priori(), self.covariance())
+        # The initial guess and not the a priori: the problem has it as its parameters already, and doesn't see
+        # that the state vector has changed since, so the solver would start with the model of another state
+        self.state_vector().update_state(self.initial_guess(), self.covariance())
 
     def opt_problem(self):
         fm = self.forward_model()

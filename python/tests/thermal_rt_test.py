@@ -101,6 +101,66 @@ def test_first_order_thermal_jacobian(thermal_setup):
     check_jacobian_fd(rt, sv, x0, thermal_state_indexes(sv))
 
 
+# Origin: review pass 1, R3 (bug 246)
+@require_serialize
+def test_twostream_thermal_jacobian(thermal_setup):
+    sv, x0, tatm, stokes, (sza, zen, azm) = thermal_setup
+    rt = rf.TwostreamRt(tatm, stokes, sza, zen, azm, False, False, True)
+    check_jacobian_fd(rt, sv, x0, thermal_state_indexes(sv))
+
+
+def pca_rt(thermal_setup, num_eofs):
+    _sv, _x0, tatm, stokes, (sza, zen, azm) = thermal_setup
+    # On points of the ABSCO table's 0.01 cm^-1 grid: it doesn't interpolate in wavenumber
+    sd = rf.SpectralDomain(WN + 0.17 * np.arange(-30, 30), rf.Unit("cm^-1"))
+    return sd, rf.PCARt(tatm, "CO2", rf.PCABinning.UVVSWIR_V3, 9, num_eofs, stokes,
+                        sza, zen, azm, 4, 8, False, True)
+
+
+# With more EOFs than a bin has points for, each point is a full calculation, and
+# the Jacobian is exact.
+# Origin: review pass 1, R3 (bug 246)
+@require_serialize
+def test_pca_thermal_jacobian_full_bins(thermal_setup):
+    sv, x0, *_ = thermal_setup
+    sd, rt = pca_rt(thermal_setup, 40)
+    r = rt.reflectance(sd, SPEC_INDEX).spectral_range.data_ad
+    assert np.all(r.value > 0)
+    for i in thermal_state_indexes(sv):
+        eps = 1e-4 * max(1.0, abs(x0[i]))
+        x = x0.copy()
+        x[i] += eps
+        sv.update_state(x)
+        rp = rt.reflectance(sd, SPEC_INDEX, True).spectral_range.data.copy()
+        sv.update_state(x0)
+        fd = (rp - r.value) / eps
+        np.testing.assert_allclose(r.jacobian[:, i], fd, atol=5e-3 * np.abs(fd).max(),
+                                   err_msg=sv.state_vector_name[i])
+
+
+# In a bin that uses the PCA the Jacobian is an approximation: the correction
+# factor times the 2stream Jacobian (the factor's own derivative is left out),
+# plus the first order one. So it is compared with that, not with finite
+# differences.
+# Origin: review pass 1, R3 (bug 246)
+@require_serialize
+def test_pca_thermal_jacobian(thermal_setup):
+    sv, x0, *_ = thermal_setup
+    sd, rt = pca_rt(thermal_setup, 2)
+    r = rt.stokes_and_jacobian(sd, SPEC_INDEX)
+    expected = np.empty((sd.rows, len(x0)))
+    for k, wn in enumerate(sd.data):
+        two = rt.twostream.stokes_and_jacobian_single_wn(wn, SPEC_INDEX, None)
+        first = rt.first_order.stokes_and_jacobian_single_wn(wn, SPEC_INDEX, None)
+        factor = (r.value[k, 0] - first.value[0]) / two.value[0]
+        expected[k] = factor * two.jacobian[0] + first.jacobian[0]
+    for i in thermal_state_indexes(sv):
+        assert np.abs(expected[:, i]).max() > 0
+        np.testing.assert_allclose(r.jacobian[:, 0, i], expected[:, i],
+                                   atol=1e-9 * np.abs(expected[:, i]).max(),
+                                   err_msg=sv.state_vector_name[i])
+
+
 # Origin: plan F0 step 8b (probe first), bug list row 27.
 # RadiativeTransferFixedStokesCoefficient::reflectance labels the result sr^-1 whatever the sources,
 # but the thermal source is the blackbody radiance, in W/m^2/sr/cm^-1 (as rf.planck).

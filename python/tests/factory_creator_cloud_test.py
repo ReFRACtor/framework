@@ -1,3 +1,4 @@
+from refractor.framework.factory import process_config
 from test_support import *
 from test_support.creator_support import *
 
@@ -73,18 +74,73 @@ def test_atmosphere_with_cloud_handling(lam):
     assert isinstance(a.ground, rf.GroundWithCloudHandling)
 
 
-# Origin: plan FT5 (A15). bug 28 (cloud.py:92 sets spectral_grid on the
-# C++ object): the forward model is built; the grid is only an attribute
-# of the Python proxy
-def test_forward_model_with_cloud_handling(lam):
-    fm = build(creator.cloud.ForwardModelWithCloudHandling, cloud_fraction=0.3,
-               **forward_model_cfg(lam))
-    assert isinstance(fm, rf.ForwardModelWithCloudHandling)
-    assert isinstance(fm, rf.ForwardModel)
-    assert fm.spectral_grid.number_spectrometer == 3
+# Origin: plan FT5 (A15)
+def test_forward_model_with_cloud_handling_bad_input(lam):
     with pytest.raises(KeyError):
         build(creator.cloud.ForwardModelWithCloudHandling,
               **forward_model_cfg(lam))
     with pytest.raises(param.ParamError):
         build(creator.cloud.ForwardModelWithCloudHandling,
               cloud_fraction=1, **forward_model_cfg(lam))
+
+
+# Origin: review pass 1 of 2026-12, P16: the constructor put its wrappers in
+# the caller's dictionary, so a second creator wrapped the wrappers
+def test_atmosphere_with_cloud_handling_keeps_the_configuration(lam):
+    config = {"pressure": lam["pressure"], "ground": lam["ground"], "cloud_pressure_level": 50000.0, "cloud_albedo": 0.8}
+    before = dict(config)
+    for _ in range(2):
+        creator.cloud.AtmosphereWithCloudHandling(config, common_store=dict(lam))
+        assert config.keys() == before.keys()
+        assert all(config[k] is before[k] for k in before)
+
+
+def cloud_config(cloud_fraction):
+    config = example_config("lambertian")
+    config["atmosphere"].update(creator=creator.cloud.AtmosphereWithCloudHandling,
+                                cloud_pressure_level=50000.0, cloud_albedo=0.8)
+    config["forward_model"].update(creator=creator.cloud.ForwardModelWithCloudHandling,
+                                   cloud_fraction=cloud_fraction)
+    # A few points of the first channel on a coarse grid, to be quick
+    config["radiative_transfer"]["num_high_streams"] = 4
+    config["spectrum_sampling"]["high_res_spacing"] = rf.DoubleWithUnit(0.5, "cm^-1")
+    window = config["spec_win"]["window_ranges"]["value"].copy()
+    window[0, 0, :] = [406, 412]
+    config["spec_win"]["window_ranges"]["value"] = window
+    return config
+
+
+# Origin: review pass 1 of 2026-12, V1 with DC1: the creator gave the forward
+# model no object to switch, so it calculated the clear scene twice and the
+# cloud had no effect. The profiles are at the levels of the clear pressure,
+# which has more levels than the cloudy one.
+def test_cloud_changes_the_radiance():
+    config = process_config(cloud_config(0.3))
+    fm = config.forward_model
+    assert isinstance(fm, rf.ForwardModelWithCloudHandling)
+    # bug 28: the grid is an attribute of the Python object only
+    assert fm.spectral_grid.number_spectrometer == 3
+    switched = list(fm.cloud_handling_vector())
+    assert len(switched) == 2
+    assert {type(o) for o in switched} == {rf.PressureWithCloudHandling, rf.GroundWithCloudHandling}
+    pressure = config.atmosphere.pressure
+    clear_levels = pressure.number_level
+
+    mixed = fm.radiance(0, True).spectral_range.data
+    assert not pressure.do_cloud
+    fm.set_do_cloud(True)
+    assert pressure.number_level < clear_levels
+    cloudy = fm.underlying_forward_model.radiance(0, True).spectral_range.data
+    fm.set_do_cloud(False)
+    clear = fm.underlying_forward_model.radiance(0, True).spectral_range.data
+
+    assert len(mixed) > 0
+    # The cloud is far brighter than the ground
+    assert (cloudy > 1.2 * clear).all()
+    assert mixed == approx(0.3 * cloudy + 0.7 * clear, rel=1e-10)
+
+
+# Origin: review pass 1 of 2026-12, V1
+def test_cloud_fraction_without_a_cloud(lam):
+    with pytest.raises(creator.base.CreatorError, match="no object that handles clouds"):
+        build(creator.cloud.ForwardModelWithCloudHandling, cloud_fraction=0.3, **forward_model_cfg(lam))

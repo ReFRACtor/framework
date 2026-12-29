@@ -1,5 +1,4 @@
-import os
-import sys
+import contextlib
 import logging
 import pprint
 
@@ -42,6 +41,7 @@ class StrategyExecutor(object):
 
         logger.debug("{} strategy steps loaded".format(len(self.strategy_list)))
 
+        self.output_filename = output_filename
         if output_filename is not None:
             self.output = Dataset(output_filename, "w")
         else:
@@ -49,6 +49,19 @@ class StrategyExecutor(object):
 
         # Location where covariances data should be saved
         self.covariance_storage = {}
+
+    @contextlib.contextmanager
+    def open_output(self):
+        """The output file is open for a run and closed after it, also when the run fails, so what was written can
+        be read. A later run adds to the file."""
+
+        if self.output is not None and not self.output.isopen():
+            self.output = Dataset(self.output_filename, "a")
+        try:
+            yield
+        finally:
+            if self.output is not None:
+                self.output.close()
 
     def config_instance(self, **strategy_keywords):
         if(self._config_inst):
@@ -155,6 +168,10 @@ class StrategyExecutor(object):
         config_inst.state_vector.clear_observers()
 
     def execute_retrieval(self, step_indexes=None):
+        with self.open_output():
+            self._execute_retrieval(step_indexes)
+
+    def _execute_retrieval(self, step_indexes):
 
         if step_indexes is None or len(step_indexes) == 0:
             step_indexes = range(len(self.strategy_list))
@@ -167,7 +184,8 @@ class StrategyExecutor(object):
 
             logger.info("Executing retrieval step #{}".format(step_index+1))
 
-            step_keywords = self.strategy_list[step_index]
+            # A copy: the covariances are added below
+            step_keywords = dict(self.strategy_list[step_index])
 
             logger.debug("Strategy step options:")
             logger.debug(pprint.pformat(step_keywords, indent=2))
@@ -202,6 +220,10 @@ class StrategyExecutor(object):
         logger.info("Retrieval execution finished")
 
     def execute_simulation(self, step_indexes=None):
+        with self.open_output():
+            self._execute_simulation(step_indexes)
+
+    def _execute_simulation(self, step_indexes):
 
         if step_indexes is None or len(step_indexes) == 0:
             step_indexes = range(len(self.strategy_list))

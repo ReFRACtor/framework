@@ -1282,8 +1282,8 @@ def test_raman_subclass_calls_protected_apply_raman_effect_and_init(lambertian_o
     atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh,
                                 a.relative_humidity, a.ground, a.altitude_obj, constant)
     l1b = o.level_1b
-    sd = rf.SpectralDomain(np.arange(740.0, 770.0), rf.Unit("nm"))
-    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 29, "nm"))
+    sd = rf.SpectralDomain(np.arange(756.0, 784.0), rf.Unit("nm"))
+    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 27, "nm"))
     grid = rf.ForwardModelSpectralGrid(o.instrument, o.spectral_window, o.spectrum_sampling)
     levels = a.temperature.temperature_grid(a.pressure).value.value
     temps = 0.5 * (levels[1:] + levels[:-1])        # one per layer
@@ -1626,8 +1626,8 @@ def test_protected_apply_raman_effect_on_a_non_python_object_aborts():
         atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh, a.relative_humidity,
                                     a.ground, a.altitude_obj, constant)
         l1b = o.level_1b
-        sd = rf.SpectralDomain(np.arange(740.0, 770.0), rf.Unit("nm"))
-        padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 29, "nm"))
+        sd = rf.SpectralDomain(np.arange(756.0, 784.0), rf.Unit("nm"))
+        padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 27, "nm"))
         plain = rf.RamanSiorisEffect(padded, 1.9, 0, l1b.solar_zenith(0), l1b.sounding_zenith(0),
                                      l1b.relative_azimuth(0), atm, o.forward_model.spectrum_effect[0][0])
         spec = rf.Spectrum(sd, rf.SpectralRange(np.ones(sd.rows), rf.Unit("sr^-1")))

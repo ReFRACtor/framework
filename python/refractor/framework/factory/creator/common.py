@@ -5,7 +5,7 @@ import refractor.framework as rf
 
 class DefaultConstants(Creator):
 
-    def create(self):
+    def create(self, **kwargs):
         return rf.DefaultConstant()
 
 

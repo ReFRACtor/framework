@@ -279,3 +279,61 @@ def test_oss_forward_model_defines_each_method_once():
     for cls in [n for n in tree.body if isinstance(n, ast.ClassDef)]:
         names = [f.name for f in cls.body if isinstance(f, ast.FunctionDef)]
         assert len(names) == len(set(names)), f"{cls.name} defines a method twice: {names}"
+
+
+class _ConstantRt(rf.RadiativeTransferImpBase):
+    """A radiative transfer with 47 state vector elements that costs nothing"""
+
+    def _v_number_stokes(self):
+        return 1
+
+    def _v_number_spectrometer(self):
+        return 1
+
+    def reflectance(self, sd, i, skip_jacobian=False):
+        n = sd.data.shape[0]
+        value = np.full(n, 0.5)
+        if not skip_jacobian:
+            value = rf.ArrayAd_double_1(value, np.full((n, 47), 2.0))
+        return rf.Spectrum(sd, rf.SpectralRange(value, rf.Unit("sr^-1")))
+
+    def stokes(self, sd, i):
+        return np.full((sd.data.shape[0], 1), 0.5)
+
+    def stokes_and_jacobian(self, sd, i):
+        return rf.ArrayAd_double_2(np.full((sd.data.shape[0], 1), 0.5))
+
+
+def _constant_oss_fm(*jacobian_ids):
+    nm = rf.Unit("nm")
+    grid = rf.SampleGridSpectralDomain(rf.SpectralDomain(np.arange(2324.7, 2335.4, 0.05), nm), "BAND7")
+    fm = rf.OSSForwardModel(
+        rf.IlsInstrument([rf.IdentityIls(grid)]),
+        rf.SpectralWindowRange(rf.ArrayWithUnit_double_3(np.array([[[2324.7, 2335.4]]]), nm)), _ConstantRt(),
+        rf.SpectrumSamplingFixedSpacing(rf.ArrayWithUnit_double_1(np.array([0.05]), nm)), [[]],
+        unit_test_data + "OSS_training.npz", *jacobian_ids)
+    fm.setup_grid()
+    return fm
+
+
+# Origin: review pass 1 of 2026-12, P5: without jacobian_ids the Jacobian was
+# uninitialized memory
+def test_oss_director_needs_jacobian_ids_for_a_jacobian():
+    fm = _constant_oss_fm()
+    with pytest.raises(RuntimeError, match="jacobian length.*\n47 != 0"):
+        fm.radiance(0)
+    # No Jacobian asked for: none needed
+    without = fm.radiance(0, True).spectral_range.data_ad
+    assert without.number_variable == 0
+    given = _constant_oss_fm(oss_jacobians_47)
+    assert given.radiance(0).spectral_range.data_ad.jacobian.shape == (len(without.value), 47)
+    assert given.radiance(0).spectral_range.data == approx(without.value)
+    # Two objects made without the ids don't share a list
+    fm.jacobian_ids.append("CO")
+    assert _constant_oss_fm().jacobian_ids == []
+
+
+# Origin: review pass 1 of 2026-12, P5: the constructors and setup_grid printed
+def test_oss_director_prints_nothing(capfd):
+    _constant_oss_fm()
+    assert capfd.readouterr().out == ""

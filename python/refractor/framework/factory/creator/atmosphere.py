@@ -4,6 +4,7 @@ import warnings
 import numpy as np
 
 from .base import Creator, ParamPassThru, CreatorError, ConfigDict
+from .util import clear_pressure
 from .. import param
 
 import refractor.framework as rf
@@ -40,7 +41,7 @@ class AtmosphereCreator(Creator):
 
         if rayleigh is None:
             warnings.warn("Rayleigh not explicitly specified using backwards compatibility component: RayleighYoung")
-            rayleigh = rf.RayleighYoung(pressure, altitude, constants)
+            rayleigh = self.common_store["rayleigh"] = rf.RayleighYoung(pressure, altitude, constants)
 
         if aerosol and ground and surf_temp:
             return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, aerosol, relative_humidity, ground, surf_temp, altitude, constants)
@@ -134,7 +135,7 @@ class TemperatureMet(Creator):
 
     def create(self, **kwargs):
 
-        return rf.TemperatureMet(self.met(), self.pressure(), self.offset())
+        return rf.TemperatureMet(self.met(), clear_pressure(self.pressure()), self.offset())
 
 class SurfaceTemperature(Creator):
     "Creates a SurfaceTemperature object for use by AtmospherCreator"
@@ -152,7 +153,7 @@ class TemperatureLevel(Creator):
     pressure = param.InstanceOf(rf.Pressure)
 
     def create(self, **kwargs):
-        return rf.TemperatureLevel(self.temperature_profile(), self.pressure())
+        return rf.TemperatureLevel(self.temperature_profile(), clear_pressure(self.pressure()))
 
 class TemperatureLevelOffset(Creator):
     """Creates a TemperatureLevel object statisfying the AtmosphereCreator's temperature parameter. 
@@ -164,7 +165,7 @@ class TemperatureLevelOffset(Creator):
 
     def create(self, **kwargs):
 
-        return rf.TemperatureLevelOffset(self.pressure(), self.temperature_profile(), self.offset())
+        return rf.TemperatureLevelOffset(clear_pressure(self.pressure()), self.temperature_profile(), self.offset())
 
 class AltitudeHydrostatic(Creator):
     "Creates a AltitudeHydrostatic object statisfying the AtmosphereCreator's altitude parameter"
@@ -182,9 +183,13 @@ class AltitudeHydrostatic(Creator):
         latitudes = self.latitude()
         surface_heights = self.surface_height()
 
+        # Once: a parameter makes a new object each time it is asked for
+        pressure = self.pressure()
+        temperature = self.temperature()
+
         altitude = []
         for chan_idx in range(self.num_channels()):
-            chan_alt = rf.AltitudeHydrostatic(self.pressure(), self.temperature(), latitudes[chan_idx], surface_heights[chan_idx])
+            chan_alt = rf.AltitudeHydrostatic(pressure, temperature, latitudes[chan_idx], surface_heights[chan_idx])
             altitude.append(chan_alt)
 
         return altitude
@@ -195,7 +200,7 @@ class ConstantForAllLevels(Creator):
     value = param.Scalar()
 
     def create(self, **kwargs):
-        return np.full(self.pressure().max_number_level, self.value())
+        return np.full(clear_pressure(self.pressure()).max_number_level, self.value())
 
 class RelativeHumidity(Creator):
 
@@ -219,8 +224,6 @@ class AtmosphereDictCreator(Creator):
 
     def create(self, **kwargs):
 
-        self.cached_alt_grid = {}
-
         pressure = self.common_store["pressure"] = self.pressure()
         temperature = self.common_store["temperature"] = self.temperature()
         absorber = self.common_store["absorber"] = self.absorber()
@@ -230,23 +233,15 @@ class AtmosphereDictCreator(Creator):
         altitude = self.altitude()
 
         def alt_grid(spec_index):
-            # TODO: Check if cache invalidation necessary
-            # Each sensor has its own altitude, so its own grid
-            if spec_index not in self.cached_alt_grid:
-                # Direct translation from C++
-                pres_grid = self.pressure().pressure_grid()
-                # TODO: swig missing __call__/operator() for ArrayAdWithUnit to get AutoDerivativeWithUnit
-                first_pres = rf.AutoDerivativeWithUnitDouble(pres_grid.value[0], pres_grid.units)
-                alt_unit = self.altitude()[spec_index].altitude(first_pres).units
-                alts = []
-                # TODO: Why is this so slow? Actually using cached pressure?
-                for (pres_ind, pres_val) in enumerate(pres_grid.value):
-                    this_pres = rf.AutoDerivativeWithUnitDouble(pres_val, pres_grid.units)
-                    alts.append(self.altitude()[spec_index].altitude(this_pres).value)
-                alt_array_ad = rf.np_to_array_ad(np.array(alts))
-                self.cached_alt_grid[spec_index] = rf.ArrayAdWithUnit_double_1(alt_array_ad, alt_unit)
-            return self.cached_alt_grid[spec_index]
-
+            # With the objects made above, which follow the state vector: a parameter makes a new object each time
+            # it is asked for. Calculated at each call, since the state may have changed.
+            # Direct translation from C++
+            pres_grid = pressure.pressure_grid()
+            # TODO: swig missing __call__/operator() for ArrayAdWithUnit to get AutoDerivativeWithUnit
+            alts = [ altitude[spec_index].altitude(rf.AutoDerivativeWithUnitDouble(pres_val, pres_grid.units))
+                     for pres_val in pres_grid.value ]
+            alt_array_ad = rf.np_to_array_ad(np.array([ alt.value for alt in alts ]))
+            return rf.ArrayAdWithUnit_double_1(alt_array_ad, alts[0].units)
 
         return ConfigDict({
             'pressure': pressure,

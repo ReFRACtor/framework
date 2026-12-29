@@ -358,3 +358,27 @@ def test_absorber_xsec(lam, tmp_path):
         build(creator.absorber.AbsorberXSec, gases=["SO2"],
               pressure=lam["pressure"], temperature=lam["temperature"],
               altitude=lam["altitude"], SO2={})
+
+
+# Origin: review pass 1 of 2026-12, P23: a file of one line or one column was
+# an IndexError
+def test_cross_section_table_ascii_columns(tmp_path):
+    def table(array):
+        fname = tmp_path / "table.dat"
+        np.savetxt(fname, array)
+        return build(creator.absorber.CrossSectionTableAscii, filename=str(fname))
+    with pytest.raises(param.ParamError, match="no data column"):
+        table(np.ones((5, 1)))
+    with pytest.raises(param.ParamError, match="has 1 spectral points"):
+        table(np.array([[300.0, 1.0]]))
+
+
+# Origin: review pass 1 of 2026-12, P23: an unknown name in the template was a
+# bare KeyError, and a "gas" in the common store a TypeError
+def test_abscocreator_filename_template_names(lam):
+    with pytest.raises(param.ParamError, match="uses the name 'foo'"):
+        build(creator.absorber.AbscoLegacy, **absco_cfg(lam, filename="{foo}/h2o.h5"))
+    cfg = absco_cfg(lam, filename="{absco_base_path}/legacy/{gas!l}_hitran12.h5")
+    cfg["store"] = {**cfg.get("store", {}), "gas": "O2"}
+    a = build(creator.absorber.AbscoLegacy, create_args={"gas_name": "H2O"}, **cfg)
+    assert os.path.basename(a.file_name) == "h2o_hitran12.h5"

@@ -4,7 +4,7 @@ from collections import OrderedDict
 
 from ..param import ConfigParam, ParamError, AnyValue, Iterable, InstanceOf, Scalar
 
-logger = logging.getLogger('factory.creator.base')
+logger = logging.getLogger(__name__)
 
 # Other creators subscribed to the output of creators by type
 # Maintain this once in the module so the reference to it contained in every single creator
@@ -64,7 +64,13 @@ class ParameterAccessor(object):
         return self.value(**kwargs)
 
 class Creator(object):
-    "Base creator object that handles ensuring the contract of creators parameters is kept and type checking parameters requested"
+    """Base creator object that handles ensuring the contract of creators parameters is kept and type checking parameters requested
+
+    A key of the configuration block that is no parameter of the creator is an error, so that a misspelt name
+    isn't ignored. A creator that takes the names of some of its keys from elsewhere (the block's own keys, or a
+    list in another parameter) sets open_keys to True and is not checked."""
+
+    open_keys = False
 
     def __init__(self, config_def, common_store=None):
 
@@ -89,6 +95,7 @@ class Creator(object):
         # Load parameters defined in class definition
         self.parameters = {}
         self._load_parameters()
+        self._check_config_keys()
 
         # Whether to deregister listening for objects upon calling of the create routine
         # This would be the case for objects that listen for object before create is called
@@ -147,6 +154,17 @@ class Creator(object):
             if isinstance(attr_val, ConfigParam):
                 self.register_parameter(attr_name, attr_val)
 
+    def _check_config_keys(self):
+        "Refuse a key of the config definition that nothing would read"
+
+        if self.open_keys:
+            return
+
+        unknown = [ str(name) for name in self.config_def if name != "creator" and name not in self.parameters ]
+        if len(unknown) > 0:
+            known = ", ".join(sorted(self.parameters)) or "(none)"
+            raise ParamError(f"The creator {self.__class__.__name__} has no parameter named {', '.join(unknown)}, its parameters are: {known}")
+
     def param(self, param_name, **kwargs):
         "Retrieve a parameter from the configuration definition"
 
@@ -194,6 +212,16 @@ class Creator(object):
                 for observer in dispatch_list:
                     observer.receive(rf_obj)
 
+    def _dispatch_items(self, result):
+        "Send on what is inside a list or dict the creator returns"
+
+        if isinstance(result, list):
+            for result_item in result:
+                self._dispatch(result_item)
+        elif isinstance(result, dict):
+            for result_item in result.values():
+                self._dispatch(result_item)
+
     def receive(self, rf_obj):
         "Recieves a dispatched object, needs to be implemented in inheriting class"
         pass
@@ -214,13 +242,8 @@ class Creator(object):
         needing to know any details of this class."""
 
         result = self.create(**kwargs)
-    
-        if isinstance(result, list):
-            for result_item in result:
-                self._dispatch(result_item)
-        elif isinstance(result, dict):
-            for result_item in result.items():
-                self._dispatch(result_item)
+
+        self._dispatch_items(result)
 
         # For iterable types (list, dict), also dispatch the list and dict itself
         # in case these are subclasses that indicate a grouping of data that needs
@@ -238,6 +261,9 @@ class ParamIterateCreator(Creator):
     "Base class for creators that iterate over their parameters"
 
     order = Iterable(required=False)
+
+    # Every key is a parameter
+    open_keys = True
 
     def __init__(self, config_def, param_order=None, **kwargs):
         super().__init__(config_def, **kwargs)
@@ -261,6 +287,11 @@ class ParamIterateCreator(Creator):
 
 class ParamPassThru(ParamIterateCreator):
     "Evaluates and passes configurations parameter through as the creator result"
+
+    def _dispatch_items(self, result):
+        # create has sent each value already, as soon as it had it: a creator
+        # later in the same block may need to have received it
+        pass
 
     def create(self, **kwargs):
 
@@ -295,6 +326,9 @@ class PickChild(Creator):
     "Simply picks one of many nested child elements and returns that, can be used as a place holder before implementing some sort of choice logic Creator"
 
     child = Scalar(str)
+
+    # The other keys are the elements to pick from
+    open_keys = True
 
     def create(self, **kwargs):
         self.register_parameter(self.child(), AnyValue())

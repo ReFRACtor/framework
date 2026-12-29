@@ -25,32 +25,41 @@ public:
     std::string s = os.str();
     boost::trim(s);
     os.str("");
+    const char* method = nullptr;
     switch(l) {
     case LogImp::DEBUG:
-      PyObject_CallMethodObjArgs(logger, PyUnicode_FromString("debug"),
-				 PyUnicode_FromString(s.c_str()), NULL);
+      method = "debug";
       break;
     case LogImp::INFO:
-      PyObject_CallMethodObjArgs(logger, PyUnicode_FromString("info"),
-				 PyUnicode_FromString(s.c_str()), NULL);
+      method = "info";
       break;
     case LogImp::WARNING:
-      PyObject_CallMethodObjArgs(logger, PyUnicode_FromString("warning"),
-				 PyUnicode_FromString(s.c_str()), NULL);
+      method = "warning";
       break;
     case LogImp::ERROR:
-      PyObject_CallMethodObjArgs(logger, PyUnicode_FromString("error"),
-				 PyUnicode_FromString(s.c_str()), NULL);
+      method = "error";
       break;
     case LogImp::FATAL:
-      PyObject_CallMethodObjArgs(logger, PyUnicode_FromString("critical"),
-				 PyUnicode_FromString(s.c_str()), NULL);
+      method = "critical";
       break;
     default:
       throw Exception("Unknown log level");
     }
-    if(PyErr_Occurred())
+    // The message may be written while a Python error is on its way, from a
+    // director's method that raised: the logger must not see it, and it must
+    // still be there afterwards.
+    PyObject* pending = PyErr_GetRaisedException();
+    // "replace": a message with a file name need not be UTF-8
+    PyObject* text = PyUnicode_DecodeUTF8(s.data(), static_cast<Py_ssize_t>(s.size()), "replace");
+    PyObject* res = (text ? PyObject_CallMethod(logger, method, "O", text) : nullptr);
+    Py_XDECREF(text);
+    if(!res) {
+      Py_XDECREF(pending);
       throw PythonException();
+    }
+    Py_DECREF(res);
+    if(pending)
+      PyErr_SetRaisedException(pending);
   }
   virtual std::ostream* stream() {return 0;}
   static void turn_on_logger(PyObject* Obj)
@@ -87,18 +96,9 @@ public:
   }
 };
 
-// Note that there are issues with the lifetime of PythonFpLogger.
-// The C++ code normally has destructors called after
-// python has shut down, which means that our cleanup of the logger PyObject can
-// seg fault (a race conditon, so doesn't always seg fault). We can avoid this
-// by making the clean up part of the python cleanup, so it happens earlier than
-// the C++ destructors.
-// This can be done by manually cleaning up. This can be done
-// automatically using python atexit, e.g.
-// @atexit.register
-// def python_fp_logger_cleanup():
-//    PythonFpLogger.turn_off_logger()
-  
+// python_logger.py turns this off with atexit: the C++ destructors run after
+// Python has shut down, too late to give up the reference to the logger.
+
 class PythonFpLogger : public LogImp {
 public:
   PythonFpLogger(PyObject* Obj);

@@ -12,7 +12,7 @@ class PerChannelMixin(object):
     num_channels = param.Scalar(int)
 
     def check_num_channels(self, check_num):
-        "Issue a warning when the number of channels in some data source does not match the expected number"
+        "Raise an error when the number of channels in some data source does not match the expected number"
 
         if not self.num_channels() == check_num:
             raise param.ParamError("Number of channels for data source: %d does not match expected number: %d" % (check_num, self.num_channels()))
@@ -75,7 +75,8 @@ class MicroWindowRanges(Creator):
             mw_beg, mw_end = sorted(mw_range)
 
             match_found = False
-            for chan_idx, (full_beg, full_end) in enumerate(full_ranges.value):
+            for chan_idx, full_range in enumerate(full_ranges.value):
+                full_beg, full_end = sorted(full_range)
                 if mw_beg >= full_beg and mw_end <= full_end:
                     mapping[chan_idx].append( (mw_beg, mw_end) )
                     match_found = True
@@ -83,7 +84,7 @@ class MicroWindowRanges(Creator):
                     break
 
             if not match_found:
-                raise Exception('Could not find channel bounding microwindow: ({}, {})'.format(mw_beg, mw_end))
+                raise param.ParamError(f'Could not find channel bounding microwindow: ({mw_beg}, {mw_end})')
 
         # Create microwindow ranges
         win_ranges = np.zeros((num_channels, max_num_mw, 2))
@@ -143,12 +144,19 @@ class NonuniformSpectrumSampling(SpectrumSamplingBase):
             if not isinstance(dom, rf.SpectralDomain):
                 raise param.ParamError("Channel domain value at index %d is not a instance of SpectralDomain" % idx)
 
+        # The C++ class has a constructor for each of these
+        if len(domains) not in (1, 3):
+            raise param.ParamError(f"NonuniformSpectrumSampling takes 1 or 3 channels, not {len(domains)}")
+
         return rf.NonuniformSpectrumSampling(*domains, full_spec_spacing)
 
 class SpectrumEffectList(Creator):
 
     effects = param.Iterable(str)
     num_channels = param.Scalar(int)
+
+    # The effects are keys, by the names listed in effects
+    open_keys = True
 
     def create(self, **kwargs):
 
@@ -212,6 +220,10 @@ class FluorescenceEffect(Creator):
 
               if chan_idx >= num_channels:
                   raise param.ParamError("Channel index {} exceeds number of channels {}".format(chan_idx, num_channels))
+
+              # Python would take it from the end
+              if chan_idx < 0:
+                  raise param.ParamError(f"Channel index {chan_idx} is negative")
 
               fluoresence[chan_idx] = rf.FluorescenceEffect(coeff, atm, stokes_coeff, lza[chan_idx], chan_idx, ref_point, cov_unit)
 
@@ -304,6 +316,10 @@ def fm_level_index(fm_press, press):
     pressure may differ from the grid's by round off."""
     return int(np.argmin(np.abs(np.asarray(fm_press) - press)))
 
+def _is_component(obj, retrieval_components):
+    """Whether the object is one of the retrieval components. Not with "in": two Python objects of the same C++
+    object are different and don't compare equal."""
+    return any(obj.is_same_ptr(comp) for comp in retrieval_components)
 
 class OssForwardModel(Creator):
     absorber = param.Iterable(rf.AbsorberVmr)
@@ -385,7 +401,7 @@ class OssForwardModel(Creator):
 
         temperature = self.temperature()
 
-        if temperature in retrieval_components:
+        if _is_component(temperature, retrieval_components):
             temp_press = temperature.pressure_profile()
 
             temp_ret_levels = []
@@ -402,7 +418,7 @@ class OssForwardModel(Creator):
 
         surface_temperature = self.surface_temperature()
 
-        if surface_temperature in retrieval_components:
+        if _is_component(surface_temperature, retrieval_components):
             # TODO: New way to lookup
             # return np.array(surface_temperature.used_flag_value, dtype=bool)
             return np.ones(self.fm.num_channels, dtype=bool)
@@ -411,8 +427,6 @@ class OssForwardModel(Creator):
             return np.zeros(self.fm.num_channels, dtype=bool)
 
     def gas_retrieval_levels(self, retrieval_components, fm_press):
-
-        absorber = self.absorber()
 
         # Gases
         gas_ret_levels = []
@@ -431,7 +445,7 @@ class OssForwardModel(Creator):
             else:
                 gas_ret_levels.append( np.zeros(0, dtype=int) )
             """
-            if vmr_obj in retrieval_components:
+            if _is_component(vmr_obj, retrieval_components):
                 vmr_levels = []
                 for ret_idx, press in enumerate(vmr_press):
                     vmr_levels.append(fm_level_index(fm_press, press))
@@ -448,7 +462,7 @@ class OssForwardModel(Creator):
         emiss_flags = np.zeros(0, dtype=int)
         refl_flags = np.zeros(0, dtype=int)
 
-        if ground in retrieval_components:
+        if _is_component(ground, retrieval_components):
             if isinstance(ground, rf.GroundEmissivityPiecewise):
                 # TODO: New way to lookup
                 # emiss_flags = np.where(ground.used_flag_value)[0]

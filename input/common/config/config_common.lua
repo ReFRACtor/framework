@@ -3140,17 +3140,15 @@ end
 --- 
 --- This depends on:
 ---   self.solver
----   self.atmosphere
+---   self.absorber
 ---   self.forward_model
 ------------------------------------------------------------
 
 function ConfigCommon:create_error_analysis()
    if(self.iter_solver == nil) then
-      self.error_analysis = ConnorErrorAnalysis(self.conn_solver, self.atmosphere, 
-						self.forward_model, self.observation)
+      self.error_analysis = ConnorErrorAnalysis(self.conn_solver, self.forward_model, self.observation)
    else
       self.error_analysis = ErrorAnalysis(self.stat_method_map,
-					  self.atmosphere, 
 					  self.forward_model, self.observation)
    end
    have_co2 = self.absorber:gas_index("CO2") ~= -1

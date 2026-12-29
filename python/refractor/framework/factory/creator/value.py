@@ -40,8 +40,6 @@ class LoadValuesFromHDF(Creator):
 
         # Here, so that the other creators do without it
         import netCDF4
-        contents = netCDF4.Dataset(self.filename(), "r")
-
         def extract_datasets(group, values):
             for v_name, v_ds in group.variables.items():
                 v_path = (group.path + "/" + v_ds.name).lstrip("/")
@@ -49,7 +47,8 @@ class LoadValuesFromHDF(Creator):
             for g_name, child_group in group.groups.items():
                 extract_datasets(child_group, values)
 
-        extract_datasets(contents, values)
+        with netCDF4.Dataset(self.filename(), "r") as contents:
+            extract_datasets(contents, values)
 
         return values
 
@@ -57,6 +56,9 @@ class LoadValuesFromHDF(Creator):
 class NamedCommonValue(Creator):
 
     name = param.Scalar(str)
+
+    # The value may be given in the block itself, under its name
+    open_keys = True
 
     def create(self, **kwargs):
         self.register_parameter(self.name(), param.AnyValue())

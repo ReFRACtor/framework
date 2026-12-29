@@ -88,3 +88,31 @@ def test_signal_level_from_level1b(lam):
                sample_grid_indexes=[[0, 1, 2]] * 3)
     assert s2.value.shape == (3,)
     assert s2.value[0] == approx(l1b.signal(0, [0, 1, 2]).value)
+
+
+class AzimuthLevel1b(rf.Level1b):
+    "Only the azimuths, one pair for each channel, in degrees, given out in the units"
+
+    def __init__(self, sounding, solar, units):
+        super().__init__()
+        self.sounding, self.solar, self.units = sounding, solar, units
+
+    def number_spectrometer(self):
+        return len(self.units)
+
+    def sounding_azimuth(self, i):
+        return rf.DoubleWithUnit(self.sounding[i], "deg").convert(self.units[i])
+
+    def solar_azimuth(self, i):
+        return rf.DoubleWithUnit(self.solar[i], "deg").convert(self.units[i])
+
+
+# Origin: review pass 1 of 2026-12, P15: the values were degrees whatever the
+# Level 1B's unit, and labelled with that unit
+@pytest.mark.parametrize("units", [["deg"] * 3, ["rad"] * 3, ["rad", "deg", "rad"]])
+def test_relative_azimuth_from_level1b_units(units):
+    l1b = AzimuthLevel1b([300.0, 10.0, 10.0], [100.0, 170.0, 350.0], units)
+    r = build(creator.l1b.RelativeAzimuthFromLevel1b, l1b=l1b)
+    assert r.units.name == rf.Unit(units[0]).name
+    assert r.convert("deg").value == approx([20.0, 20.0, 200.0])
+    assert r[1].convert("deg").value == approx(l1b.relative_azimuth(1).convert("deg").value)

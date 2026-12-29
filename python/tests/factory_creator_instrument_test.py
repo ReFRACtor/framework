@@ -143,8 +143,8 @@ def test_ils_table_per_channel_lists(lam):
 # Origin: plan FT5 (A15)
 def test_ils_gaussian(lam):
     ils = build(creator.instrument.IlsGaussian,
-                hwhm=rf.ArrayWithUnit_double_1(np.array([0.1, 0.2, 0.3]),
-                                               "cm^-1"),
+                two_sigma=rf.ArrayWithUnit_double_1(np.array([0.1, 0.2, 0.3]),
+                                                    "cm^-1"),
                 desc_band_name=bands, num_channels=3)
     assert len(ils) == 3
     assert isinstance(ils[1], rf.IlsGaussian)
@@ -265,3 +265,81 @@ def test_radiance_scaling(lam):
     assert isinstance(r, rf.RadianceScalingSvFit)
     assert r.radiance_scaling_coeff == approx([1.1, 0.2])
     assert r.state_vector_name_i(0).startswith("Radiance Scaling WC-Band")
+
+
+# Origin: review pass 1 of 2026-12, P7: an array of wavenumbers (one row per
+# channel) always failed, with "truth value of an array"
+def test_ils_table_wavenumber_array(lam):
+    dl, resp = ils_arrays()
+    wn = np.array([d.pixel_grid.data for d in lam["dispersion"]])
+    assert wn.shape == dl.shape[:2]
+    by_default = ils_tables(lam)
+    for ils in (ils_tables(lam, wavenumber=wn),
+                ils_tables(lam, wavenumber=list(wn), delta_lambda=list(dl), response=list(resp))):
+        for got, want in zip(ils, by_default, strict=True):
+            assert got.wavenumber == approx(want.wavenumber)
+            assert got.response == approx(want.response)
+    with pytest.raises(param.ParamError, match="same data type"):
+        ils_tables(lam, wavenumber=list(wn))
+    with pytest.raises(param.ParamError, match="2 dimensions"):
+        ils_tables(lam, wavenumber=wn[:, :, np.newaxis])
+
+
+def _peak(ils, center):
+    res = rf.ArrayAd_double_1(1, 0)
+    ils.ils(rf.AutoDerivativeDouble(center), np.array([center]), res)
+    return res.value[0]
+
+
+# Origin: review pass 1 of 2026-12, P17: the unit of the width was dropped
+def test_ils_gaussian_units(lam):
+    def ils(value, units, **kw):
+        return build(creator.instrument.IlsGaussian, two_sigma=rf.ArrayWithUnit_double_1(np.array([value]), units),
+                     desc_band_name=["A-Band"], num_channels=1, **kw)[0]
+    # 1 cm^-1 is 100 m^-1, on the default grid in cm^-1
+    want = _peak(ils(1.0, "cm^-1"), 13000.0)
+    assert _peak(ils(100.0, "m^-1"), 13000.0) == approx(want)
+    # a grid in nm: the width in its unit
+    grid = [rf.SampleGridSpectralDomain(rf.SpectralDomain(np.linspace(300.0, 310.0, 5), rf.Unit("nm")), "A-Band")]
+    assert _peak(ils(1.0, "nm", dispersion=grid), 305.0) == approx(want)
+    assert _peak(ils(1e-3, "micron", dispersion=grid), 305.0) == approx(want)
+    # the other kind of unit
+    with pytest.raises(param.ParamError, match="can't be converted"):
+        ils(1.0, "nm")
+    with pytest.raises(param.ParamError, match="can't be converted"):
+        ils(1.0, "cm^-1", dispersion=grid)
+
+
+# Origin: review pass 1 of 2026-12: the width was called hwhm, which it isn't
+def test_ils_gaussian_width():
+    def make_ils(key):
+        return build(creator.instrument.IlsGaussian, desc_band_name=["A-Band"], num_channels=1,
+                     **{key: rf.ArrayWithUnit_double_1(np.array([2.0]), "cm^-1")})[0]
+    res = rf.ArrayAd_double_1(2, 0)
+    make_ils("two_sigma").ils(rf.AutoDerivativeDouble(13000.0), np.array([13000.0, 13001.0]), res)
+    # A standard deviation of 1 cm^-1
+    assert res.value == approx(np.exp([0, -0.5]) / np.sqrt(2 * np.pi))
+    with pytest.raises(param.ParamError, match="no parameter named hwhm.*two_sigma"):
+        make_ils("hwhm")
+
+
+# Origin: review pass 1 of 2026-12, P23: the longer of the lists was cut
+def test_ils_grating_instrument_different_lengths(lam):
+    def inst(n_width, n_ils):
+        return build(creator.instrument.IlsGratingInstrument, store=lam,
+                     ils_half_width=rf.ArrayWithUnit_double_1(np.full(n_width, 1e-3), "um"),
+                     dispersion=lam["dispersion"], ils_function=ils_tables(lam)[:n_ils], instrument_correction=[])
+    for n_width, n_ils in ((2, 3), (3, 2), (4, 3)):
+        with pytest.raises(param.ParamError, match="differ"):
+            inst(n_width, n_ils)
+
+
+# Origin: review pass 1 of 2026-12, P23: without the channel, a TypeError
+# from the C++ call, or numpy's None index
+def test_instrument_corrections_need_the_channel(lam):
+    with pytest.raises(param.ParamError, match="sensor_index and channel_name"):
+        build(creator.instrument.RadianceScaling, scaling_params=np.ones((3, 2)),
+              band_reference=lam["band_reference"])
+    with pytest.raises(param.ParamError, match="sensor_index and channel_name"):
+        build(creator.instrument.EmpiricalOrthogonalFunction, scale_factors=np.ones(3), eof_file=eof_file,
+              hdf_group="Instrument/EmpiricalOrthogonalFunction", sounding_number=0, order=1)

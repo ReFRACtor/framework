@@ -191,6 +191,7 @@ from .util import (
     ExtendedFormatter,
     ObjectCapture,
     as_vector_string,
+    clear_pressure,
 )
 from .value import (
     ArrayWithUnit,

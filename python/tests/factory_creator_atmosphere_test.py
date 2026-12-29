@@ -253,3 +253,63 @@ def test_atmosphere_dict_creator_alt_grid_per_sensor(lam):
         assert grids[i] == approx(np.array(expect), rel=1e-12)
     # the sensors' latitudes differ, so do their grids
     assert not np.array_equal(grids[0], grids[2])
+
+
+def _pressure_block():
+    return {"creator": creator.atmosphere.PressureSigma, "surface_pressure": 1e5,
+            "a_coeff": np.zeros(5), "b_coeff": np.linspace(0.2, 1.0, 5)}
+
+
+def _temperature_block(**kw):
+    return {"creator": creator.atmosphere.TemperatureLevel, "temperature_profile": np.linspace(220.0, 290.0, 5), **kw}
+
+
+# Origin: review pass 1 of 2026-12, P9: alt_grid made a second pressure and
+# altitude, which don't follow the state, and kept the first grid
+def test_atmosphere_dict_creator_alt_grid_follows_the_pressure(lam):
+    d = build(creator.atmosphere.AtmosphereDictCreator, pressure=_pressure_block(),
+              temperature=_temperature_block(), absorber=[],
+              altitude={"creator": creator.atmosphere.AltitudeHydrostatic, "latitude": lam["latitude"],
+                        "surface_height": lam["surface_height"], "num_channels": 3})
+
+    def expect():
+        grid = d["pressure"].pressure_grid()
+        return [d["altitude"][0].altitude(rf.AutoDerivativeWithUnitDouble(p, grid.units)).value.value
+                for p in grid.value]
+    first = d["alt_grid"](0).value.value.copy()
+    assert first == approx(expect())
+    # as an update of the state vector does
+    sv = rf.StateVector()
+    sv.add_observer(d["pressure"])
+    sv.update_state(np.array([9e4]))
+    assert d["alt_grid"](0).value.value == approx(expect())
+    assert d["alt_grid"](0).value.value[0] != approx(first[0])
+
+
+# Origin: review pass 1 of 2026-12, P9: a pressure and a temperature were made
+# for each channel
+def test_altitude_hydrostatic_makes_its_parts_once(lam):
+    made = []
+
+    def make_pressure(**kwargs):
+        made.append("pressure")
+        return rf.PressureSigma(np.zeros(5), np.linspace(0.2, 1.0, 5), 1e5)
+
+    def make_temperature(**kwargs):
+        made.append("temperature")
+        return rf.TemperatureLevel(np.linspace(220.0, 290.0, 5), make_pressure.pressure)
+
+    make_pressure.pressure = rf.PressureSigma(np.zeros(5), np.linspace(0.2, 1.0, 5), 1e5)
+    a = build(creator.atmosphere.AltitudeHydrostatic, latitude=lam["latitude"],
+              surface_height=lam["surface_height"], pressure=make_pressure, temperature=make_temperature,
+              num_channels=3)
+    assert len(a) == 3
+    assert made == ["pressure", "temperature"]
+
+
+# Origin: review pass 1 of 2026-12, P23: the common store had None for the
+# Rayleigh the creator makes itself
+def test_atmosphere_creator_stores_its_default_rayleigh(lam):
+    store = {k: v for k, v in lam.items() if k != "rayleigh"}
+    c = make(creator.atmosphere.AtmosphereCreator, store=store)
+    assert c.create().rayleigh.is_same_ptr(c.common_store["rayleigh"])

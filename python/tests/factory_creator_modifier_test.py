@@ -76,7 +76,8 @@ def test_singleton_key_and_storage():
     S3 = creator.modifier.singleton(Counted, instances=store,
                                     captured_objects=objs)
     S3({"x": 1})()
-    assert list(store) == ["Counted"]
+    # by default the key is the module and the name of the creator
+    assert list(store) == [f"{__name__}.Counted"]
     # clear_singleton_objects empties the given storage too
     modifier.clear_singleton_objects()
     assert store == {}
@@ -102,3 +103,87 @@ def test_clear_singleton_objects_bad_store():
             modifier.clear_singleton_objects()
     finally:
         modifier.object_stores.remove([1])
+
+
+# Origin: review pass 1 of 2026-12, P3: the wrapped creator's parameters took
+# no keyword arguments, which AbsorberVmrLevel and others pass to theirs
+def test_singleton_passes_keyword_arguments():
+    class NeedsName(creator.Creator):
+        x = param.Scalar()
+
+        def create(self, gas_name=None, **kwargs):
+            return self.x(gas_name=gas_name)
+
+    S = creator.modifier.singleton(NeedsName)
+    assert S({"x": lambda gas_name=None: gas_name + " value"})(gas_name="O3") == "O3 value"
+
+
+# Origin: review pass 1 of 2026-12, P3: after a create that raised, the
+# singleton went on capturing the objects of every other creator
+def test_singleton_that_fails_stops_capturing():
+    fail = [True]
+
+    class Fails(creator.Creator):
+        def create(self, **kwargs):
+            Counted({"x": 1}, common_store=self.common_store)()
+            if fail[0]:
+                raise RuntimeError("on purpose")
+            return 5
+
+    captured = {}
+    S = creator.modifier.singleton(Fails, instances={}, captured_objects=captured)
+    with pytest.raises(RuntimeError, match="on purpose"):
+        S({})()
+    assert len(creator_base.subscribed_observers) == 0
+    # nor is what the failed one made kept
+    assert captured == {}
+    Counted({"x": 1})()
+    assert captured == {}
+    # and it can be tried again
+    fail[0] = False
+    assert S({})() == 5
+    assert len(captured) == 1
+
+
+# Origin: review pass 1 of 2026-12, P3: a creator that returns None was made
+# each time
+def test_singleton_of_none():
+    made = []
+
+    class MakesNone(creator.Creator):
+        def create(self, **kwargs):
+            made.append(1)
+
+    S = creator.modifier.singleton(MakesNone)
+    assert S({})() is None
+    assert S({})() is None
+    assert len(made) == 1
+
+
+# Origin: review pass 1 of 2026-12, P3: two creators with the same name in
+# different places shared one object
+def test_singleton_same_name():
+    def other():
+        class Counted(creator.Creator):
+            def create(self, **kwargs):
+                return "other"
+        return Counted
+
+    assert creator.modifier.singleton(Counted)({"x": 3})() == {"value": 6}
+    assert creator.modifier.singleton(other())({})() == "other"
+
+
+# Origin: review pass 1 of 2026-12, found with P3: an empty store equals any
+# other empty store, so the second one wasn't kept for clear_singleton_objects
+def test_clear_singleton_objects_empty_stores():
+    store, captured = {}, {}
+    creator.modifier.singleton(Counted, instances=store, captured_objects=captured)
+    assert any(s is store for s in modifier.object_stores)
+    assert any(s is captured for s in modifier.object_stores)
+    assert any(s is modifier.singleton_captured_objects for s in modifier.object_stores)
+
+
+# Origin: review pass 1 of 2026-12, DP3: the keys are those of the wrapped creator
+def test_singleton_unknown_key():
+    with pytest.raises(param.ParamError, match=r"singleton\(Counted\) has no parameter named y"):
+        creator.modifier.singleton(Counted)({"x": 3, "y": 4})

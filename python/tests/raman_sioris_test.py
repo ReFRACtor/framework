@@ -8,10 +8,13 @@ from test_support import *
 
 DT = 20.0  # kelvin added to the temperature offset
 
+# The grids, with their padding, stay inside the configuration's solar tables
+# (12700 to 13300 cm^-1, 752 to 787 nm), which throw outside their range.
+
 
 def raman_setup(o):
     '''A Rayleigh only atmosphere (the reduced test ABSCO tables don't cover
-    740 nm), as raman_sioris_test.cc builds, and what is needed to make and
+    750 nm), as raman_sioris_test.cc builds, and what is needed to make and
     apply the effect.'''
     solar_model = o.forward_model.spectrum_effect[0][0]
     a = o.atmosphere
@@ -21,8 +24,8 @@ def raman_setup(o):
     atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh,
                                 a.relative_humidity, a.ground, a.altitude_obj, constant)
     l1b = o.level_1b
-    sd = rf.SpectralDomain(np.arange(740.0, 770.0), rf.Unit("nm"))
-    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 29, "nm"))
+    sd = rf.SpectralDomain(np.arange(756.0, 784.0), rf.Unit("nm"))
+    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 27, "nm"))
     grid = rf.ForwardModelSpectralGrid(o.instrument, o.spectral_window, o.spectrum_sampling)
 
     def make_effect():
@@ -85,8 +88,8 @@ def test_raman_jacobian_without_input_jacobian(lambertian_objects):
     atm, make_effect, apply = raman_setup(o)
     njac = 10
     scale = 1.9
-    sd = rf.SpectralDomain(np.arange(740.0, 770.0), rf.Unit("nm"))
-    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 29, "nm"))
+    sd = rf.SpectralDomain(np.arange(756.0, 784.0), rf.Unit("nm"))
+    padded = sd.add_padding(rf.DoubleWithUnit(0.1 * 27, "nm"))
     l1b = o.level_1b
     raman = rf.RamanSiorisEffect(padded, scale, 0, l1b.solar_zenith(0), l1b.sounding_zenith(0),
                                  l1b.relative_azimuth(0), atm, o.forward_model.spectrum_effect[0][0])

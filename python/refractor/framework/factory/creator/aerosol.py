@@ -4,6 +4,7 @@ import os
 import numpy as np
 
 from .base import Creator, ParamPassThru
+from .util import clear_pressure
 from .. import param
 
 import refractor.framework as rf
@@ -17,12 +18,15 @@ class AerosolDefinition(ParamPassThru):
 
 
 class AerosolOptical(Creator):
-    "Creates an AbsorberAbsco object that statisfies the AtmosphereCreato;rs absorber value"
+    "Creates an AerosolOptical object that satisfies the AtmosphereCreator's aerosol parameter"
 
     aerosols = param.Iterable()
     pressure = param.InstanceOf(rf.Pressure)
     relative_humidity = param.InstanceOf(rf.RelativeHumidity)
     reference_wn = param.Scalar(float, default=1e4 / 0.755)
+
+    # The aerosol definitions are keys, by the names listed in aerosols
+    open_keys = True
 
     def create(self, **kwargs):
 
@@ -56,7 +60,7 @@ class AerosolShapeGaussian(Creator):
         if aerosol_name is None:
             raise param.ParamError("aerosol_name not supplied to creator")
 
-        return rf.AerosolShapeGaussian(self.pressure(), self.shape_params(), aerosol_name, not self.log_retrieval())
+        return rf.AerosolShapeGaussian(clear_pressure(self.pressure()), self.shape_params(), aerosol_name, not self.log_retrieval())
 
 
 class AerosolProfileExtinction(Creator):
@@ -82,7 +86,10 @@ class AerosolProfileExtinction(Creator):
         else:
             effective_mapping = rf.StateMappingLinear()
 
-        return rf.AerosolExtinctionLevel(self.pressure(), self.extinction_profile(), aerosol_name, effective_mapping)
+        if aerosol_name is None:
+            raise param.ParamError(f"aerosol_name not supplied to creator {self.__class__.__name__}")
+
+        return rf.AerosolExtinctionLevel(clear_pressure(self.pressure()), self.extinction_profile(), aerosol_name, effective_mapping)
 
 
 class AerosolPropertyHdf(Creator):
@@ -99,6 +106,9 @@ class AerosolPropertyHdf(Creator):
             prop_name = aerosol_name
         else:
             prop_name = self.prop_name()
+
+        if prop_name is None:
+            raise param.ParamError(f"Neither prop_name nor aerosol_name supplied to creator {self.__class__.__name__}")
 
         return rf.AerosolPropertyHdf(aerosol_file, prop_name + "/Properties", self.pressure())
 

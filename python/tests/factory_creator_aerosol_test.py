@@ -162,3 +162,15 @@ def test_aerosol_optical_incomplete_definition(lam):
               pressure=lam["pressure"],
               relative_humidity=lam["relative_humidity"],
               x={"extinction": 1})
+
+
+# Origin: review pass 1 of 2026-12, P23: without a name, SWIG's overload error
+# and None + "/Properties"
+def test_aerosol_creators_need_a_name(lam):
+    n = lam["pressure"].max_number_level
+    with pytest.raises(param.ParamError, match="aerosol_name not supplied"):
+        build(creator.aerosol.AerosolProfileExtinction, pressure=lam["pressure"], extinction_profile=np.full(n, 0.01))
+    with pytest.raises(param.ParamError, match="aerosol_name supplied"):
+        build(creator.aerosol.AerosolPropertyHdf, pressure=lam["pressure"], filename=aerosol_file)
+    # prop_name is enough
+    build(creator.aerosol.AerosolPropertyHdf, pressure=lam["pressure"], filename=aerosol_file, prop_name="wc_008")

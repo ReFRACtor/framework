@@ -176,19 +176,30 @@ public:
   %pickle_serialization();
 #ifdef SWIGPYTHON
   %extend {
-     int __cmp__(const Time& T2) {
-        if(*$self < T2)
-         return -1;
-        if(T2 < *$self)
-         return 1;
-        return 0;
-     }
      Time __add__(double T) { return *$self + T; }
      Time __radd__(double T) { return *$self + T; }
      Time __sub__(double T) { return *$self - T; }
      double __sub__(const Time& T2) { return *$self - T2; }
   }
   %pythoncode {
+def __eq__(self, other):
+  if not isinstance(other, Time):
+    return NotImplemented
+  return self.unix_time == other.unix_time
+
+def __lt__(self, other):
+  if not isinstance(other, Time):
+    return NotImplemented
+  return self.unix_time < other.unix_time
+
+def __le__(self, other):
+  if not isinstance(other, Time):
+    return NotImplemented
+  return self.unix_time <= other.unix_time
+
+def __hash__(self):
+  return hash(self.unix_time)
+
 def __reduce__(self):
   return _new_time, (self.pgs_time,)
 

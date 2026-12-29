@@ -8,18 +8,20 @@ import refractor.framework as rf
 
 
 class OSSForwardModel(rf.StandardForwardModel):
-    """Applies the OSS algorithm to model radiances."""
+    """Applies the OSS algorithm to model radiances.
 
-    def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids = []):
-        print("OSS python full constr")
+    jacobian_ids has the name of each state vector element, in order. It is needed for a Jacobian only:
+    radiance raises an error without it if the radiative transfer has state vector elements, unless
+    skip_jacobian is True."""
+
+    def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids=None):
         # Made by setup_grid
         self.oss_spectral_grid = None
         self.train_fname = train_fname
-        self.jacobian_ids = jacobian_ids
+        self.jacobian_ids = [] if jacobian_ids is None else jacobian_ids
         super().__init__(inst, swin, rt, spectrum_sampling, spectrum_effect)
 
     def setup_grid(self):
-        print("OSS setup_grid")
         train_data = np.load(self.train_fname)
         self.rt_sd = rf.SpectralDomain(train_data['wl_hires_nm'], rf.Unit("nm"))
         self.oss_sd = rf.SpectralDomain(train_data['instr_grid_nm'], rf.Unit("nm"))
@@ -63,13 +65,13 @@ class OSSForwardModel(rf.StandardForwardModel):
         highres_range = np.matmul(oss_spec_range, self.oss_interp)
 
         num_oss_pts, = self.oss_sd.data.shape
-        oss_jacobs = np.empty((num_oss_pts,
-                               oss_spec.spectral_range.data_ad.number_variable))
+        number_variable = 0 if skip_jacobian else oss_spec.spectral_range.data_ad.number_variable
+        oss_jacobs = np.empty((num_oss_pts, number_variable))
 
-        if oss_spec.spectral_range.data_ad.number_variable > 0 and len(self.jacobian_ids):
-            if oss_spec.spectral_range.data_ad.number_variable != len(self.jacobian_ids):
+        if number_variable > 0:
+            if number_variable != len(self.jacobian_ids):
                 raise RuntimeError("High resolution jacobian length != self.jacobian_ids: \n"
-                    f"{oss_spec.spectral_range.data_ad.number_variable} != {len(self.jacobian_ids)}")
+                    f"{number_variable} != {len(self.jacobian_ids)}")
 
             jacobian_counter = defaultdict(int)
             oss_spec_range_jacob = oss_spec.spectral_range.data_ad.jacobian

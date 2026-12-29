@@ -5,7 +5,7 @@ from enum import Enum
 import numpy as np
 
 from .base import Creator, ParamPassThru
-from .util import ExtendedFormatter
+from .util import ExtendedFormatter, clear_pressure
 from .. import param
 from ...input.paths import reference_atmosphere_filename
 
@@ -54,7 +54,7 @@ class GasVmrAprioriMetL1b(Creator, ReferenceAtmFileMixin):
             raise param.ParamError("gas_name not supplied to creator %s" % self.__class__.__name__)
 
         apriori_obj = rf.GasVmrApriori(self.met(), self.l1b(), self.altitude()[0], self.ref_atm_data(), "/Reference_Atmosphere", gas_name, self.temp_avg_window())
-        return apriori_obj.apriori_vmr(self.pressure())
+        return apriori_obj.apriori_vmr(clear_pressure(self.pressure()))
 
 
 class GasVmrApriori(Creator, ReferenceAtmFileMixin):
@@ -65,7 +65,6 @@ class GasVmrApriori(Creator, ReferenceAtmFileMixin):
     latitude = param.ArrayWithUnit(dims=1)
     time = param.Iterable(rf.Time)
     altitude = param.ObjectVector("altitude")
-    reference_atm_file = param.Scalar(str)
     temp_avg_window = param.Scalar(int, default=11)
 
     # Normally passed from through the create method from the AbsorberGasDefinition creator
@@ -81,8 +80,9 @@ class GasVmrApriori(Creator, ReferenceAtmFileMixin):
         elif gas_name is None:
             raise param.ParamError("gas_name not supplied to creator %s" % self.__class__.__name__)
 
-        pressure_levels = self.pressure().pressure_grid().value.value
-        temperature_levels = self.temperature().temperature_grid(self.pressure()).value.value
+        pressure = clear_pressure(self.pressure())
+        pressure_levels = pressure.pressure_grid().value.value
+        temperature_levels = self.temperature().temperature_grid(pressure).value.value
 
         apriori_obj = rf.GasVmrApriori(pressure_levels, temperature_levels, self.latitude().value[0], self.time()[0], \
                 self.altitude()[0], self.ref_atm_data(), "/Reference_Atmosphere", gas_name, self.temp_avg_window())
@@ -137,7 +137,7 @@ class AbsorberVmrLevel(Creator):
 
         if isinstance(effective_mapping, rf.StateMappingLog) and np.any(vmr_profile < 0):
             raise param.ParamError("Log retrieval selected and negative values in VMR profile for {}".format(gas_name))
-        return rf.AbsorberVmrLevel(self.pressure(), vmr_profile, gas_name, effective_mapping, self.coeff_pressure())
+        return rf.AbsorberVmrLevel(clear_pressure(self.pressure()), vmr_profile, gas_name, effective_mapping, self.coeff_pressure())
 
 
 class AbsorberVmrLevelScaled(Creator):
@@ -162,7 +162,7 @@ class AbsorberVmrLevelScaled(Creator):
         if np.any(np.isnan(vmr_profile)):
             raise param.ParamError("NaN values detected in VMR profile supplied for {}".format(gas_name))
 
-        return rf.AbsorberVmrLevelScaled(self.pressure(), vmr_profile, self.scaling(), gas_name)
+        return rf.AbsorberVmrLevelScaled(clear_pressure(self.pressure()), vmr_profile, self.scaling(), gas_name)
 
 
 class AbsorberVmrMet(Creator):
@@ -176,7 +176,7 @@ class AbsorberVmrMet(Creator):
         if gas_name is None:
             raise param.ParamError("gas_name not supplied to creator %s" % self.__class__.__name__)
 
-        return rf.AbsorberVmrMet(self.met(), self.pressure(), self.vmr_profile(gas_name=gas_name)[0], gas_name)
+        return rf.AbsorberVmrMet(self.met(), clear_pressure(self.pressure()), self.vmr_profile(gas_name=gas_name)[0], gas_name)
 
 # ---------------
 
@@ -206,9 +206,11 @@ class AbscoCreator(Creator):
         # Use ExtendedFormatter that allows using l and u conversion codes for upper/lower case conversion
         fn_formatter = ExtendedFormatter()
         try:
-            absco_filename = fn_formatter.format(self.filename(), gas=gas_name, **self.common_store)
+            absco_filename = fn_formatter.format(self.filename(), **{**self.common_store, "gas": gas_name})
         except ValueError as exc:
             raise param.ParamError('Error formatting absco filename template "%s": %s' % (self.filename(), exc))
+        except KeyError as exc:
+            raise param.ParamError(f'The absco filename template "{self.filename()}" uses the name {exc}, which is not in the common store')
 
         # Try expanding vars to check that filename exists, but do not expand, let HdfFile expand internally
         # This way we can have portable filenames using enviroment variables
@@ -300,7 +302,8 @@ class AbscoAer(AbscoCreator):
 
 class CrossSectionTableAscii(Creator):
     """Loads a cross section table from an ascii file. Assumes first column is the spectral grid.
-    Multiple data columns indicate the use of a temperature dependent table with additional coefficients, such as for O3
+    Three or more data columns are the coefficients of a table that depends on temperature, such as for O3. With
+    fewer the first is the cross section, and a second (the BrO file's wavenumber) isn't used.
     """
 
     filename = param.Scalar(str)
@@ -310,7 +313,16 @@ class CrossSectionTableAscii(Creator):
 
     def create(self, gas_name=None, **kwargs):
 
-        xsec_data = np.loadtxt(self.filename(gas_name=gas_name))
+        filename = self.filename(gas_name=gas_name)
+
+        # ndmin for a file of one line
+        xsec_data = np.loadtxt(filename, ndmin=2)
+
+        if xsec_data.shape[0] < 2:
+            raise param.ParamError(f"The cross section file {filename} has {xsec_data.shape[0]} spectral points, at least 2 are needed")
+
+        if xsec_data.shape[1] < 2:
+            raise param.ParamError(f"The cross section file {filename} has no data column beside the spectral grid")
 
         spec_grid = rf.ArrayWithUnit(xsec_data[:, 0], self.spectral_unit())
         xsec_values = rf.ArrayWithUnit(xsec_data[:, 1:], self.cross_section_unit())
@@ -327,6 +339,9 @@ class AbsorberBase(Creator):
 
     gases = param.Iterable()
     default_gas_definition = param.Dict(required=False)
+
+    # The gas definitions are keys, by the names listed in gases
+    open_keys = True
 
     def gas_definitions(self):
 

@@ -19,9 +19,15 @@ class IlsGratingInstrument(Creator):
         # Store for use by other dependant creators
         dispersion = self.common_store["dispersion"] = self.dispersion()
         instrument_correction = self.instrument_correction()
+        ils_function = self.ils_function()
+        half_widths = self.ils_half_width()
+
+        if not (len(dispersion) == len(ils_function) == half_widths.rows):
+            raise param.ParamError(f"The numbers of dispersion ({len(dispersion)}) and ils_function ({len(ils_function)}) objects "
+                                   f"and of values of ils_half_width ({half_widths.rows}) differ")
 
         ils_vec = []
-        for disp, ils_func, half_width in zip(dispersion, self.ils_function(), self.ils_half_width()):
+        for disp, ils_func, half_width in zip(dispersion, ils_function, half_widths):
             ils_vec.append(rf.IlsGrating(disp, ils_func, half_width))
         return rf.IlsInstrument(ils_vec, instrument_correction)
 
@@ -145,10 +151,11 @@ class SpectralFitSampleGridCreator(SampleGridCreator):
 
 class IlsTable(Creator):
 
-    # Supply these either as a combined 3D array or 3 different 2D arrays
+    # Supply these either as combined arrays, whose first dimension is the channel (wavenumber then has one
+    # dimension less than the other two), or as lists of one array per channel
     delta_lambda = param.Choice(param.Array(dims=3), param.Iterable(np.ndarray))
     response = param.Choice(param.Array(dims=3), param.Iterable(np.ndarray))
-    wavenumber = param.Choice(param.Array(dims=3), param.Iterable(np.ndarray), default=None, required=False)
+    wavenumber = param.Choice(param.Array(dims=2), param.Iterable(np.ndarray), default=None, required=False)
 
     dispersion = param.Iterable(rf.SampleGrid)
     desc_band_name = param.Iterable(str)
@@ -162,8 +169,12 @@ class IlsTable(Creator):
         response = self.response()
         wavenumber = self.wavenumber()
 
-        if type(delta_lambda) != type(response) or (wavenumber and type(wavenumber) != type(delta_lambda)):
+        if type(delta_lambda) != type(response) or (wavenumber is not None and type(wavenumber) != type(delta_lambda)):
             raise param.ParamError("delta_lambda, response and wavenumber (if supplied) must have the same data type")
+
+        # The other choice of the parameter accepts any array of arrays
+        if isinstance(wavenumber, np.ndarray) and wavenumber.ndim != 2:
+            raise param.ParamError(f"wavenumber must have 2 dimensions, channel and point, not {wavenumber.ndim}")
 
         if isinstance(delta_lambda, np.ndarray):
             combined = True
@@ -200,19 +211,35 @@ class IlsTable(Creator):
 
 
 class IlsGaussian(Creator):
+    """two_sigma is twice the standard deviation of the Gaussian, for each channel. (It was named hwhm, which it
+    isn't: the half width at half maximum is 1.177 standard deviations.)
 
-    hwhm = param.ArrayWithUnit(dims=1)
+    The Gaussian ILS works in the unit of the dispersion's pixel grid, so two_sigma is converted to it. Without a
+    dispersion (IlsGratingInstrument puts it in the common store) the grid is taken to be in cm^-1."""
+
+    two_sigma = param.ArrayWithUnit(dims=1)
     desc_band_name = param.Iterable(str)
     num_channels = param.Scalar(int)
+    dispersion = param.Iterable(rf.SampleGrid, required=False)
 
     def create(self, **kwargs):
 
-        hwhm = self.hwhm()
+        two_sigma = self.two_sigma()
         desc_band_name = self.desc_band_name()
+        dispersion = self.dispersion()
 
         ils_func = []
         for chan_idx in range(self.num_channels()):
-            ils_func.append(rf.IlsGaussian(hwhm.value[chan_idx], desc_band_name[chan_idx]))
+            if dispersion is not None:
+                grid_units = dispersion[chan_idx].pixel_grid.units
+            else:
+                grid_units = rf.Unit("cm^-1")
+
+            # A width in the other kind of unit (nm for a grid in cm^-1) has no single value over a channel
+            if not two_sigma.units.is_commensurate(grid_units):
+                raise param.ParamError(f"two_sigma has the unit {two_sigma.units.name}, which can't be converted to the {grid_units.name} of the pixel grid")
+
+            ils_func.append(rf.IlsGaussian(two_sigma[chan_idx].convert(grid_units).value, desc_band_name[chan_idx]))
 
         return ils_func
 
@@ -238,6 +265,9 @@ class InstrumentCorrectionList(Creator):
     corrections = param.Iterable(str)
     num_channels = param.Scalar(int)
     desc_band_name = param.Iterable(str)
+
+    # The corrections are keys, by the names listed in corrections
+    open_keys = True
 
     def create(self, **kwargs):
         
@@ -274,6 +304,9 @@ class EmpiricalOrthogonalFunction(Creator):
 
     def create(self, sensor_index=None, channel_name=None, **kwargs):
 
+        if sensor_index is None or channel_name is None:
+            raise param.ParamError(f"sensor_index and channel_name not supplied to creator {self.__class__.__name__}")
+
         scale_factors = self.scale_factors()
         sounding_number = self.sounding_number()
         order = self.order()
@@ -305,6 +338,9 @@ class RadianceScaling(Creator):
     band_reference = param.ArrayWithUnit(dims=1)
 
     def create(self, sensor_index=None, channel_name=None, **kwargs):
+
+        if sensor_index is None or channel_name is None:
+            raise param.ParamError(f"sensor_index and channel_name not supplied to creator {self.__class__.__name__}")
 
         params = self.scaling_params()
         band_ref = self.band_reference()

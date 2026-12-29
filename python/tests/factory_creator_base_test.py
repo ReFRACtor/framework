@@ -236,3 +236,107 @@ def test_process_config():
     r = process_config({"a": {"creator": Sum, "x": 1},
                         "b": {"creator": Sum, "x": 2}})
     assert list(r.keys()) == ["a", "b"]
+
+
+class _Listener(creator.Creator):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.got = []
+        self.register_to_receive(Marker)
+
+    def receive(self, obj):
+        self.got.append(obj)
+
+    def create(self, **kwargs):
+        return list(self.got)
+
+
+# Origin: review pass 1 of 2026-12, P4: the (key, value) pairs of a dictionary
+# were sent, which no creator listens for
+def test_dispatch_of_a_dict_result():
+    class DictMaker(creator.Creator):
+        def create(self, **kwargs):
+            return {"a": Marker(), "b": 1}
+
+    listener = _Listener({})
+    result = DictMaker({})()
+    assert listener.got == [result["a"]]
+
+
+# Origin: review pass 1 of 2026-12, P4: ParamPassThru and SaveToCommon send
+# each value once, and before the next one is made: the listener in the same
+# block has received the object when it is called
+@pytest.mark.parametrize("cls", [creator.base.ParamPassThru, creator.base.SaveToCommon])
+def test_pass_thru_dispatches_once_and_in_time(cls):
+    marker = Marker()
+    result = cls({"object": marker, "received": {"creator": _Listener}})()
+    assert result["received"] == [marker]
+    outside = _Listener({})
+    cls({"object": marker})()
+    assert outside.got == [marker]
+
+
+# Origin: review pass 1 of 2026-12, DP3 (decision 9): a misspelt key was ignored
+def test_unknown_key():
+    with pytest.raises(param.ParamError, match="Sum has no parameter named yy, its parameters are: x, y"):
+        Sum({"x": 1, "yy": 2})
+    # also in a nested creator
+    with pytest.raises(param.ParamError, match="named yy"):
+        process_config({"a": {"creator": Sum, "x": {"creator": Sum, "x": 1, "yy": 2}}})
+    # "creator" is no parameter, and the common store may hold anything
+    assert Sum({"creator": Sum, "x": 1}, common_store={"yy": 2})() == 11
+
+
+# Origin: review pass 1 of 2026-12, DP3: the creators that take keys by names
+# they find elsewhere
+def test_open_keys():
+    open_creators = {name for name in dir(creator) if isinstance(getattr(creator, name), type)
+                     and issubclass(getattr(creator, name), creator.Creator) and getattr(creator, name).open_keys}
+    assert open_creators == {
+        # every key is a value
+        "ParamIterateCreator", "ParamPassThru", "SaveToCommon", "AbsorberGasDefinition",
+        "CrossSectionGasDefinition", "AerosolDefinition",
+        # the names are the values of child, name, gases, aerosols, corrections and effects
+        "PickChild", "NamedCommonValue", "AbsorberBase", "AbsorberVmrOnly", "AbsorberAbsco", "AbsorberXSec",
+        "AerosolOptical", "InstrumentCorrectionList", "SpectrumEffectList"}
+    assert creator.value.NamedCommonValue({"name": "a", "a": 5})() == 5
+
+
+# Origin: review pass 1 of 2026-12, DP3: no example configuration has a key
+# nothing reads. The constructor makes the creators of all blocks and checks
+# them, the objects aren't made
+@pytest.mark.parametrize("name", [
+    "brdf_soil", "brdf_veg", "coxmunk", "coxmunk_lambertian", "fluorescence", "lambertian", "rayleigh_only",
+    "two_broadener", "uv_atmosphere"])
+def test_example_configurations_have_no_unknown_key(name):
+    pytest.importorskip("h5py")
+    if name == "uv_atmosphere":
+        fname = os.path.join(example_config_dir, "uv_atmosphere.py")
+        config = find_config_function(load_config_module(fname))()
+    else:
+        config = example_config(name)
+    config["creator"](config)
+
+
+# Origin: review pass 1 of 2026-12, P10: a creator whose configuration raised
+# stayed in the registry and received the objects of the next one
+def test_process_config_leaves_no_listener():
+    def fail(**kwargs):
+        raise RuntimeError("on purpose")
+
+    class Stays(_Listener):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.register_to_receive(Marker, deregister_after_create=False)
+
+    outside = _Listener({})
+    with pytest.raises(RuntimeError, match="on purpose"):
+        process_config({"fails": fail, "listener": {"creator": _Listener}})
+    assert creator_base.subscribed_observers == {Marker: [outside]}
+    # also one that isn't called, or that asked to stay
+    process_config({"creator": creator.base.PickChild, "child": "a", "a": 1, "b": {"creator": _Listener}})
+    process_config({"a": {"creator": Stays}})
+    assert creator_base.subscribed_observers == {Marker: [outside]}
+    # one that was there before goes on listening
+    process_config({"a": Marker()})
+    assert len(outside.got) == 1

@@ -16,8 +16,13 @@ class SolarAbsorptionAndContinuum(Creator):
 
     def create(self, **kwargs):
 
+        parts = [ list(self.doppler()), list(self.absorption()), list(self.continuum()) ]
+
+        if len({ len(part) for part in parts }) != 1:
+            raise param.ParamError("The numbers of doppler ({}), absorption ({}) and continuum ({}) objects differ".format(*map(len, parts)))
+
         solar = []
-        for doppler, absorption, continuum in zip(self.doppler(), self.absorption(), self.continuum()):
+        for doppler, absorption, continuum in zip(*parts):
             solar.append( rf.SolarAbsorptionAndContinuum(doppler, absorption, continuum) )
         return solar
 
@@ -36,6 +41,10 @@ class SolarReferenceSpectrumAsciiFile(Creator):
 
         if doppler_shifts is None:
             doppler_shifts = [None] * len(filenames)
+
+        # Fewer files than doppler shifts: the first file is used for the rest
+        if len(filenames) > len(doppler_shifts):
+            raise param.ParamError(f"There are more solar_data_files ({len(filenames)}) than doppler objects ({len(doppler_shifts)})")
 
         solar = []
         for doppler, solar_file in zip_longest(doppler_shifts, filenames, fillvalue=filenames[0]):
@@ -84,6 +93,8 @@ class SolarReferenceSpectrum(Creator):
 
         if doppler_shifts is None:
             doppler_shifts = [None] * num_channels
+        elif len(doppler_shifts) != num_channels:
+            raise param.ParamError(f"There are {len(doppler_shifts)} doppler objects for {num_channels} channels")
 
         grid_values = self.normalize_input("grid", self.grid(), num_channels)
         irradiance_values = self.normalize_input("irradiance", self.irradiance(), num_channels)

@@ -6,7 +6,6 @@ class OSSForwardModelSpectralGrid(rf.ForwardModelSpectralGrid):
     """Applies the OSS algorithm to model radiances."""
 
     def __init__(self, inst, swin, spectrum_sampling, oss_sd):
-        print("OSS spectral grid python")
         self.inst = inst
         self.swin = swin
         self.spectrum_sampling = spectrum_sampling

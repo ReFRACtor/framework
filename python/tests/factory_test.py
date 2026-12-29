@@ -108,7 +108,11 @@ def test_array_with_unit_param():
 
     config_inst = process_config(config_def)
 
- 
+    assert isinstance(config_inst, rf.ArrayWithUnit_double_1)
+    np.testing.assert_array_equal(config_inst.value, [1, 2, 3, 4, 5])
+    assert config_inst.units.name == "m"
+
+
 def test_iterable_param():
 
     # Check that iterables are correctly handled

@@ -264,6 +264,8 @@ def test_strategy_executor_two_step_retrieval_updates_covariances():
     cfg = FakeConfig(components=comps)
     e = StrategyExecutor(config_inst=cfg, strategy_list=[{}, {"k": 1}])
     e.covariance_storage = {"a": np.zeros((2, 2)), "b": np.zeros((3, 3))}
+    given = []
+    e.config_instance = lambda **keywords: given.append(keywords) or cfg
     e.execute_retrieval()
     n = names(cfg.calls)
     assert n.count("solve") == 2
@@ -274,8 +276,8 @@ def test_strategy_executor_two_step_retrieval_updates_covariances():
     upd = [c for c in cfg.calls if c[0] == "sv.update_state"][0]
     np.testing.assert_array_equal(upd[1], [1.0, 2.0, 3.0])
     np.testing.assert_array_equal(upd[2], np.eye(3) * 5.0)
-    assert e.strategy_list[0]["covariance_storage"] is e.covariance_storage
-    assert e.strategy_list[1]["k"] == 1
+    assert [g["covariance_storage"] is e.covariance_storage for g in given] == [True, True]
+    assert given[1]["k"] == 1
     np.testing.assert_array_equal(e.covariance_storage["a"], np.full((2, 2), 7.0))
     np.testing.assert_array_equal(e.covariance_storage["b"],
                        [[1, 0, 2], [0, 0, 0], [3, 0, 4]])
@@ -360,7 +362,7 @@ def test_strategy_executor_simulation_calls_and_missing_pieces(tmp_path):
     assert names(cfg.calls) == ["set_initial_guess", "attach_logging",
                                 "attach_output", "radiance_all"]
     assert cfg.calls[2][1] is e.output and cfg.calls[2][2:] == (1, True)
-    e.output.close()
+    assert not e.output.isopen()
     # the solver and state vector are checked before a retrieval starts
     e = StrategyExecutor(config_inst=FakeConfig(solver=False))
     with pytest.raises(Exception, match="Solver object was not defined"):
@@ -370,12 +372,63 @@ def test_strategy_executor_simulation_calls_and_missing_pieces(tmp_path):
         e.execute_retrieval()
 
 
+# Origin: review pass 1 of 2026-12, P22: the file stayed open, unreadable for
+# others, until the executor was deleted; the covariances were put in the
+# caller's steps
+def test_output_file_is_closed_after_each_run(tmp_path):
+    out = tmp_path / "out.nc"
+
+    class Executor(StrategyExecutor):
+        fail = False
+
+        def run_solver(self, config_inst, step_index=None):
+            if self.fail:
+                raise RuntimeError("no solution")
+            self.output.createDimension(f"run_{len(self.output.dimensions)}", 2)
+
+        def update_covariance(self, config_inst):
+            pass
+
+    steps = [{}, {}]
+    e = Executor(config_inst=FakeConfig(), output_filename=str(out), strategy_list=steps)
+    e.execute_retrieval()
+    with Dataset(out) as f:
+        assert list(f.dimensions) == ["run_0", "run_1"]
+    assert steps == [{}, {}]
+    # A second run adds to the file, one that fails closes it too
+    e.execute_retrieval([0])
+    e.fail = True
+    with pytest.raises(RuntimeError, match="no solution"):
+        e.execute_retrieval([0])
+    with Dataset(out) as f:
+        assert list(f.dimensions) == ["run_0", "run_1", "run_2"]
+
+
 # Origin: plan FT9 step 5. The contents of a netCDF output file, group by
 # group, as snapshots: the numbers with a relative tolerance, the text exactly,
 # and the variables, their units and the dimensions' sizes as one text.
 # (The Monochromatic Jacobian, 175 x 47, is kept as its column sums.)
-def snapshot_group(snapshot, d, tol, prefix=""):
+# The state vector's elements range from a VMR of 1e-4 to a pressure of 1e5, so
+# what has one element per state vector element is compared on its own scale:
+# the a priori sigma. A profile per gas or aerosol is compared gas by gas.
+def snapshot_scale(key, value, sigma):
+    name = key.split("__")[-1]
+    if key.endswith("StateVector__values"):
+        return sigma
+    if name == "gradient":
+        return 1 / sigma
+    if name.startswith("covariance"):
+        return covariance_scale(value)
+    if name in ("vmr", "gas_number_density_layer", "extinction"):
+        return np.max(np.abs(value), axis=1, keepdims=True)
+    return None
+
+
+def snapshot_group(snapshot, d, tol, prefix="", sigma=None):
+    if "StateVector" in d.groups:
+        sigma = np.sqrt(np.diag(d["StateVector/covariance_a_priori"][:]))
     for name, var in d.variables.items():
+        scale = None
         key = (prefix + "/" + name).strip("/").replace("/", "__")
         if var.dtype == np.dtype("S1"):
             value = "\n".join(str(s).strip() for s in
@@ -383,10 +436,20 @@ def snapshot_group(snapshot, d, tol, prefix=""):
         else:
             value = np.ma.filled(var[:].astype(float), np.nan)
             if key.endswith("Monochromatic__jacobian"):
-                value = value.sum(axis=0)
-        snapshot(key, value, tol=tol)
+                # The grid's dimension is that of the largest grid of the
+                # step. The rows a smaller grid leaves are fill values, and
+                # have to be left out: with them every sum is NaN.
+                # Origin: review pass 1, T1
+                nrow = np.ma.count(d["grid"][:])
+                assert np.all(np.isfinite(value[:nrow]))
+                assert np.all(np.isnan(value[nrow:]))
+                scale = np.abs(value[:nrow]).sum(axis=0)
+                value = value[:nrow].sum(axis=0)
+            else:
+                scale = snapshot_scale(key, value, sigma)
+        snapshot(key, value, tol=tol, scale=scale)
     for name, g in d.groups.items():
-        snapshot_group(snapshot, g, tol, prefix + "/" + name)
+        snapshot_group(snapshot, g, tol, prefix + "/" + name, sigma)
 
 
 def describe_file(d):
@@ -440,7 +503,7 @@ def simulation_run(tmp_path_factory):
     cfg.write_text(config_file % {"example": example_config_file})
     e = StrategyExecutor(str(cfg), output_filename=str(tmp_path / "sim.nc"))
     e.execute_simulation()
-    e.output.close()
+    assert not e.output.isopen()
     return tmp_path / "sim.nc"
 
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from .base import Creator
+from .base import Creator, CreatorError
 from .util import as_vector_string
 from .. import param
 
@@ -67,7 +67,9 @@ class AtmosphereWithCloudHandling(AtmosphereCreator):
 
     def __init__(self, config_def, common_store=None):
 
-        # Proxy the 
+        # The caller's dictionary stays as it is: another creator may be made from it
+        config_def = dict(config_def)
+
         config_def['pressure'] = { 
             'creator': PressureWithCloudHandling,
             'pressure_clear': config_def['pressure'],
@@ -103,6 +105,15 @@ class ForwardModelWithCloudHandling(ForwardModel):
         cloud_fraction = rf.CloudFractionFromState(self.cloud_fraction())
 
         fm_cloud = rf.ForwardModelWithCloudHandling(fm_clear, cloud_fraction)
+
+        # What the forward model switches between clear and cloudy
+        found = list(fm_clear.find_all_subobject_of_type(rf.GenericObjectWithCloudHandling))
+        for obj in found:
+            fm_cloud.add_cloud_handling_object(obj)
+
+        if len(found) == 0:
+            raise CreatorError("The forward model has no object that handles clouds, so the cloud fraction would have no effect. "
+                               "Use the AtmosphereWithCloudHandling creator for the atmosphere")
 
         # Monkey patch this attribute since it is needed in other Creators
         # TODO: Add spectral_grid to forward model interface or move out to its own Creator
