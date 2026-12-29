@@ -1,12 +1,12 @@
 # ReFRACtor framework: modernization plan
 
 **Date:** 2026-11-10, last revised 2026-12-29. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-29): Phase F1 is done and accepted by the maintainer; review pass 1 is done and waits for the maintainer's
-review** (`review_pass1_2026_12/ANALYSIS.md`, all 14 decisions ruled and carried out; the results in the progress log, "2026-12-29"). F1's handoff note is
+**Status (2026-12-29): Phase F1 is done and accepted by the maintainer; review pass 1 is done and accepted by the
+maintainer; Phase FD is running** (`review_pass1_2026_12/ANALYSIS.md`, all 14 decisions ruled and carried out; the results in the progress log, "2026-12-29"). F1's handoff note is
 `f1_handoff_2026-12-27.md` (where things stand, the results of the phase-end checks, the queue, the questions). Every
 numbered step of F1 is done (each says so in §5); the plan review at the phase end found rulings of 2026-12-13 that
 had never been written into a step, and they were carried out then (progress log, "2026-12-27: F1, the phase-end
-checks"). Next: Phase FD. **Earlier status (2026-12-12), kept:** Phase F0 ended on 2026-12-11 and waited for the maintainer's review; F1 starts after it
+checks"). **Earlier status (2026-12-12), kept:** Phase F0 ended on 2026-12-11 and waited for the maintainer's review; F1 starts after it
 (the handoff note `f0_handoff_2026-12-10.md`: where things stand, the queue, questions 29 to 55 and, from the
 phase-end plan review and the sync of 2026-12-12 (§13.11), 56 on). Every F0 step is done but two parts left on
 purpose (step 8's tag and kept SWIG build, before F4; bug 124's tolerance, a question). The bug list has 218 rows,

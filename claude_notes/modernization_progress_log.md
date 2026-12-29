@@ -3504,3 +3504,6 @@ compare them in turn. Whether the option stays is with the maintainer.
   `PythonFpLogger` raises for a message that isn't UTF-8, and the GSL solvers leak their workspace when the forward model throws.
   Left on both: `AbscoHdf` takes a table whose `Broadener_Index` has two entries as one without a broadener.
 * The 12 build directories, environments and the source copy of 1.12 are deleted (the maintainer approved it, for when the backports were done).
+* **Review pass 1 was accepted by the maintainer (2026-12-29)**, with the deletion of three unused files:
+  `script/usercustomize.py` (added in 2021, never used), `link-absco.sh` (`ABSCO_DIR` does what it did) and the expected
+  values `test/unit/data/expected/absorber_absco/config`, which no test reads. Phase FD started the same day.

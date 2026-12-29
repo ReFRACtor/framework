@@ -365,8 +365,6 @@
 24	script/rt_interface_generation/variable_wrappers.py: UP032 [*] Use f-string instead of `format` call
 1	script/rt_interface_generation/vlidort_config.py: ISC004 Unparenthesized implicit string concatenation in collection
 1	script/rt_interface_generation/vlidort_parse.py: I001 [*] Import block is un-sorted or un-formatted
-1	script/usercustomize.py: B018 Found useless expression. Either assign it to a variable or remove it.
-1	script/usercustomize.py: I001 [*] Import block is un-sorted or un-formatted
 2	script/watch_jobs.py: PLW1510 `subprocess.run` without explicit `check` argument
 2	script/watch_jobs.py: SIM115 Use a context manager for opening files
 1	swig_rules/__init__.py: I001 [*] Import block is un-sorted or un-formatted
