@@ -21,6 +21,10 @@ namespace FullPhysics {
   KEY_ILS_INTERP. In the Hdf file, this is "function_type" and is
   either "table" or "interpol".
 
+  The response is 0 outside of the range of delta_lambda, the table says
+  nothing about it there. A wn_center below the first or above the last
+  wavenumber uses the first or the last row.
+
   Note that "Interp" is a somewhat misleading name. We always
   interpolate in the delta lambda direction, the question is just if
   we also interpolate in the wavenumber direction.
@@ -82,12 +86,18 @@ private:
   // Save some typing by giving these typedefs
   using arrad = ArrayAd<double, 1>;
   using ad = AutoDerivative<double>;
-  using it = std::map<double, Lint>::const_iterator;
+  // A row of the table, with the range of its delta_lambda
+  struct Row {
+    Lint interp;
+    double dl_min = 0, dl_max = 0;
+    void interpolate(const ad& w, AutoDerivativeRef<double> res) const;
+  };
+  using it = std::map<double, Row>::const_iterator;
 
   /// This is indexed by wavenumber, and returns a interpolator that
   /// goes from delta_lambda to the response.
   /// response arrays.
-  std::map<double, Lint> delta_lambda_to_response;
+  std::map<double, Row> delta_lambda_to_response;
 
   // Store the input arrays so we can re-build the ils map for testing
   // purposes, or for whatever reason you would need to do this mid program

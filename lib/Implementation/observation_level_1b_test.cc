@@ -43,9 +43,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
-
   boost::shared_ptr<ForwardModelSpectralGrid> fg(new ForwardModelSpectralGrid(
       config_instrument, config_spectral_window, config_spectrum_sampling));
 

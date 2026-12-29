@@ -1,5 +1,6 @@
 #include "level_1b_average.h"
 #include "fp_serialize_support.h"
+#include <cmath>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -20,6 +21,44 @@ REGISTER_LUA_DERIVED_CLASS(Level1bAverage, Level1b)
 REGISTER_LUA_END()
 // clang-format on
 #endif
+
+Level1bAverage::Level1bAverage(
+    const std::vector<boost::shared_ptr<Level1b>>& Data)
+  : l1b(Data)
+{
+  if(l1b.empty())
+    throw Exception("Level1bAverage needs at least one Level1b");
+}
+
+//-----------------------------------------------------------------------
+/// Average of an angle that goes round the circle (a longitude or an
+/// azimuth). 359 and 1 degrees average to 0, not to 180, so we average the
+/// differences from the first angle. The result is in the range the
+/// angles are given in, -180 to 180 or 0 to 360.
+//-----------------------------------------------------------------------
+
+DoubleWithUnit
+Level1bAverage::average_angle(DoubleWithUnit (Level1b::*Angle)(int) const,
+                              int i) const
+{
+  const DoubleWithUnit first = ((*l1b[0]).*Angle)(i);
+  const double circle =
+      DoubleWithUnit(360, units::deg).convert(first.units).value;
+  double sum = 0;
+  bool have_negative = false;
+  for(const boost::shared_ptr<Level1b>& f : l1b) {
+    const double a = ((*f).*Angle)(i).convert(first.units).value;
+    have_negative = have_negative || a < 0;
+    sum += std::remainder(a - first.value, circle);
+  }
+  double res = first.value + sum / static_cast<double>(l1b.size());
+  const double upper = (have_negative ? circle / 2 : circle);
+  if(res >= upper)
+    res -= circle;
+  else if(res < upper - circle)
+    res += circle;
+  return DoubleWithUnit(res, first.units);
+}
 
 int Level1bAverage::number_spectrometer() const
 {
@@ -56,10 +95,7 @@ DoubleWithUnit Level1bAverage::latitude(int i) const
 
 DoubleWithUnit Level1bAverage::longitude(int i) const
 {
-  DoubleWithUnit sum(0, l1b[0]->longitude(i).units);
-  for(const boost::shared_ptr<Level1b>& f : l1b)
-    sum += f->longitude(i);
-  return sum / (static_cast<int>(l1b.size()));
+  return average_angle(&Level1b::longitude, i);
 }
 
 DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
@@ -72,10 +108,7 @@ DoubleWithUnit Level1bAverage::sounding_zenith(int i) const
 
 DoubleWithUnit Level1bAverage::sounding_azimuth(int i) const
 {
-  DoubleWithUnit sum(0, l1b[0]->sounding_azimuth(1).units);
-  for(const boost::shared_ptr<Level1b>& f : l1b)
-    sum += f->sounding_azimuth(i);
-  return sum / (static_cast<int>(l1b.size()));
+  return average_angle(&Level1b::sounding_azimuth, i);
 }
 
 Array<double, 1> Level1bAverage::stokes_coefficient(int i) const
@@ -98,10 +131,7 @@ DoubleWithUnit Level1bAverage::solar_zenith(int i) const
 
 DoubleWithUnit Level1bAverage::solar_azimuth(int i) const
 {
-  DoubleWithUnit sum(0, l1b[0]->solar_azimuth(i).units);
-  for(const boost::shared_ptr<Level1b>& f : l1b)
-    sum += f->solar_azimuth(i);
-  return sum / (static_cast<int>(l1b.size()));
+  return average_angle(&Level1b::solar_azimuth, i);
 }
 
 DoubleWithUnit Level1bAverage::altitude(int i) const

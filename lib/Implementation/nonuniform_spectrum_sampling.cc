@@ -113,13 +113,15 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain(
   using val_type = std::map<double, bool>::value_type;
   for(double x : ispec.data())
     res[x] = false;
+  if(res.empty())
+    return ispec;
   for(double x : spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(
           ispec.units())) {
     it_type i = res.lower_bound(x);
     if(i != res.begin()) {
       it_type i2 = i;
       --i2;
-      if(fabs(x - (*i2).first) < fabs(x - (*i).first))
+      if(i == res.end() || fabs(x - (*i2).first) < fabs(x - (*i).first))
         i = i2;
     }
     (*i).second = true;

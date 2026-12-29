@@ -17,6 +17,10 @@ BOOST_AUTO_TEST_CASE(basic)
   var = i1 + 1;
   DispersionPolynomial d(coeff, units::inv_cm, var, "Test band");
   ArrayAd<double, 1> res(d.pixel_grid().data_ad());
+  // 1 + 2 x + 3 x^2
+  Array<double, 1> expect(10);
+  expect = 1 + 2 * var + 3 * var * var;
+  BOOST_CHECK_MATRIX_CLOSE(res.value(), expect);
 }
 
 BOOST_AUTO_TEST_CASE(gosat)

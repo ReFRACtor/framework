@@ -9,7 +9,11 @@
 #include "accumulated_timer.h"
 #include "observer_count_test_support.h"
 #include "snapshot_test_support.h"
+#include "empirical_orthogonal_function.h"
+#include "radiance_scaling_sv_fit.h"
+#include "radiance_scaling_sv_muses_fit.h"
 #include <iostream>
+#include <functional>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -124,6 +128,168 @@ BOOST_AUTO_TEST_CASE(size_mismatch_message)
   CHECK_THROW_EXCEPTION_CONTAINS(
       IlsInstrument inst(ils, corr),
       "Ils has 0 entries and Instrument_correction 2");
+}
+
+namespace {
+// One band of 40 pixels whose only state vector elements belong to the
+// instrument, so the radiance that comes in has no Jacobian
+struct InstrumentOnly {
+  boost::shared_ptr<DispersionPolynomial> disp;
+  boost::shared_ptr<IlsInstrument> inst;
+  std::vector<int> plist;
+  Array<double, 1> wn, rad;
+
+  explicit InstrumentOnly(
+      const std::vector<boost::shared_ptr<InstrumentCorrection>>& Correction)
+  {
+    Array<double, 1> coeff(2), var(40), center(2);
+    coeff = 13000, 0.2;
+    firstIndex i1;
+    var = i1;
+    disp = boost::make_shared<DispersionPolynomial>(coeff, units::inv_cm, var,
+                                                    "A-Band");
+    // A Gaussian of sigma 0.2 on 401 points
+    center = 12900, 13100;
+    Array<double, 2> dl(2, 401), resp(2, 401);
+    secondIndex i2;
+    dl = -2 + 0.01 * i2;
+    resp = exp(-dl * dl / (2 * 0.2 * 0.2));
+    auto func = boost::make_shared<IlsTableLinear>(center, dl, resp, "A-Band");
+    inst = boost::make_shared<IlsInstrument>(
+        std::vector<boost::shared_ptr<Ils>>{boost::make_shared<IlsGrating>(
+            disp, func, DoubleWithUnit(1.5, units::inv_cm))},
+        std::vector<std::vector<boost::shared_ptr<InstrumentCorrection>>>{
+            Correction});
+    for(int i = 5; i < 35; i += 3)
+      plist.push_back(i);
+    wn.resize(1200);
+    // The points are between those of the table, whose interpolation has a
+    // derivative there
+    wn = 12998.003 + 0.01 * i1;
+    rad.resize(wn.shape());
+    rad = 2 + sin(wn(i1) * 1.3);
+  }
+
+  ArrayAd<double, 1> radiance() const
+  {
+    return inst
+        ->apply_instrument_model(
+            Spectrum(SpectralDomain(wn, units::inv_cm),
+                     SpectralRange(rad, units::dimensionless)),
+            plist, 0)
+        .spectral_range()
+        .data_ad();
+  }
+
+  // Compares the Jacobian with finite differences, all of it
+  void check(StateVector& Sv, const Array<double, 1>& X,
+             const Array<double, 1>& Eps) const
+  {
+    Sv.update_state(X);
+    ArrayAd<double, 1> r(radiance());
+    BOOST_REQUIRE_EQUAL(r.number_variable(), X.rows());
+    for(int j = 0; j < X.rows(); ++j) {
+      Array<double, 1> x(X.copy());
+      x(j) += Eps(j);
+      Sv.update_state(x);
+      Array<double, 1> up(radiance().value().copy());
+      x(j) -= 2 * Eps(j);
+      Sv.update_state(x);
+      Array<double, 1> down(radiance().value().copy());
+      Array<double, 1> fd((up - down) / (2 * Eps(j)));
+      Array<double, 1> jac(r.jacobian()(Range::all(), j));
+      BOOST_TEST_MESSAGE("element " << j << " largest " << max(abs(fd)));
+      BOOST_CHECK_GT(max(abs(fd)), 0);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(jac, fd, 2e-4 * max(abs(fd)));
+    }
+    Sv.update_state(X);
+  }
+};
+}
+
+// The radiance had no Jacobian at all if no element of the state vector
+// belongs to the RT or a spectrum effect.
+// Origin: review pass 1, I1
+BOOST_AUTO_TEST_CASE(state_of_dispersion_only)
+{
+  InstrumentOnly s({});
+  StateVector sv;
+  sv.add_observer(*s.disp);
+  Array<double, 1> x(2), eps(2);
+  x = 13000, 0.2;
+  eps = 1e-3, 1e-5;
+  s.check(sv, x, eps);
+}
+
+// Origin: review pass 1, I1
+BOOST_AUTO_TEST_CASE(state_of_eof_only)
+{
+  Array<double, 1> wave(40);
+  firstIndex i1;
+  wave = 0.01 * (1 + i1);
+  auto eof = boost::make_shared<EmpiricalOrthogonalFunction>(
+      0.5, ArrayWithUnit<double, 1>(wave, units::dimensionless), 1, "A-Band");
+  InstrumentOnly s({eof});
+  StateVector sv;
+  sv.add_observer(*eof);
+  Array<double, 1> x(1), eps(1);
+  x = 0.5;
+  eps = 1e-3;
+  s.check(sv, x, eps);
+}
+
+// The scaling's slope is times a wavenumber that depends on the dispersion,
+// a term that was left out.
+// Origin: review pass 1, I1 and I4
+BOOST_AUTO_TEST_CASE(state_of_scaling_and_dispersion)
+{
+  Array<double, 1> coeff(2);
+  coeff = 0.9, 0.05;
+  DoubleWithUnit ref(13004, units::inv_cm);
+  {
+    auto a = boost::make_shared<RadianceScalingSvFit>(coeff, ref, "A-Band");
+    InstrumentOnly s({a});
+    StateVector sv;
+    sv.add_observer(*a);
+    Array<double, 1> x(2), eps(2);
+    x = coeff;
+    eps = 1e-3, 1e-3;
+    s.check(sv, x, eps);
+  }
+  {
+    auto b =
+        boost::make_shared<RadianceScalingSvMusesFit>(coeff, ref, "A-Band");
+    InstrumentOnly s({b});
+    StateVector sv;
+    sv.add_observer(*b);
+    Array<double, 1> x(2), eps(2);
+    x = coeff;
+    eps = 1e-3, 1e-3;
+    s.check(sv, x, eps);
+  }
+  {
+    auto a = boost::make_shared<RadianceScalingSvFit>(coeff, ref, "A-Band");
+    InstrumentOnly s({a});
+    StateVector sv;
+    sv.add_observer(*s.disp);
+    sv.add_observer(*a);
+    Array<double, 1> x(4), eps(4);
+    x = 13000, 0.2, 0.9, 0.05;
+    eps = 1e-3, 1e-5, 1e-3, 1e-3;
+    s.check(sv, x, eps);
+  }
+  {
+    auto b =
+        boost::make_shared<RadianceScalingSvMusesFit>(coeff, ref, "A-Band");
+    InstrumentOnly s({b});
+    StateVector sv;
+    sv.add_observer(*s.disp);
+    sv.add_observer(*b);
+    Array<double, 1> x(4), eps(4);
+    x = 13000, 0.2, 0.9, 0.05;
+    eps = 1e-3, 1e-5, 1e-3, 1e-3;
+    s.check(sv, x, eps);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

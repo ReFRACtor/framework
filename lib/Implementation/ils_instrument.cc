@@ -92,9 +92,11 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
   }
 
   // Gain some speed advantages when running things without autoderivatives
-  // if they are not needed.
+  // if they are not needed. A constant radiance isn't enough to say so:
+  // the pixel grid has a Jacobian when the dispersion is retrieved.
   SpectralRange res_sr;
-  if(hres_sr->data_ad().number_variable() > 0) {
+  if(hres_sr->data_ad().number_variable() > 0 ||
+     full.data_ad().number_variable() > 0) {
     ArrayAd<double, 1> rad_ad =
         ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(
             hres_sd->data(), hres_sr->data_ad(), Pixel_list);

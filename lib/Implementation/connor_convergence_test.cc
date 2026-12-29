@@ -2,6 +2,7 @@
 #include "serialized_configuration_fixture.h"
 #include "model_measure_test_double.h"
 #include "unit_test_support.h"
+#include <sstream>
 
 using namespace FullPhysics;
 
@@ -250,6 +251,19 @@ BOOST_AUTO_TEST_CASE(maximum_number_iteration)
   BOOST_CHECK_EQUAL(conv.maximum_number_iteration(), 10);
   conv.maximum_number_iteration(25);
   BOOST_CHECK_EQUAL(conv.maximum_number_iteration(), 25);
+}
+
+// Origin: review pass 1, I24
+BOOST_FIXTURE_TEST_CASE(print_and_stream, GlobalFixture)
+{
+  ConnorConvergence conv(two_band_layout(), 0.1, 3, 2, 1.4);
+  BOOST_CHECK(conv.print_to_string().contains("max_divergence: 2"));
+  BOOST_CHECK(conv.print_to_string().contains("max_chisq:      1.4"));
+  // to_stream left the caller's stream with a precision of 12
+  std::ostringstream os;
+  os.precision(3);
+  FitStatistic().to_stream(os);
+  BOOST_CHECK_EQUAL(os.precision(), 3);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

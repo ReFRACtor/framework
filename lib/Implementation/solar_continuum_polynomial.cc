@@ -40,7 +40,12 @@ SolarContinuumPolynomial::SolarContinuumPolynomial(
 {
   using namespace units;
   range_min_check(static_cast<int>(Param.value.size()), 1);
-  Param.units.is_commensurate(ph / (s * m * m * micron));
+  if(!Param.units.is_commensurate(ph / (s * m * m * micron))) {
+    Exception e;
+    e << "SolarContinuumPolynomial needs units commensurate with "
+      << "ph / (s * m * m * micron), got " << Param.units.name();
+    throw e;
+  }
 }
 
 //-----------------------------------------------------------------------

@@ -87,9 +87,8 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_" +
-                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
-                        boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
+                        "_waveform_" + std::to_string(Spec_index + 1);
   ArrayWithUnit<double, 2> table;
 
   if(!Hdf_static_input.has_object(fldname)) {
@@ -184,9 +183,8 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_" +
-                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
-                        boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
+                        "_waveform_" + std::to_string(Spec_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();
@@ -263,9 +261,8 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
-  std::string fldname = hdf_group + "/EOF_" +
-                        boost::lexical_cast<std::string>(Order) + "_waveform_" +
-                        boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
+                        "_waveform_" + std::to_string(Spec_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();
@@ -311,6 +308,9 @@ void EmpiricalOrthogonalFunction::apply_correction(
     const std::vector<int>& Pixel_list, SpectralRange& Radiance) const
 {
   ArrayWithUnit<double, 1> eofv = eof_.convert(Radiance.units());
+  // The scale may be retrieved when nothing before this has a Jacobian
+  if(Radiance.data_ad().is_constant())
+    Radiance.data_ad().resize_number_variable(coeff.number_variable());
   if(Radiance.data_ad().number_variable() == 0) {
     for(int i = 0; i < Radiance.data().rows(); ++i) {
       range_check(Pixel_list[static_cast<std::size_t>(i)], 0,

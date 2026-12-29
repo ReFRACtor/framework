@@ -10,6 +10,8 @@ namespace FullPhysics {
 
   This particular implementation uses a table to calculate the Solar
   Planck Function, doing a linear interpolation for points in between.
+
+  A point outside of the table is an error, see SolarTableRange.
 *******************************************************************/
 
 class SolarContinuumTable : public SolarContinuumSpectrum {

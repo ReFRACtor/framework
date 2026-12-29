@@ -142,4 +142,88 @@ BOOST_AUTO_TEST_CASE(wrong_size)
   BOOST_CHECK_MATRIX_CLOSE_TOL(config_state_vector->state(), x0, 1e-20);
 }
 
+namespace {
+// radiance(x) = x0^2, x1. Throws for x1 above its limit.
+class SquareForwardModel : public ForwardModel {
+public:
+  boost::shared_ptr<StateVector> sv;
+  double limit = 1e20;
+  mutable int number_call = 0;
+  int num_channels() const override { return 1; }
+  SpectralDomain spectral_domain(int) const override
+  {
+    Array<double, 1> wn(2);
+    wn = 1, 2;
+    return SpectralDomain(wn, units::inv_cm);
+  }
+  void setup_grid() override {}
+  Spectrum radiance(int, bool) const override
+  {
+    ++number_call;
+    Array<double, 1> r(2);
+    const double x1 = sv->state()(1);
+    if(x1 > limit)
+      throw Exception("the state is out of range");
+    r = sv->state()(0) * sv->state()(0), x1;
+    return Spectrum(spectral_domain(0), SpectralRange(r, units::dimensionless));
+  }
+  void print(std::ostream& Os) const override { Os << "SquareForwardModel"; }
+};
+
+boost::shared_ptr<SquareForwardModel> square_model()
+{
+  auto fm = boost::make_shared<SquareForwardModel>();
+  fm->sv = boost::make_shared<StateVector>();
+  Array<double, 1> x(2);
+  x = 3, 5;
+  fm->sv->update_state(x);
+  return fm;
+}
+}
+
+// The state vector was left at the perturbed state if the forward model
+// threw for it
+// Origin: review pass 1, I22
+BOOST_AUTO_TEST_CASE(state_restored_after_exception)
+{
+  boost::shared_ptr<SquareForwardModel> fm = square_model();
+  fm->limit = 5;
+  Array<double, 1> perturb(2);
+  perturb = 0.1, 0.1;
+  FdForwardModel fd(fm, fm->sv, perturb);
+  CHECK_THROW_EXCEPTION_CONTAINS(fd.radiance(0), "the state is out of range");
+  BOOST_CHECK_EQUAL(fm->sv->state()(0), 3.0);
+  BOOST_CHECK_EQUAL(fm->sv->state()(1), 5.0);
+}
+
+// A negative perturbation gave a column of zeros without a word. It is a
+// backward difference.
+// Origin: review pass 1, I22
+BOOST_AUTO_TEST_CASE(negative_perturbation)
+{
+  boost::shared_ptr<SquareForwardModel> fm = square_model();
+  Array<double, 1> perturb(2);
+  perturb = -1e-6, 0;
+  FdForwardModel fd(fm, fm->sv, perturb);
+  // The caller's array is copied
+  perturb = 0;
+  Array<double, 2> jac(
+      fd.radiance(0).spectral_range().data_ad().jacobian().copy());
+  BOOST_CHECK_CLOSE(jac(0, 0), 6.0, 1e-4);
+  BOOST_CHECK_EQUAL(jac(1, 0), 0.0);
+  BOOST_CHECK_EQUAL(jac(1, 1), 0.0);
+}
+
+// The size is checked before the forward model runs
+// Origin: review pass 1, I22
+BOOST_AUTO_TEST_CASE(wrong_size_before_radiance)
+{
+  boost::shared_ptr<SquareForwardModel> fm = square_model();
+  Array<double, 1> perturb(3);
+  perturb = 1;
+  FdForwardModel fd(fm, fm->sv, perturb);
+  BOOST_CHECK_THROW(fd.radiance(0), Exception);
+  BOOST_CHECK_EQUAL(fm->number_call, 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <boost/lexical_cast.hpp>
+#include <string>
 #include <boost/shared_ptr.hpp>
 
 #include "spectrum_effect_imp_base.h"
@@ -14,6 +14,11 @@ namespace FullPhysics {
 *******************************************************************/
 class InstrumentDoppler : virtual public SpectrumEffectImpBase {
 public:
+  //-----------------------------------------------------------------------
+  /// Constructor. The velocity can be given in any unit of velocity, the
+  /// coefficient (and the state vector element) is in m / s.
+  //-----------------------------------------------------------------------
+
   explicit InstrumentDoppler(const DoubleWithUnit& Relative_velocity,
                              boost::shared_ptr<StateMapping> Mapping =
                                  boost::make_shared<StateMappingLinear>());
@@ -33,8 +38,7 @@ public:
 
   std::string state_vector_name_i(int i) const override
   {
-    return "Instrument Doppler Correction " +
-           boost::lexical_cast<std::string>(i + 1);
+    return "Instrument Doppler Correction " + std::to_string(i + 1);
   }
   void print(std::ostream& Os, bool Short_form = false) const override;
 

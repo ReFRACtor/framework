@@ -217,4 +217,18 @@ BOOST_AUTO_TEST_CASE(range_ends)
       Exception);
 }
 
+// The message didn't say what was out of range
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(solar_zenith_out_of_range)
+{
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
+  DefaultConstant constant;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      SolarDopplerShiftPolynomial(t, DoubleWithUnit(77, units::deg),
+                                  DoubleWithUnit(95, units::deg),
+                                  DoubleWithUnit(167, units::deg),
+                                  DoubleWithUnit(416, units::m), constant),
+      "the solar zenith angle 95");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

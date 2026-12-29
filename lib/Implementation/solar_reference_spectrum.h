@@ -16,7 +16,11 @@ namespace FullPhysics {
   includes continuum and absorption effects together.
 
   Additionally a SolarDopplerShift object applies a correction for
-  the distance from the sun.
+  the distance from the sun. Only the distance is used, not the Doppler
+  shift.
+
+  A point outside of the reference spectrum is an error, see
+  SolarTableRange.
 *******************************************************************/
 
 class SolarReferenceSpectrum : public virtual SolarModel {

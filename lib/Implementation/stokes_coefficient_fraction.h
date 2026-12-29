@@ -1,7 +1,7 @@
 #pragma once
 
 #include "stokes_coefficient_imp_base.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -21,8 +21,7 @@ public:
   }
   std::string state_vector_name_i(int i) const override
   {
-    return "Parallel Polarization Band " +
-           boost::lexical_cast<std::string>(i + 1);
+    return "Parallel Polarization Band " + std::to_string(i + 1);
   }
 
   //-----------------------------------------------------------------------

@@ -1,4 +1,3 @@
-#include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 
 #include "example_level_1b.h"
@@ -21,6 +20,7 @@ FP_IMPLEMENT(ExampleLevel1b);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+#include <string>
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(ExampleLevel1b, Level1bSampleCoefficient)
 .def(luabind::constructor<const boost::shared_ptr<HdfFile>&, const std::string&>())
@@ -55,8 +55,8 @@ int ExampleLevel1b::number_spectrometer() const
 
 int ExampleLevel1b::number_sample(int Spec_index) const
 {
-  std::string rad_ds_name = group_name + "/radiance_" +
-                            boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string rad_ds_name =
+      group_name + "/radiance_" + std::to_string(Spec_index + 1);
   TinyVector<int, 2> rad_shape = input_->read_shape<2>(rad_ds_name);
   return rad_shape(1);
 }
@@ -72,10 +72,10 @@ ExampleLevel1b::spectral_variable(int sensor_index) const
 
 SpectralRange ExampleLevel1b::radiance(int Spec_index) const
 {
-  std::string rad_ds_name = group_name + "/radiance_" +
-                            boost::lexical_cast<std::string>(Spec_index + 1);
-  std::string uncert_ds_name = group_name + "/uncertainty_" +
-                               boost::lexical_cast<std::string>(Spec_index + 1);
+  std::string rad_ds_name =
+      group_name + "/radiance_" + std::to_string(Spec_index + 1);
+  std::string uncert_ds_name =
+      group_name + "/uncertainty_" + std::to_string(Spec_index + 1);
 
   TinyVector<int, 2> rad_ds_shape = input_->read_shape<2>(rad_ds_name);
   TinyVector<int, 2> rad_start, rad_size;

@@ -80,4 +80,30 @@ BOOST_AUTO_TEST_CASE(string_constructor_and_names)
   BOOST_CHECK(check_snapshot("print", os.str()));
 }
 
+// A velocity in km / s was used as if it were in m / s
+// Origin: review pass 1, I5
+BOOST_AUTO_TEST_CASE(velocity_units)
+{
+  InstrumentDoppler m(DoubleWithUnit(7000, "m / s"));
+  InstrumentDoppler km(DoubleWithUnit(7, "km / s"));
+  InstrumentDoppler km2(7, "km / s");
+  Array<double, 1> wn(2), zero(2);
+  wn = 13000, 13100;
+  zero = 0;
+  auto shifted = [&](const InstrumentDoppler& D) {
+    Spectrum s(SpectralDomain(wn.copy(), units::inv_cm),
+               SpectralRange(zero.copy(), units::dimensionless));
+    ForwardModelSpectralGrid ignored;
+    D.apply_effect(s, ignored);
+    return Array<double, 1>(s.spectral_domain().data().copy());
+  };
+  Array<double, 1> expect(wn * (1 + 7000 / 299792458.0));
+  BOOST_CHECK_MATRIX_CLOSE_TOL(shifted(m), expect, 1e-9);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(shifted(km), expect, 1e-9);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(shifted(km2), expect, 1e-9);
+  // The state vector element is in m / s
+  BOOST_CHECK_CLOSE(km.coefficient().value()(0), 7000, 1e-10);
+  BOOST_CHECK_THROW(InstrumentDoppler(DoubleWithUnit(1, "m")), Exception);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

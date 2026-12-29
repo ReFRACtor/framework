@@ -22,6 +22,8 @@
 #include "bard_ml_problem.h"
 #include "meyer_ml_problem.h"
 #include "nlls_max_likelihood.h"
+#include "function_problem_test_double.h"
+#include "fe_disable_exception.h"
 
 //#define VERBOSE
 
@@ -1064,6 +1066,90 @@ BOOST_AUTO_TEST_CASE(verbose_print_state)
   BOOST_CHECK(out.contains("Solver 'lmsder';  iter ="));
   BOOST_CHECK(out.contains("Where x is"));
   BOOST_CHECK(out.contains("The gradient g(x) is"));
+}
+
+// The residual is a NaN at the point the first step tries. This solver did it right.
+// Origin: review pass 1, VI-1
+BOOST_AUTO_TEST_CASE(nan_at_trial_point)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  NLLSSolverGSL solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("SUCCESS"));
+  BOOST_CHECK_SMALL(p->parameters()(0) - std::exp(-3.0), 1e-5);
+  BOOST_CHECK_SMALL(p->parameters()(1) - 2, 1e-5);
+  BOOST_CHECK_LT(p->num_cost_evaluations(), 40);
+  for(double c : solver.cost_at_accepted_points())
+    BOOST_CHECK(std::isfinite(c));
+}
+
+// No step from the start makes the cost smaller: that isn't a success, and
+// the problem stays at the start.
+// Origin: review pass 1, I19
+BOOST_AUTO_TEST_CASE(no_step_accepted)
+{
+  boost::shared_ptr<FunctionProblem> p = wrong_jacobian();
+  NLLSSolverGSL solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("STALLED"));
+  BOOST_CHECK_EQUAL(p->parameters()(0), 0.0);
+  BOOST_CHECK_EQUAL(solver.cost_at_accepted_points().back(), 0.5);
+}
+
+// A start at the solution is a success, though no step can improve it
+// Origin: review pass 1, I19
+BOOST_AUTO_TEST_CASE(start_at_solution)
+{
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  Array<double, 1> x0(2);
+  x0 = std::exp(-3.0), 2;
+  p->parameters(x0);
+  NLLSSolverGSL solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("SUCCESS"));
+}
+
+// A model that is a NaN at the start
+// Origin: review pass 1, VI-1
+BOOST_AUTO_TEST_CASE(nan_at_start)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  Array<double, 1> x0(2);
+  x0 = -1, 0;
+  p->parameters(x0);
+  NLLSSolverGSL solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("ERROR"));
+}
+
+// Fewer residuals than parameters: GSL's error handler ended the process
+// Origin: review pass 1, I12
+BOOST_AUTO_TEST_CASE(fewer_residuals_than_parameters)
+{
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  p->nres = 1;
+  NLLSSolverGSL solver(p, 100);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      solver.solve(), "The problem has 1 residuals and 2 parameters");
+}
+
+// A Jacobian that is a NaN at a point the solver accepted
+// Origin: review pass 1, VI-1
+BOOST_AUTO_TEST_CASE(nan_jacobian)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  p->df = [](const Array<double, 1>& x) {
+    Array<double, 2> j(2, 2);
+    j = 1 / x(0), 0, 0,
+    (x(1) == 0 ? 1 : std::numeric_limits<double>::quiet_NaN());
+    return j;
+  };
+  NLLSSolverGSL solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("ERROR"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

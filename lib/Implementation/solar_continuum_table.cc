@@ -2,6 +2,7 @@
 #include "fp_serialize_support.h"
 #include "fp_exception.h"
 #include "linear_algebra.h"
+#include "solar_table_range.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -63,6 +64,9 @@ Spectrum SolarContinuumTable::solar_continuum_spectrum(
     const SpectralDomain& spec_domain) const
 {
   Array<double, 1> wv = spec_domain.convert_wave(domain_unit);
+  SolarTableRange(table.x_min(), table.x_max())
+      .check(wv, domain_unit,
+             "the solar continuum table " + hdf_file_name + " " + hdf_group);
 
   ArrayWithUnit<double, 1> res;
   res.value.resize(wv.shape());

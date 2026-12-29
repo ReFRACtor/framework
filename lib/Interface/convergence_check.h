@@ -48,11 +48,12 @@ public:
 
   void to_stream(std::ostream& os) const
   {
-    os.precision(12);
+    const std::streamsize old_precision = os.precision(12);
     os << fit_succeeded << " " << outcome << " " << number_iteration << " "
        << number_divergent << " " << d_sigma_sq << " " << d_sigma_sq_scaled
        << " " << chisq_apriori << " " << chisq_measured << " "
        << chisq_apriori_fc << " " << chisq_measured_fc << "\n";
+    os.precision(old_precision);
   }
 
   //-----------------------------------------------------------------------

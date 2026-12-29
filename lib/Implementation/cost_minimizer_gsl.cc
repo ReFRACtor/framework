@@ -127,6 +127,10 @@ void CostMinimizerGSL::solve()
     }
   }
 
+  // The starting point
+  record_cost_at_accepted_point(P->cost());
+  record_accepted_point(P->parameters());
+
   int num_step = 0;
   stat = UNTRIED;
   if(s && ss_initialized) {
@@ -135,12 +139,6 @@ void CostMinimizerGSL::solve()
       stat = CONTINUE;
       do {
         num_step++;
-
-        // The following two lines are only for recording purpose.
-        // They record info at the initial guess (the starting point).
-        //
-        record_cost_at_accepted_point(P->cost());
-        record_accepted_point(P->parameters());
 
         // A return status of GSL_ENOPROG by the following function
         // does not suggest convergence, and it only means that the
@@ -154,6 +152,15 @@ void CostMinimizerGSL::solve()
           stat = ERROR;
           break;
         }
+
+        // The best vertex of the simplex. The problem is at the point
+        // that was tried last, which can be a worse one.
+        blitz::Array<double, 1> x_min(static_cast<int>(f.n));
+        for(int i = 0; i < x_min.rows(); ++i)
+          x_min(i) = gsl_vector_get(gsl_multimin_fminimizer_x(s),
+                                    static_cast<std::size_t>(i));
+        record_cost_at_accepted_point(gsl_multimin_fminimizer_minimum(s));
+        record_accepted_point(x_min);
 
         gsl_status_s =
             gsl_multimin_test_size(gsl_multimin_fminimizer_size(s), Size_tol);
@@ -174,12 +181,9 @@ void CostMinimizerGSL::solve()
     }
   }
 
-  // The following two lines are only for recording purpose.
-  //
-  record_cost_at_accepted_point(P->cost());
-  record_accepted_point(P->parameters());
+  P->parameters(accepted_points().back());
 
-  if(verbose && (stat != CONTINUE))
+  if(verbose && s && num_step > 0 && (stat != CONTINUE))
     print_state(static_cast<unsigned int>(num_step), s,
                 ((stat == ERROR) ? gsl_status : gsl_status_s));
 }

@@ -99,4 +99,26 @@ BOOST_AUTO_TEST_CASE(accessors)
   REFRACTOR_CHECK_SNAPSHOT("latitude", l1b_name.latitude(0).value);
 }
 
+// Origin: review pass 1, B5
+BOOST_AUTO_TEST_CASE(default_units)
+{
+  // A file without units: the altitude and the velocity were in degrees
+  add_file_to_cleanup("example_level_1b_units.h5");
+  {
+    HdfFile h("example_level_1b_units.h5", HdfFile::CREATE);
+    Array<std::string, 1> id(1);
+    id = "1";
+    Array<double, 2> v(1, 1);
+    v = 12;
+    h.write_field("observation_ids", id);
+    for(const char* f : {"latitude", "altitude", "relative_velocity"})
+      h.write_field("Level1b/" + std::string(f), v);
+  }
+  ExampleLevel1b f("example_level_1b_units.h5", "1");
+  BOOST_CHECK_EQUAL(f.latitude(0).units.name(), units::deg.name());
+  BOOST_CHECK_CLOSE(f.altitude(0).convert(units::km).value, 0.012, 1e-10);
+  BOOST_CHECK_CLOSE(f.relative_velocity(0).convert(Unit("km / s")).value, 0.012,
+                    1e-10);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -1,6 +1,6 @@
 #include "ils_table.h"
 #include "fp_serialize_support.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -102,8 +102,7 @@ IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
   : band_name_(Band_name), from_hdf_file(true),
     hdf_file_name(Hdf_static_input.file_name())
 {
-  hdf_group =
-      Hdf_group + "/ILS_" + boost::lexical_cast<std::string>(Spec_index + 1);
+  hdf_group = Hdf_group + "/ILS_" + std::to_string(Spec_index + 1);
   init_from_file(Hdf_static_input);
 }
 
@@ -139,6 +138,18 @@ void IlsTable<Lint>::create_delta_lambda_to_response(
     const blitz::Array<double, 2>& Delta_lambda,
     const blitz::Array<double, 2>& Response)
 {
+  if(Wavenumber.rows() < 1 || Delta_lambda.cols() < 1 ||
+     Delta_lambda.rows() != Wavenumber.rows() ||
+     Response.rows() != Wavenumber.rows() ||
+     Response.cols() != Delta_lambda.cols()) {
+    Exception e;
+    e << "The ILS table for band " << band_name_
+      << " needs a row of delta_lambda and of response for each wavenumber. "
+      << "It has " << Wavenumber.rows() << " wavenumbers, delta_lambda is "
+      << Delta_lambda.rows() << " x " << Delta_lambda.cols() << " and response "
+      << Response.rows() << " x " << Response.cols();
+    throw e;
+  }
   wavenumber_.reference(Wavenumber.copy());
   delta_lambda_.reference(Delta_lambda.copy());
   response_.reference(Response.copy());
@@ -149,9 +160,29 @@ void IlsTable<Lint>::create_delta_lambda_to_response(
     // interpolator.
     Array<ad, 1> delta_lambda(arrad(Delta_lambda(i, Range::all())).to_array()),
         response(arrad(Response(i, Range::all())).to_array());
-    delta_lambda_to_response[Wavenumber(i)] =
+    Row row;
+    row.interp =
         Lint(delta_lambda.begin(), delta_lambda.end(), response.begin(),
              LinearInterpolate<ad, ad>::OUT_OF_RANGE_EXTRAPOLATE);
+    row.dl_min = Delta_lambda(i, 0);
+    row.dl_max = Delta_lambda(i, Delta_lambda.cols() - 1);
+    delta_lambda_to_response[Wavenumber(i)] = row;
+  }
+}
+
+//-----------------------------------------------------------------------
+/// The response of one row, 0 outside of its range.
+//-----------------------------------------------------------------------
+
+template<class Lint>
+void IlsTable<Lint>::Row::interpolate(const ad& w,
+                                      AutoDerivativeRef<double> res) const
+{
+  if(w.value() >= dl_min && w.value() <= dl_max)
+    interp.interpolate(w, res);
+  else {
+    res.value_ref() = 0;
+    res.gradient_ref() = 0;
   }
 }
 
@@ -185,8 +216,9 @@ void IlsTable<Lint>::ils(const AutoDerivative<double>& wn_center,
     inter->second.interpolate(w, res(i));
   }
 
-  // Do an interpolation in the wavenumber direction, if requested.
-  if(interpolate_wavenumber) {
+  // Do an interpolation in the wavenumber direction, if requested. A
+  // center outside of the table uses the row at that end.
+  if(interpolate_wavenumber && wn_center.value() > inter->first) {
     double wn1 = inter->first;
     ++inter;
     if(inter != delta_lambda_to_response.end()) {

@@ -5,7 +5,7 @@
 #include "hdf_file.h"
 #include "sub_state_vector_array.h"
 #include "array_with_unit.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -72,14 +72,13 @@ public:
 
   std::string sub_state_identifier() const override
   {
-    return "eof_" + boost::lexical_cast<std::string>(order_) + "_" +
-           boost::lexical_cast<std::string>(spec_index_ + 1);
+    return "eof_" + std::to_string(order_) + "_" +
+           std::to_string(spec_index_ + 1);
   }
 
   std::string state_vector_name_i([[maybe_unused]] int i) const override
   {
-    return "EOF order " + boost::lexical_cast<std::string>(order_) +
-           " scale factor " + band_name;
+    return "EOF order " + std::to_string(order_) + " scale factor " + band_name;
   }
 
   void apply_correction(const SpectralDomain& Pixel_grid,

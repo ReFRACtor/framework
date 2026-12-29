@@ -44,7 +44,7 @@ public:
 
   DoubleWithUnit altitude(int i) const override
   {
-    return read_scalar_with_unit(group_name + "/altitude", i, units::deg);
+    return read_scalar_with_unit(group_name + "/altitude", i, units::m);
   }
 
   DoubleWithUnit sounding_zenith(int i) const override
@@ -67,7 +67,7 @@ public:
   DoubleWithUnit relative_velocity(int i) const override
   {
     return read_scalar_with_unit(group_name + "/relative_velocity", i,
-                                 units::deg);
+                                 Unit("m / s"));
   }
 
   Time time(int i) const override

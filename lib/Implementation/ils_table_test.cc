@@ -85,8 +85,6 @@ BOOST_AUTO_TEST_CASE(log_table)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   HdfFile hf(test_data_dir() + "in/ils/ils_linear_table.h5");
   boost::shared_ptr<IlsTableLinear> ils =
       boost::make_shared<IlsTableLinear>(hf, 0, "A-Band");
@@ -197,8 +195,6 @@ BOOST_AUTO_TEST_CASE(interpolate_wavenumber)
 
 BOOST_AUTO_TEST_CASE(arrays_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   auto ils =
       boost::make_shared<IlsTableLinear>(triangle_table<IlsTableLinear>(true));
   auto r = serialize_read_string<IlsTableLinear>(serialize_write_string(ils));
@@ -255,6 +251,71 @@ BOOST_AUTO_TEST_CASE(read_version_0)
   auto id = serialize_read_binary<IdentityIls>(d + "IdentityIls.bin.gz");
   BOOST_CHECK(id->sample_grid());
   BOOST_CHECK(id->pixel_grid().data().rows() > 0);
+}
+
+namespace {
+// Two rows with responses that differ by a factor of 2
+template<class T> void check_outside_of_table(bool Interpolate)
+{
+  Array<double, 1> center(2);
+  center = 100, 200;
+  Array<double, 2> dl(2, 3), resp(2, 3);
+  dl = -1, 0, 1, -1, 0, 1;
+  resp = 0.5, 1, 0.25, 1, 2, 0.5;
+  T ils(center, dl, resp, "band", Interpolate);
+  Array<double, 1> grad(1);
+  grad = 1;
+  ArrayAd<double, 1> res;
+  // Beyond the first and the last delta_lambda the response is 0, with a
+  // gradient of 0. On the last points it is the table's.
+  Array<double, 1> wn(5), expect(5);
+  for(double c : {100.0, 200.5}) {
+    wn = c - 3, c - 1, c, c + 1, c + 3;
+    expect = 0, 0.5, 1, 0.25, 0;
+    if(c > 150)
+      expect *= 2;
+    ils.ils(AutoDerivative<double>(c, grad), wn, res);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(res.value(), expect, 1e-12);
+    BOOST_CHECK_EQUAL(res.jacobian()(0, 0), 0);
+    BOOST_CHECK_EQUAL(res.jacobian()(4, 0), 0);
+  }
+  // A center below the first wavenumber uses the first row, one above
+  // the last one the last row
+  wn.resize(1);
+  wn = 50;
+  ils.ils(AutoDerivative<double>(50, grad), wn, res);
+  BOOST_CHECK_CLOSE(res.value()(0), 1.0, 1e-10);
+  wn = 300;
+  ils.ils(AutoDerivative<double>(300, grad), wn, res);
+  BOOST_CHECK_CLOSE(res.value()(0), 2.0, 1e-10);
+}
+}
+
+// The response was extrapolated: 0.5, 1, 0.25 at -1, 0, 1 gave -1.25 at 3.
+// Origin: review pass 1, I17
+BOOST_AUTO_TEST_CASE(outside_of_table)
+{
+  for(bool interpolate : {false, true}) {
+    check_outside_of_table<IlsTableLinear>(interpolate);
+    check_outside_of_table<IlsTableLog>(interpolate);
+  }
+}
+
+// Origin: review pass 1, I17
+BOOST_AUTO_TEST_CASE(table_sizes)
+{
+  Array<double, 1> center(2);
+  center = 100, 200;
+  Array<double, 2> dl(2, 3), resp(2, 2);
+  dl = -1, 0, 1, -1, 0, 1;
+  resp = 1;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      IlsTableLinear(center, dl, resp, "band"),
+      "It has 2 wavenumbers, delta_lambda is 2 x 3 and response 2 x 2");
+  CHECK_THROW_EXCEPTION_CONTAINS(IlsTableLinear(Array<double, 1>(),
+                                                Array<double, 2>(),
+                                                Array<double, 2>(), "band"),
+                                 "It has 0 wavenumbers");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -67,6 +67,13 @@ double ConnorSolverMAP::rcond = 1e-12;
 void ConnorSolverMAP::solve()
 
 {
+  if(!map) {
+    const boost::shared_ptr<NLLSMaxAPosteriori> p =
+        boost::dynamic_pointer_cast<NLLSMaxAPosteriori>(P);
+    if(!p)
+      throw Exception("ConnorSolverMAP needs a NLLSMaxAPosteriori problem");
+    map = p->max_a_posteriori();
+  }
   scaled_p = boost::shared_ptr<NLLSProblemScaled>(
       new NLLSProblemScaled(map->param_a_priori_uncertainty(), P));
   scaled_p->parameters(scaled_p->scale_parameters(map->parameters()));
@@ -88,11 +95,7 @@ void ConnorSolverMAP::solve()
 
   ModelState m_state_last;
 
-  // The following three lines are only for recording purpose.
-  //
-  record_cost_at_accepted_point(P->cost());
-  record_accepted_point(P->parameters());
-  record_gradient_at_accepted_point(P->gradient());
+  record_point();
 
   // A residual or Jacobian that isn't finite (a model that gives NaN)
   // leaves no step to compute, as in NLLSSolverLM
@@ -108,6 +111,10 @@ void ConnorSolverMAP::solve()
     convergence_check()->convergence_check(fstat_last, fstat, has_converged,
                                            convergence_failed, gamma,
                                            step_diverged);
+    // Only now do we know that the last step didn't diverge. The first
+    // time this is the starting point, which is recorded already.
+    if(!step_diverged && fstat.number_iteration > 1)
+      record_point();
     if(convergence_failed) { // Return failure to converge if check
                              // tells us to.
       fstat.fit_succeeded = false;
@@ -133,19 +140,27 @@ void ConnorSolverMAP::solve()
         scaled_p->scale_parameters(Array<double, 1>(map->parameters() + dx)));
     if(!problem_is_finite())
       return; // stat is ERROR
-    if(!step_diverged) {
-      // The following three lines are only for recording purpose.
-      //
-      record_cost_at_accepted_point(P->cost());
-      record_accepted_point(P->parameters());
-      record_gradient_at_accepted_point(P->gradient());
-    }
   }
+  // The point after the last step, which the convergence check found small
+  // enough to stop
+  record_point();
   stat = SUCCESS; // IterativeSolver status
   fstat.fit_succeeded = true;
   convergence_check()->evaluate_quality(fstat, map->model_measure_diff(),
                                         map->measurement_error_cov());
   // true;
+}
+
+//-----------------------------------------------------------------------
+/// Record the point the problem is at as an accepted one, which also
+/// notifies the observers.
+//-----------------------------------------------------------------------
+
+void ConnorSolverMAP::record_point()
+{
+  record_cost_at_accepted_point(P->cost());
+  record_accepted_point(P->parameters());
+  record_gradient_at_accepted_point(P->gradient());
 }
 
 //-----------------------------------------------------------------------

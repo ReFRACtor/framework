@@ -2,6 +2,7 @@
 #include "sample_grid.h"
 #include "fp_exception.h"
 #include "fp_serialize_support.h"
+#include <algorithm>
 #include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
@@ -150,12 +151,25 @@ void SpectralWindowRange::range_array(const ArrayWithUnit<double, 3>& Ran)
 // See base class for a description.
 SpectralBound SpectralWindowRange::spectral_bound() const
 {
-  Range ra = Range::all();
   std::vector<DoubleWithUnit> lbound, ubound;
 
   for(int i = 0; i < number_spectrometer(); ++i) {
-    DoubleWithUnit lv(min(range_.value(i, ra, ra)), range_.units);
-    DoubleWithUnit uv(max(range_.value(i, ra, ra)), range_.units);
+    // A microwindow of 0 to 0 only fills the array and isn't part of the
+    // band. A band with no other microwindow has the bound 0 to 0.
+    DoubleWithUnit lv(0, range_.units);
+    DoubleWithUnit uv(0, range_.units);
+    bool have_window = false;
+    for(int j = 0; j < range_.value.cols(); ++j) {
+      const double w1 = range_.value(i, j, 0);
+      const double w2 = range_.value(i, j, 1);
+      if(w1 == 0 && w2 == 0)
+        continue;
+      lv.value =
+          (have_window ? std::min({lv.value, w1, w2}) : std::min(w1, w2));
+      uv.value =
+          (have_window ? std::max({uv.value, w1, w2}) : std::max(w1, w2));
+      have_window = true;
+    }
 
     if(range_.units.is_commensurate(units::sample_index) && !disp_.empty()) {
       SpectralDomain pgrid = disp_[static_cast<std::size_t>(i)]->pixel_grid();
@@ -204,7 +218,15 @@ std::vector<int> SpectralWindowRange::grid_indexes(const SpectralDomain& Grid,
   std::vector<int> res;
   Array<double, 1> g;
 
+  const Array<int, 1>& sindex = Grid.sample_index();
   if(range_.units.is_commensurate(units::sample_index)) {
+    if(sindex.rows() == 0 && Grid.data().rows() > 0) {
+      Exception err;
+      err << "The spectral window ranges are in sample index, but the "
+          << "SpectralDomain for sensor index " << sensor_index
+          << " has no sample index";
+      throw err;
+    }
     g.resize(Grid.sample_index().shape());
     g = blitz::cast<double>(Grid.sample_index());
   } else if(range_.units.is_commensurate(units::inv_cm)) {
@@ -217,11 +239,15 @@ std::vector<int> SpectralWindowRange::grid_indexes(const SpectralDomain& Grid,
   bool have_mask =
       sensor_index < static_cast<int>(bad_sample_mask_.size()) &&
       bad_sample_mask_[static_cast<std::size_t>(sensor_index)].rows() > 0;
-  if(have_mask && g.rows() > bad_sample_mask(sensor_index).rows()) {
+  // The mask is for the samples of the detector. The grid may be a part of
+  // them, its sample index then says which.
+  const int number_sample =
+      (sindex.rows() > 0 ? std::max(g.rows(), max(sindex)) : g.rows());
+  if(have_mask && number_sample > bad_sample_mask(sensor_index).rows()) {
     Exception err;
     err << "Bad sample mask and input SpectralDomain have a size mismatch.\n"
         << "  sensor index:         " << sensor_index << "\n"
-        << "  SpectralDomain size:  " << g.rows() << "\n"
+        << "  SpectralDomain size:  " << number_sample << "\n"
         << "  Bad sample mask size: " << bad_sample_mask(sensor_index).rows()
         << "\n";
     throw err;
@@ -231,9 +257,11 @@ std::vector<int> SpectralWindowRange::grid_indexes(const SpectralDomain& Grid,
     bool ok = false;
 
     // Check if sample is bad first, if it is not then check if
-    // it falls within the spectral ranges
-    if(!have_mask ||
-       !bad_sample_mask_[static_cast<std::size_t>(sensor_index)](samp_idx)) {
+    // it falls within the spectral ranges. A point with a sample index
+    // below 1 (padding) isn't a sample of the detector.
+    const int mask_idx = (sindex.rows() > 0 ? sindex(samp_idx) - 1 : samp_idx);
+    if(!have_mask || mask_idx < 0 ||
+       !bad_sample_mask_[static_cast<std::size_t>(sensor_index)](mask_idx)) {
       for(int win_idx = 0; win_idx < range_.value.cols(); ++win_idx) {
         if(g(samp_idx) >= range_.value(sensor_index, win_idx, 0) &&
            g(samp_idx) <= range_.value(sensor_index, win_idx, 1)) {

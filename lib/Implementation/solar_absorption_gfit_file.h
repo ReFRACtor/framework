@@ -71,10 +71,10 @@ namespace FullPhysics {
       disk will observe lines which are, on average, twice the strength
       of an instrument just observing the center of the disk.
 
-   \todo Note that the Fraction_solar_diameter parameter is completely
-   ignored, the underlying Fortran code ignores this value and sets
-   the variable "sld" to 1.0 regardless of the Fraction_solar_diameter
-   passed in.
+   Fraction_solar_diameter is the fraction of the solar diameter that is
+   seen: 1 for the whole disk, 0 for its center.
+
+   The spectral domain needs a nearly uniform spacing.
 *******************************************************************/
 
 class SolarAbsorptionGfitFile : public SolarAbsorptionSpectrum {

@@ -50,21 +50,20 @@ REGISTER_LUA_END()
 
 InstrumentDoppler::InstrumentDoppler(const DoubleWithUnit& Relative_velocity,
                                      boost::shared_ptr<StateMapping> Mapping)
-  : vel_units(Relative_velocity.units)
+  : vel_units("m / s")
 {
   Array<double, 1> c(1);
-  c = Relative_velocity.value;
+  c = Relative_velocity.convert(vel_units).value;
   init(c, Mapping);
 }
 
 InstrumentDoppler::InstrumentDoppler(const double Relative_velocity_value,
                                      const std::string& Relative_velocity_units,
                                      boost::shared_ptr<StateMapping> Mapping)
-  : vel_units(Relative_velocity_units)
+  : InstrumentDoppler(
+        DoubleWithUnit(Relative_velocity_value, Unit(Relative_velocity_units)),
+        Mapping)
 {
-  Array<double, 1> c(1);
-  c = Relative_velocity_value;
-  init(c, Mapping);
 }
 
 void InstrumentDoppler::apply_effect(
@@ -80,8 +79,13 @@ void InstrumentDoppler::apply_effect(
   // domain may have no Jacobian, and data_ad() is const.
   const SpectralDomain& sd = Spec.spectral_domain();
   ArrayAd<double, 1> doppler_val = mapping->mapped_state(coefficient());
+  // The units are m / s, except in an object from an archive of an older
+  // version, which kept the units it was given
   AutoDerivative<double> factor =
-      1.0 + doppler_val(0) / OldConstant::speed_of_light.value;
+      1.0 + doppler_val(0) *
+                FullPhysics::conversion(vel_units,
+                                        OldConstant::speed_of_light.units) /
+                OldConstant::speed_of_light.value;
   Array<AutoDerivative<double>, 1> shifted(sd.data().rows());
   for(int w_idx = 0; w_idx < shifted.rows(); w_idx++) {
     if(sd.type_preference() == SpectralDomain::PREFER_WAVELENGTH)

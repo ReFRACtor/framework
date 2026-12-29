@@ -65,7 +65,9 @@ private:
 
 /****************************************************************/ /**
   Handle the degenerate case when we don't want to apply a ILS, this
-  just returns the high resolution spectrum without change.
+  just returns the high resolution spectrum. The spectrum has to be at
+  the pixels of the pixel list already (see NonuniformSpectrumSampling or
+  UniformSpectrumSampling); the result is in the order of the pixels.
 *******************************************************************/
 
 class IdentityIls : public IlsImpBase {
@@ -79,22 +81,16 @@ public:
   {
   }
   blitz::Array<double, 1>
-  apply_ils([[maybe_unused]] const blitz::Array<double, 1>&
-                High_resolution_wave_number,
+  apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
             const blitz::Array<double, 1>& High_resolution_radiance,
-            [[maybe_unused]] const std::vector<int>& Pixel_list) const override
-  {
-    return High_resolution_radiance;
-  }
+            const std::vector<int>& Pixel_list) const override;
   ArrayAd<double, 1>
-  apply_ils([[maybe_unused]] const blitz::Array<double, 1>&
-                High_resolution_wave_number,
+  apply_ils(const blitz::Array<double, 1>& High_resolution_wave_number,
             const ArrayAd<double, 1>& High_resolution_radiance,
-            [[maybe_unused]] const std::vector<int>& Pixel_list) const override
-  {
-    return High_resolution_radiance;
-  }
+            const std::vector<int>& Pixel_list) const override;
 private:
+  bool is_reversed(const blitz::Array<double, 1>& High_resolution_wave_number,
+                   const std::vector<int>& Pixel_list) const;
   IdentityIls() = default;
   FP_SERIALIZABLE();
 };

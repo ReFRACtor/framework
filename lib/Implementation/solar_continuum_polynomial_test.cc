@@ -38,4 +38,16 @@ BOOST_AUTO_TEST_CASE(bad_param)
   BOOST_CHECK_THROW(SolarContinuumPolynomial s(param), Exception);
 }
 
+// The result of the check of the units was thrown away
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(bad_units)
+{
+  ArrayWithUnit<double, 1> param;
+  param.value.resize(2);
+  param.value = 1, 2;
+  param.units = K;
+  CHECK_THROW_EXCEPTION_CONTAINS(SolarContinuumPolynomial s(param),
+                                 "needs units commensurate with");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

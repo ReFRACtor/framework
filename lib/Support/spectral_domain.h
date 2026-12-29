@@ -118,7 +118,7 @@ public:
   blitz::Array<double, 1> wavenumber(const Unit& Units = units::inv_cm) const;
   blitz::Array<double, 1> wavelength(const Unit& Units = units::micron) const;
   ArrayWithUnit<double, 1> photon_to_radiance_factor() const;
-  SpectralDomain add_padding(const DoubleWithUnit& padding);
+  SpectralDomain add_padding(const DoubleWithUnit& padding) const;
   void print(std::ostream& Os) const { Os << "SpectralDomain"; }
 
   /// We can define != in terms of this operator.

@@ -34,6 +34,44 @@ IlsGrating::IlsGrating(const boost::shared_ptr<SampleGrid>& Sample_grid,
 {
 }
 
+//-----------------------------------------------------------------------
+/// The half width in the units of the pixel grid. It is a width, so
+/// convert_wave, which is for a position, can't take it from wavelength to
+/// wavenumber or back.
+//-----------------------------------------------------------------------
+
+double IlsGrating::half_width(const Unit& Grid_unit) const
+{
+  const DoubleWithUnit w = high_res_extension();
+  if(w.value == 0)
+    return 0;
+  if(!w.units.is_commensurate(Grid_unit)) {
+    Exception err;
+    err << "The ILS half width " << w
+        << " is not commensurate with the units of the sample grid, "
+        << Grid_unit.name();
+    throw err;
+  }
+  return w.convert(Grid_unit).value;
+}
+
+//-----------------------------------------------------------------------
+/// The result is divided by the integral of the response, which is 0 when
+/// no high resolution point lies where the ILS function has a response
+/// (a grid too coarse for a table, which gives 0 outside of its range).
+//-----------------------------------------------------------------------
+
+void IlsGrating::check_norm(double Norm, double Wn_center, int Index) const
+{
+  if(Norm != 0)
+    return;
+  Exception err;
+  err << "The ILS response is 0 at all the high resolution grid points for "
+      << "sample grid index: " << Index << " with the center " << Wn_center
+      << ". The high resolution grid may be too coarse for the ILS.";
+  throw err;
+}
+
 // See base class for description.
 blitz::Array<double, 1>
 IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
@@ -47,7 +85,9 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     throw err;
   }
 
-  Array<double, 1> disp_wn(sample_grid()->pixel_grid().data());
+  const SpectralDomain pixel_grid = sample_grid()->pixel_grid();
+  const double width = half_width(pixel_grid.units());
+  Array<double, 1> disp_wn(pixel_grid.data());
   ArrayAd<double, 1> response;
   Array<double, 1> res(static_cast<int>(Pixel_list.size()));
 
@@ -56,14 +96,8 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     // wn_center +- high_res_extension
 
     double wn_center = disp_wn(Pixel_list[static_cast<std::size_t>(i)]);
-    double wn_center_left =
-        wn_center - high_res_extension()
-                        .convert_wave(sample_grid()->pixel_grid().units())
-                        .value;
-    double wn_center_right =
-        wn_center + high_res_extension()
-                        .convert_wave(sample_grid()->pixel_grid().units())
-                        .value;
+    double wn_center_left = wn_center - width;
+    double wn_center_right = wn_center + width;
 
     if(wn_center_left < Hres_wn.data()[0] ||
        wn_center_right > Hres_wn.data()[Hres_wn.rows() - 1]) {
@@ -106,8 +140,9 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
 
     // And integrate to get pixel value.
 
-    res(i) =
-        integrate(Hres_wn(r), conv) / integrate(Hres_wn(r), response.value());
+    const double normfact = integrate(Hres_wn(r), response.value());
+    check_norm(normfact, wn_center, i);
+    res(i) = integrate(Hres_wn(r), conv) / normfact;
   }
 
   return res;
@@ -171,7 +206,9 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     throw err;
   }
 
-  ArrayAd<double, 1> disp_wn(sample_grid()->pixel_grid().data_ad());
+  const SpectralDomain pixel_grid = sample_grid()->pixel_grid();
+  const double width = half_width(pixel_grid.units());
+  ArrayAd<double, 1> disp_wn(pixel_grid.data_ad());
   ArrayAd<double, 1> res(
       static_cast<int>(Pixel_list.size()),
       std::max(disp_wn.number_variable(), Hres_rad.number_variable()));
@@ -189,16 +226,8 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
 
     AutoDerivative<double> wn_center =
         disp_wn(Pixel_list[static_cast<std::size_t>(i)]);
-    double wn_center_left =
-        wn_center.value() -
-        high_res_extension()
-            .convert_wave(sample_grid()->pixel_grid().units())
-            .value;
-    double wn_center_right =
-        wn_center.value() +
-        high_res_extension()
-            .convert_wave(sample_grid()->pixel_grid().units())
-            .value;
+    double wn_center_left = wn_center.value() - width;
+    double wn_center_right = wn_center.value() + width;
 
     if(wn_center_left < Hres_wn.data()[0] ||
        wn_center_right > Hres_wn.data()[Hres_wn.rows() - 1]) {
@@ -247,6 +276,7 @@ IlsGrating::apply_ils(const blitz::Array<double, 1>& Hres_wn,
     // Response may not be normalized, so calculate normalization
     // factor.
     AutoDerivative<double> normfact_dwn = integrate(Hres_wn(r), response);
+    check_norm(normfact_dwn.value(), wn_center.value(), i);
     // Convert gradient from dwn_center to dState
     normfact_grad = normfact_dwn.gradient()(0) * wn_center.gradient();
     AutoDerivative<double> normfact(normfact_dwn.value(), normfact_grad);

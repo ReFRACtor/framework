@@ -60,7 +60,7 @@ Array<double, 1> FmNLLSProblem::residual()
   statev->update_state(X);
   res(r1) =
       (fm->radiance_all(true).spectral_range().data() - rad) * se_sqrt_inv;
-  res(r2) = sum(sa_sqrt_inv(i1, i2) * (X(i2) - x_a(i2)));
+  res(r2) = sum(sa_sqrt_inv(i1, i2) * (X(i2) - x_a(i2)), i2);
   return res;
 }
 
@@ -76,7 +76,11 @@ Array<double, 2> FmNLLSProblem::jacobian()
   Range r2(rad.rows(), res.rows() - 1);
   statev->update_state(X);
   ArrayAd<double, 1> fmrad = fm->radiance_all().spectral_range().data_ad();
-  res(r1, Range::all()) = fmrad.jacobian()(i1, i2) * se_sqrt_inv(i1);
+  // A radiance that depends on no state vector element has no columns
+  if(fmrad.is_constant())
+    res(r1, Range::all()) = 0;
+  else
+    res(r1, Range::all()) = fmrad.jacobian()(i1, i2) * se_sqrt_inv(i1);
   res(r2, Range::all()) = sa_sqrt_inv;
   return res;
 }

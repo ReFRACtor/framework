@@ -118,7 +118,12 @@ SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial(
 {
   range_check_inclusive(lat.convert(deg).value, -90.0, 90.0);
   range_check_inclusive(sol_az.convert(deg).value, 0.0, 360.0);
-  range_check_inclusive(sol_zen.convert(deg).value, -90.0, 90.0);
+  if(!(std::abs(sol_zen.convert(deg).value) <= 90.0)) {
+    Exception e;
+    e << "SolarDopplerShiftPolynomial: the solar zenith angle " << sol_zen
+      << " is not in the range -90 to 90 degrees";
+    throw e;
+  }
   calc_solar_distance(constant, t);
 
   // The "1" here refers to the "1st" derivative.
@@ -175,8 +180,8 @@ void SolarDopplerShiftPolynomial::calc_solar_distance(const Constant& constant,
 {
   boost::array<double, 7> sdp = constant.solar_distance_param();
   std::vector<double> solar_distance_param_v(sdp.begin(), sdp.end());
-  // The polynomial is relative to day of the year, with noon
-  // January 1 set to 1.
+  // The polynomial is relative to day of the year, with midnight at the
+  // start of January 1 set to 1.5 (noon is 2).
   ptime pt(t);
   double doy = pt.date().day_of_year() +
                (static_cast<double>(pt.time_of_day().total_nanoseconds())) /

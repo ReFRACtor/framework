@@ -53,8 +53,6 @@ BOOST_AUTO_TEST_CASE(no_fortran)
   BOOST_CHECK(os.str().contains("Fraction solar diameter: 0.5"));
   SolarAbsorptionGfitFile sdef(test_data_dir() + line_list);
   BOOST_CHECK_EQUAL(sdef.fraction_solar_diameter(), 1.0);
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<SolarAbsorptionGfitFile> sp =
       boost::make_shared<SolarAbsorptionGfitFile>(test_data_dir() + line_list,
                                                   0.5);
@@ -194,6 +192,28 @@ BOOST_AUTO_TEST_CASE(bad_line_list_is_an_exception)
                         },
                         "at least 2 spectral points"),
                     10);
+}
+
+// The mean spacing stands for the whole grid. With a gap between two
+// windows the lines were calculated at a spacing far too coarse.
+// Origin: review pass 1, I3
+BOOST_AUTO_TEST_CASE(grid_with_a_gap)
+{
+  Array<double, 1> wn(6);
+  wn = 5000.0, 5000.01, 5000.02, 5010.0, 5010.01, 5010.02;
+  std::string fname = test_data_dir() + line_list;
+  if(!safe_to_call_fortran(fname, wn.rows()))
+    return;
+  SolarAbsorptionGfitFile s(fname, 1.0);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      s.solar_absorption_spectrum(SpectralDomain(wn, units::inv_cm)),
+      "nearly uniform spacing");
+  // Uniform in wavelength over 2% is near enough
+  Array<double, 1> wl(1000);
+  firstIndex i1;
+  wl = 2.0 + 4e-5 * i1;
+  BOOST_CHECK_NO_THROW(
+      s.solar_absorption_spectrum(SpectralDomain(wl, units::micron)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

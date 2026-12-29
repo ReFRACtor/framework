@@ -60,4 +60,28 @@ BOOST_AUTO_TEST_CASE(table_checks)
   std::remove(fname.c_str());
 }
 
+// A point outside of the table got a value extrapolated from the last two
+// points
+// Origin: review pass 1, I24 and decision 4
+BOOST_AUTO_TEST_CASE(outside_of_table)
+{
+  HdfFile h(test_data_dir() + "../../../input/common/input/l2_solar_model.h5");
+  auto s = boost::make_shared<SolarAbsorptionTable>(
+      h, "Solar/Absorption/Absorption_1");
+  // The table is 12700 to 13300 cm^-1
+  blitz::Array<double, 1> wn(1);
+  for(double bad : {12600.0, 12699.0, 13301.0, 14000.0}) {
+    wn = bad;
+    CHECK_THROW_EXCEPTION_CONTAINS(s->solar_absorption_spectrum(wn),
+                                   "is outside of the range of");
+    CHECK_THROW_EXCEPTION_CONTAINS(s->solar_absorption_spectrum(wn),
+                                   "Solar/Absorption/Absorption_1");
+  }
+  // A Doppler shift or rounding at the edge is fine
+  for(double good : {12699.9, 12700.0, 13299.0, 13300.05}) {
+    wn = good;
+    BOOST_CHECK_NO_THROW(s->solar_absorption_spectrum(wn));
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

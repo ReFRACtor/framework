@@ -9,10 +9,16 @@ class IlsGaussian : virtual public IlsFunction {
 public:
   //-----------------------------------------------------------------------
   /// Constructor.
+  /// \param Two_sigma Twice the standard deviation of the Gaussian, in the
+  ///    units of the wavenumbers (or wavelengths) passed to ils. This is not
+  ///    the half width at half maximum, which is 1.177 standard deviations.
+  /// \param Band_name Name of the band
   //-----------------------------------------------------------------------
-  IlsGaussian(double a, const std::string& Band_name) : band_name_(Band_name)
+  IlsGaussian(double Two_sigma, const std::string& Band_name)
+    : band_name_(Band_name)
   {
-    gamma = a / std::numbers::sqrt2;
+    // The half width at 1/e
+    gamma = Two_sigma / std::numbers::sqrt2;
   }
 
   void ils(const AutoDerivative<double>& wn_center,

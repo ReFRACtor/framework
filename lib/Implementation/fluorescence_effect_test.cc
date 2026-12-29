@@ -14,6 +14,7 @@
 #include "forward_model_spectral_grid.h"
 #include "stokes_coefficient_constant.h"
 #include "deep_copy.h"
+#include "fp_exception.h"
 using namespace FullPhysics;
 using namespace blitz;
 
@@ -283,6 +284,28 @@ BOOST_AUTO_TEST_CASE(print_and_subobjects)
   BOOST_REQUIRE_EQUAL(sub.size(), 2u);
   BOOST_CHECK(sub[0] ==
               boost::dynamic_pointer_cast<GenericObject>(config_atmosphere));
+}
+
+// An atmosphere of another class was a null pointer that apply_effect used,
+// and one coefficient was read as two.
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(constructor_checks)
+{
+  Array<double, 1> coeff(2), one(1);
+  coeff = -1.35039e-09, 0.0016;
+  one = 1;
+  Array<double, 2> stokes(1, 3);
+  stokes = 1, 0, 0;
+  auto sc = boost::make_shared<StokesCoefficientConstant>(stokes);
+  DoubleWithUnit lza(0, units::deg), ref(13245.0, units::inv_cm);
+  Unit u("W / cm^2 / sr / cm^-1");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      FluorescenceEffect(coeff, boost::shared_ptr<RtAtmosphere>(), sc, lza, 0,
+                         ref, u),
+      "needs an AtmosphereStandard");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      FluorescenceEffect(one, config_atmosphere, sc, lza, 0, ref, u),
+      "needs 2 coefficients, got 1");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

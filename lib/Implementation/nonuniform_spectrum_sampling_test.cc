@@ -117,4 +117,19 @@ BOOST_AUTO_TEST_CASE(reversed_grid)
                            s2.spectral_domain(0, dummy, dummy2).data());
 }
 
+// A grid point above the last point of the interpolated grid went one past
+// the end of a map. It takes the last point.
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(point_above_the_grid)
+{
+  Array<double, 1> g(2), expect(2);
+  g = 1.02, 7.0;
+  expect = 1.0, 2.0;
+  NonuniformSpectrumSampling s(
+      SpectralDomain(g, units::inv_cm),
+      boost::make_shared<SimpleFixedSpectrumSampling>(1.0, 2.0, 0.1));
+  BOOST_CHECK_MATRIX_CLOSE(
+      s.spectral_domain(0, SpectralDomain(), DoubleWithUnit()).data(), expect);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

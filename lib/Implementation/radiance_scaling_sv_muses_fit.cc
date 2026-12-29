@@ -2,7 +2,7 @@
 #include "polynomial_eval.h"
 #include "ostream_pad.h"
 #include "fp_serialize_support.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -21,21 +21,14 @@ void RadianceScalingSvMusesFit::apply_correction(
     const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list,
     SpectralRange& Radiance) const
 {
-  ArrayAd<double, 1> grid_ad(static_cast<int>(Pixel_list.size()),
-                             Pixel_grid.data_ad().number_variable());
-  for(int i = 0; i < static_cast<int>(Pixel_list.size()); i++) {
-    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[static_cast<std::size_t>(i)]);
-  }
-  grid_ad.resize_number_variable(coeff.number_variable());
-  grid_ad.jacobian() = 0;
-  SpectralDomain grid_sd(grid_ad, Pixel_grid.units());
-  apply_scaling(grid_sd, Radiance);
+  apply_scaling(pixel_subset(Pixel_grid, Pixel_list, Radiance), Radiance);
 }
 
 void RadianceScalingSvMusesFit::apply_scaling(const SpectralDomain& Grid,
                                               SpectralRange& Radiance) const
 {
   double band_ref_conv = band_ref.convert_wave(Unit("nm")).value;
+  add_scaling_variables(Grid, Radiance);
   if(Radiance.data_ad().number_variable() == 0) {
     Poly1d scaling_poly(scaling_coeff.value(), false);
     Array<double, 1> gd = Grid.convert_wave(Unit("nm"));
@@ -58,7 +51,7 @@ void RadianceScalingSvMusesFit::apply_scaling(const SpectralDomain& Grid,
 
 std::string RadianceScalingSvMusesFit::state_vector_name_i(int i) const
 {
-  return "resscale_O" + boost::lexical_cast<std::string>(i) + "_" + band_name;
+  return "resscale_O" + std::to_string(i) + "_" + band_name;
 }
 
 void RadianceScalingSvMusesFit::print(std::ostream& Os) const

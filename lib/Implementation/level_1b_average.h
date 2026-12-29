@@ -9,13 +9,12 @@ namespace FullPhysics {
   This reads averages a set of Level1b classes to get the various
   values. This is used for example on Gosat, where we average the S
   and P data.
+
+  The time is the one of the first Level1b.
 *******************************************************************/
 class Level1bAverage : public Level1b {
 public:
-  explicit Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data)
-    : l1b(Data)
-  {
-  }
+  explicit Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data);
   int number_spectrometer() const override;
   DoubleWithUnit relative_velocity(int Spec_index) const override;
   Time time(int Spec_index) const override;
@@ -33,6 +32,8 @@ public:
   void print(std::ostream& Os) const override;
   SpectralRange radiance(int Spec_index) const override;
 private:
+  DoubleWithUnit average_angle(DoubleWithUnit (Level1b::*Angle)(int) const,
+                               int i) const;
   template<typename T> bool check_field_equal(T&& check_field) const;
   template<typename T> bool check_field_equal(T&& check_field, int arg1) const;
   template<typename T>

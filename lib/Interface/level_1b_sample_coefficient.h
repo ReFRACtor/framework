@@ -13,12 +13,10 @@ namespace FullPhysics {
   It creates the required SpectralDomain from the given
   coefficients.
   It calculautes the wavelength/wavenumber as follows:
-  f(x) = x*(coeff[0]^0) + x*(coeff[1]^1) ... + x*(coeff[n]^n)
+  f(x) = coeff[0] + coeff[1]*x + coeff[2]*x^2 ... + coeff[n-1]*x^(n-1)
   Where n is spectral_coefficient length.
 
-  The x values for the evaluated polynomical ranges from 0 to the
-  number of samples. The offset constructor argument is a number
-  added to each x value. Hence, x becomes x + offset.
+  The x values are the ones spectral_variable gives.
 *******************************************************************/
 class Level1bSampleCoefficient : public Level1b {
 

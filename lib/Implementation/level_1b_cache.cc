@@ -89,3 +89,40 @@ Level1bCache::Level1bCache(
     rad.push_back(Rad[static_cast<std::size_t>(i)]->clone());
   }
 }
+
+//-----------------------------------------------------------------------
+/// Change value, but only for a subset of pixels. This might come
+/// from the ForwardModelSpectralGrid for example.
+///
+/// The new values are converted to the units of the radiance that is
+/// there. If they come without an uncertainty, the pixels keep the one
+/// they have. If only the new values have an uncertainty there is none to
+/// give the other pixels, which is an error.
+//-----------------------------------------------------------------------
+
+void Level1bCache::set_radiance(int i, const SpectralRange& V,
+                                const std::vector<int>& Plist)
+{
+  range_check(i, 0, number_spectrometer());
+  if(V.data().rows() != static_cast<int>(Plist.size()))
+    throw Exception("Spectral Range is not the same size as Plist");
+  const SpectralRange& old = rad[static_cast<std::size_t>(i)];
+  const bool new_uncertainty = (V.uncertainty().rows() > 0);
+  if(new_uncertainty && old.uncertainty().rows() == 0) {
+    Exception e;
+    e << "Level1bCache: the new radiance has an uncertainty, but the radiance "
+      << "of spectrometer " << i << " has none for the other pixels";
+    throw e;
+  }
+  const double factor = FullPhysics::conversion(V.units(), old.units());
+  blitz::Array<double, 1> rnew = old.data().copy();
+  blitz::Array<double, 1> unew = old.uncertainty().copy();
+  for(int j = 0; j < static_cast<int>(Plist.size()); ++j) {
+    const int pixel = Plist[static_cast<std::size_t>(j)];
+    range_check(pixel, 0, rnew.rows());
+    rnew(pixel) = V.data()(j) * factor;
+    if(new_uncertainty)
+      unew(pixel) = V.uncertainty()(j) * factor;
+  }
+  rad[static_cast<std::size_t>(i)] = SpectralRange(rnew, old.units(), unew);
+}

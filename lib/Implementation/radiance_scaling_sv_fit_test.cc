@@ -68,8 +68,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   blitz::Array<double, 1> coeff(2);
   coeff = 0.5, 0.0;
   DoubleWithUnit band_ref(0.77, "cm^-1");
@@ -125,6 +123,17 @@ BOOST_AUTO_TEST_CASE(names_and_uncertainty)
   unc = 0.1, 0.2, 0.3;
   BOOST_CHECK_MATRIX_CLOSE(rs.radiance_scaling_coeff_uncertainty(), unc);
   BOOST_CHECK_EQUAL(rs.radiance_offset(), 0);
+}
+
+// The reference was written with 17 digits, 0.77000000000000002
+// Origin: review pass 1, I24
+BOOST_AUTO_TEST_CASE(slope_name)
+{
+  blitz::Array<double, 1> coeff(2);
+  coeff = 1, 0;
+  RadianceScalingSvFit rs(coeff, DoubleWithUnit(0.77, "micron"), "ABand");
+  BOOST_CHECK_EQUAL(rs.state_vector_name_i(1),
+                    "Radiance Scaling ABand Slope, Ref: 0.77 micron");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

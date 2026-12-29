@@ -212,27 +212,8 @@ public:
     rad[static_cast<std::size_t>(i)] = V;
   }
 
-  //-----------------------------------------------------------------------
-  /// Change value, but only for a subset of pixels. This might come
-  /// from the ForwardModelSpectralGrid for example.
-  //-----------------------------------------------------------------------
-
   void set_radiance(int i, const SpectralRange& V,
-                    const std::vector<int>& Plist)
-  {
-    range_check(i, 0, number_spectrometer());
-    if(V.data().rows() != static_cast<int>(Plist.size()))
-      throw Exception("Spectral Range is not the same size as Plist");
-    blitz::Array<double, 1> rnew =
-        rad[static_cast<std::size_t>(i)].data().copy();
-    blitz::Array<double, 1> unew =
-        rad[static_cast<std::size_t>(i)].uncertainty().copy();
-    for(int j = 0; j < static_cast<int>(Plist.size()); ++j) {
-      rnew(Plist[static_cast<std::size_t>(j)]) = V.data()(j);
-      unew(Plist[static_cast<std::size_t>(j)]) = V.uncertainty()(j);
-    }
-    rad[static_cast<std::size_t>(i)] = SpectralRange(rnew, V.units(), unew);
-  }
+                    const std::vector<int>& Plist);
 
 private:
   std::vector<DoubleWithUnit> lat, lon, szen, sazm, solzen, solazm, alt, rvel;

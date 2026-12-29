@@ -821,4 +821,25 @@ BOOST_AUTO_TEST_CASE(solve_frees_its_memory)
                       "heap grew by " << growth << " bytes over 200 solves");
 }
 
+// Stopped anywhere, the problem is at the best point found and the points
+// recorded never get worse. The point tried last was taken instead.
+// Origin: review pass 1, I19
+BOOST_AUTO_TEST_CASE(ends_at_the_minimum_found)
+{
+  Array<double, 1> x0(2);
+  x0 = -1.2, 1.0;
+  for(int max_call = 10; max_call < 60; max_call += 3) {
+    auto nlls = boost::make_shared<Rosenbrock2NLLSProblem>();
+    nlls->parameters(x0);
+    CostMinimizerGSL solver(nlls, max_call, size_tol);
+    solver.solve();
+    const std::vector<double> c = solver.cost_at_accepted_points();
+    BOOST_REQUIRE_GT(c.size(), 1U);
+    BOOST_CHECK_EQUAL(c.size(), solver.accepted_points().size());
+    for(std::size_t i = 1; i < c.size(); ++i)
+      BOOST_CHECK_LE(c[i], c[i - 1]);
+    BOOST_CHECK_EQUAL(nlls->cost(), c.back());
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

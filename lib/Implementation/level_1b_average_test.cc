@@ -109,4 +109,44 @@ BOOST_AUTO_TEST_CASE(first_level_1b_not_changed)
   }
 }
 
+// The sounding azimuth was always the one of spectrometer 1, and an angle
+// on both sides of 0 or 180 degrees averaged to the opposite direction.
+// Origin: review pass 1, I15
+BOOST_AUTO_TEST_CASE(angles)
+{
+  boost::shared_ptr<HdfFile> hf = boost::make_shared<HdfFile>(
+      test_data_dir() + "in/common/l1b_example_data.h5");
+  ExampleLevel1b ex(hf, "2014090915251774");
+  auto a = boost::make_shared<Level1bCache>(ex);
+  auto b = boost::make_shared<Level1bCache>(ex);
+  auto set = [](Level1bCache& L, int i, double Azimuth, double Longitude) {
+    L.set_sounding_azimuth(i, DoubleWithUnit(Azimuth, units::deg));
+    L.set_solar_azimuth(i, DoubleWithUnit(Azimuth, units::deg));
+    L.set_longitude(i, DoubleWithUnit(Longitude, units::deg));
+  };
+  set(*a, 0, 350, 178);
+  set(*b, 0, 20, -179);
+  set(*a, 1, 100, 10);
+  set(*b, 1, 110, 20);
+  set(*a, 2, 10, -170);
+  set(*b, 2, 330, 160);
+  Level1bAverage avg({a, b});
+  Array<double, 1> azimuth(3), longitude(3);
+  azimuth = 5, 105, 350;
+  longitude = 179.5, 15, 175;
+  for(int i = 0; i < 3; ++i) {
+    BOOST_CHECK_CLOSE(avg.sounding_azimuth(i).value, azimuth(i), 1e-10);
+    BOOST_CHECK_CLOSE(avg.solar_azimuth(i).value, azimuth(i), 1e-10);
+    BOOST_CHECK_CLOSE(avg.longitude(i).value, longitude(i), 1e-10);
+  }
+}
+
+// Origin: review pass 1, I15
+BOOST_AUTO_TEST_CASE(empty_list)
+{
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      Level1bAverage(std::vector<boost::shared_ptr<Level1b>>()),
+      "needs at least one Level1b");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

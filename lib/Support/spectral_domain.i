@@ -56,7 +56,7 @@ public:
     blitz::Array<double, 1> wavelength(const Unit& Units = units::micron) const;
     blitz::Array<double, 1> wavelength(const std::string& Units) const;
     ArrayWithUnit<double, 1> photon_to_radiance_factor() const;
-    SpectralDomain add_padding(const DoubleWithUnit& padding);
+    SpectralDomain add_padding(const DoubleWithUnit& padding) const;
     std::string print_to_string() const;
     std::string print_parent() const;
     %pickle_serialization();

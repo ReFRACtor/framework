@@ -259,14 +259,16 @@ ArrayWithUnit<double, 1> SpectralDomain::photon_to_radiance_factor() const
 /// original grid. Can handle grids regardless if they are in increasing
 /// or decreasing order.
 ///
+/// Each end is extended by at least the padding.
+///
 /// The returned array has a sample_index value that maps the returned
 /// SpectralDomain back to the original where padded indexes are marked
-/// with -1.
+/// with -1. Note that this one counts from 0, unlike the sample_index of
+/// a SpectralDomain that comes from an instrument.
 //-----------------------------------------------------------------------
 
-SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding)
+SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding) const
 {
-  // Convert to nm but keep the same array ordering
   // The spacing at each end needs two points
   if(data_.rows() < 2) {
     Exception err;
@@ -284,15 +286,35 @@ SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding)
 
   double pad_amount = padding.convert(units_).value;
 
-  int num_end_points = static_cast<int>(
-      ceil(pad_amount / max(grid_spacing_left, grid_spacing_right)));
+  if(!(pad_amount >= 0) || !std::isfinite(pad_amount)) {
+    Exception err;
+    err << "SpectralDomain can not be padded by " << pad_amount
+        << ", it needs a finite number that isn't negative";
+    throw err;
+  }
+  if(!(grid_spacing_left > 0) || !(grid_spacing_right > 0))
+    throw Exception("SpectralDomain can not be padded, two points at an end "
+                    "of it are the same");
+
+  // Number of points by the larger spacing, more at an end where the
+  // spacing is so much smaller that they don't reach. The tolerance is for
+  // an even grid, where the two spacings differ by rounding only.
+  const double num_common =
+      ceil(pad_amount / max(grid_spacing_left, grid_spacing_right));
+  auto num_points = [&](double spacing) {
+    if(num_common * spacing >= pad_amount * (1 - 1e-6))
+      return static_cast<int>(num_common);
+    return static_cast<int>(ceil(pad_amount / spacing));
+  };
+  const int num_left = num_points(grid_spacing_left);
+  const int num_right = num_points(grid_spacing_right);
 
   // Create the padded array and add the input grid in the middle
-  ArrayAd<double, 1> grid_padded_ad(grid_in.rows() + 2 * num_end_points,
+  ArrayAd<double, 1> grid_padded_ad(grid_in.rows() + num_left + num_right,
                                     data_ad().number_variable());
   Array<double, 1> grid_padded(grid_padded_ad.value());
 
-  Range orig_range = Range(num_end_points, grid_in.rows() + num_end_points - 1);
+  Range orig_range = Range(num_left, grid_in.rows() + num_left - 1);
 
   grid_padded_ad.value()(orig_range) = data();
   if(!grid_padded_ad.is_constant()) {
@@ -304,42 +326,42 @@ SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding)
   Array<int, 1> sample_indexes(grid_padded.rows());
   sample_indexes = -1;
   int orig_idx = 0;
-  for(int samp_idx = num_end_points; samp_idx < grid_in.rows() + num_end_points;
+  for(int samp_idx = num_left; samp_idx < grid_in.rows() + num_left;
       samp_idx++) {
     sample_indexes(samp_idx) = orig_idx++;
   }
 
   if(grid_in(1) > grid_in(0)) {
     // Grid in increasing order
-    double curr_pad_val = grid_in(0) - num_end_points * grid_spacing_left;
+    double curr_pad_val = grid_in(0) - num_left * grid_spacing_left;
 
     // Pad left of original grid
-    for(int grid_idx = 0; grid_idx < num_end_points; grid_idx++) {
+    for(int grid_idx = 0; grid_idx < num_left; grid_idx++) {
       grid_padded(grid_idx) = curr_pad_val;
       curr_pad_val += grid_spacing_left;
     }
 
     // Pad to the right of grid
     curr_pad_val = grid_in(grid_in.rows() - 1) + grid_spacing_right;
-    for(int grid_idx = grid_in.rows() + num_end_points;
-        grid_idx < grid_in.rows() + num_end_points * 2; grid_idx++) {
+    for(int grid_idx = grid_in.rows() + num_left;
+        grid_idx < grid_in.rows() + num_left + num_right; grid_idx++) {
       grid_padded(grid_idx) = curr_pad_val;
       curr_pad_val += grid_spacing_right;
     }
   } else {
     // Grid in decreasing order
-    double curr_pad_val = grid_in(0) + num_end_points * grid_spacing_left;
+    double curr_pad_val = grid_in(0) + num_left * grid_spacing_left;
 
     // Pad left of original grid
-    for(int grid_idx = 0; grid_idx < num_end_points; grid_idx++) {
+    for(int grid_idx = 0; grid_idx < num_left; grid_idx++) {
       grid_padded(grid_idx) = curr_pad_val;
       curr_pad_val -= grid_spacing_left;
     }
 
     // Pad to the right of grid
     curr_pad_val = grid_in(grid_in.rows() - 1) - grid_spacing_right;
-    for(int grid_idx = grid_in.rows() + num_end_points;
-        grid_idx < grid_in.rows() + num_end_points * 2; grid_idx++) {
+    for(int grid_idx = grid_in.rows() + num_left;
+        grid_idx < grid_in.rows() + num_left + num_right; grid_idx++) {
       grid_padded(grid_idx) = curr_pad_val;
       curr_pad_val -= grid_spacing_right;
     }

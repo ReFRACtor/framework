@@ -64,8 +64,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   DoubleWithUnit band_ref(
       DoubleWithUnit(0.77, "micron").convert_wave(units::inv_cm));
   SpectralRange spec_meas = config_level_1b->radiance(0);

@@ -37,12 +37,7 @@ void RadianceScalingLinearFit::apply_correction(
     const SpectralDomain& Pixel_grid, const std::vector<int>& Pixel_list,
     SpectralRange& Radiance) const
 {
-  ArrayAd<double, 1> grid_ad(static_cast<int>(Pixel_list.size()),
-                             Pixel_grid.data_ad().number_variable());
-  for(int i = 0; i < static_cast<int>(Pixel_list.size()); i++) {
-    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[static_cast<std::size_t>(i)]);
-  }
-  SpectralDomain grid_sd(grid_ad, Pixel_grid.units());
+  SpectralDomain grid_sd(pixel_subset(Pixel_grid, Pixel_list, Radiance));
 
   // Convert measured radiances into same units as radiance to scale
   // and only use those pixels being used for the retrieval

@@ -70,6 +70,7 @@ void SolarAbsorptionTable::init(const HdfFile& F, const std::string& Hdf_group)
   domain_unit = sdom.units;
   Array<double, 1> x = to_c_order(sdom.value);
   Array<double, 1> y = to_c_order(srange.value);
+  table_range = SolarTableRange(x);
   table = LinearInterpolate<double, double>(
       x.dataFirst(), x.dataFirst() + x.rows(), y.dataFirst());
 }
@@ -79,6 +80,9 @@ Spectrum SolarAbsorptionTable::solar_absorption_spectrum(
     const SpectralDomain& spec_domain) const
 {
   Array<double, 1> wv = spec_domain.convert_wave(domain_unit);
+  table_range.check(wv, domain_unit,
+                    "the solar absorption table " + hdf_file_name + " " +
+                        hdf_group);
 
   Array<double, 1> res;
   res.resize(wv.shape());

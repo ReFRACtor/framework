@@ -22,6 +22,6 @@ SolverFinishedFixture::SolverFinishedFixture()
   apriori_sv.reference(config_a_priori);
   apriori_cov.reference(config_covariance);
 
-  error_analysis.reset(new ConnorErrorAnalysis(
-      solver, config_atmosphere, config_forward_model, config_observation));
+  error_analysis.reset(new ConnorErrorAnalysis(solver, config_forward_model,
+                                               config_observation));
 }

@@ -2,6 +2,7 @@
 #include "solar_absorption_spectrum.h"
 #include "hdf_file.h"
 #include "linear_interpolate.h"
+#include "solar_table_range.h"
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -9,6 +10,8 @@ namespace FullPhysics {
 
   This particular implementation reads a table of values, and
   interpolates to give a value.
+
+  A point outside of the table is an error, see SolarTableRange.
 *******************************************************************/
 
 class SolarAbsorptionTable : public SolarAbsorptionSpectrum {
@@ -21,6 +24,7 @@ public:
 private:
   Unit domain_unit;
   LinearInterpolate<double, double> table;
+  SolarTableRange table_range;
   std::string hdf_file_name;
   std::string hdf_group;
   void init(const HdfFile& F, const std::string& Hdf_group);

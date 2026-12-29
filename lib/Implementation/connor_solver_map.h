@@ -34,18 +34,10 @@ namespace FullPhysics {
          \mathbf{S}_a^{-1}(\mathbf{x}_a - \mathbf{x}_i)\right]
   \f]
 
-  This class has a "do_inversion" private member that is a bit 
-  difficult to test. As an aid to testing, the constructor takes 
-  a optional file name. If that name is passed, then we dump the 
-  state of this class in the first iteration of the solver to that
-  file. We can then rerun the do_inversion by passing this file
-  name to "test_do_inversion", which sets up the state, calls,
-  do_inversion, and returns the results. This is entirely for use in
-  unit testing, you wouldn't call this in normal operation.
-
   This class is an Observable, any registered Observer will get
-  notified after each iteration of the solver. This can be used to do
-  things like add iteration output or extra logging.
+  notified of the starting point and of each point that the solver
+  accepts. This can be used to do things like add iteration output or
+  extra logging.
 
   Thread safety: rcond is a static member shared by every solver. Nothing
   changes it after it is initialized, so it doesn't stop two solvers from
@@ -55,18 +47,19 @@ namespace FullPhysics {
 class ConnorSolverMAP : virtual public NLLSSolver {
 public:
   //-----------------------------------------------------------------------
-  /// and optionally an initial value for gamma.
+  /// Constructor. This takes the problem, the convergence check, and
+  /// optionally an initial value for gamma.
   ///
-  /// See the comments above this class for the "save_test_data" argument.
+  /// This solver doesn't use max_cost_function_calls, which the other
+  /// solvers stop at: only the convergence check ends it, by convergence
+  /// or by its own limits on the iterations and the divergent steps.
   //-----------------------------------------------------------------------
   ConnorSolverMAP(const boost::shared_ptr<NLLSMaxAPosteriori>& NLLS_MAP,
                   const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
                   int max_cost_function_calls, bool vrbs = false,
-                  double Gamma_initial = 0.0,
-                  const std::string& Fname_test_data = "")
+                  double Gamma_initial = 0.0)
     : NLLSSolver(NLLS_MAP, max_cost_function_calls, vrbs),
-      fname_test_data(Fname_test_data), convergence_check_(Convergence_check),
-      gamma_initial(Gamma_initial),
+      convergence_check_(Convergence_check), gamma_initial(Gamma_initial),
       map(NLLS_MAP->max_a_posteriori()) // for convenience
   {
   }
@@ -107,7 +100,8 @@ public:
   int outcome_flag() const { return static_cast<int>(fit_statistic().outcome); }
 
   //-----------------------------------------------------------------------
-  /// Return the a priori of the last problem solved.
+  /// Return the last step calculated for the last problem solved, i.e.,
+  /// the change of the parameters (not scaled).
   //-----------------------------------------------------------------------
 
   blitz::Array<double, 1> x_update() const { return dx; }
@@ -129,13 +123,8 @@ public:
   // documentation in general).
 protected:
   void do_inversion();
+  void record_point();
   bool problem_is_finite() const;
-
-  //-----------------------------------------------------------------------
-  /// If this isn't an empty string, save to this file in the first
-  /// iteration.
-  //-----------------------------------------------------------------------
-  std::string fname_test_data;
 
   //-----------------------------------------------------------------------
   /// Levenberg-Marquardt \f$\gamma\f$ parameter.
@@ -178,7 +167,8 @@ protected:
 
   static double rcond;
 
-  const boost::shared_ptr<MaxAPosteriori> map;
+  /// From the problem. It isn't in the archive, solve() sets it after a load.
+  boost::shared_ptr<MaxAPosteriori> map;
   boost::shared_ptr<NLLSProblemScaled> scaled_p;
   ConnorSolverMAP() = default;
 private:

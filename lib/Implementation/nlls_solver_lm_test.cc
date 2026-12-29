@@ -15,6 +15,8 @@
 #include "meyer_ml_problem.h"
 #include "nlls_max_likelihood.h"
 #include "snapshot_test_support.h"
+#include "function_problem_test_double.h"
+#include "fe_disable_exception.h"
 #include <sstream>
 
 //#define VERBOSE
@@ -997,6 +999,62 @@ BOOST_AUTO_TEST_CASE(state_printing)
   solver.linearity(lin);
   BOOST_CHECK(lin.str().contains("step linearity params"));
   BOOST_CHECK(lin.str().contains("rho (actual to predicted):"));
+}
+
+// The residual is a NaN at the point the first step tries. The solver never returned.
+// Origin: review pass 1, I2
+BOOST_AUTO_TEST_CASE(nan_at_trial_point)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  NLLSSolverLM solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("SUCCESS"));
+  BOOST_CHECK_SMALL(p->parameters()(0) - std::exp(-3.0), 1e-5);
+  BOOST_CHECK_SMALL(p->parameters()(1) - 2, 1e-5);
+  BOOST_CHECK_LT(p->num_cost_evaluations(), 40);
+  for(double c : solver.cost_at_accepted_points())
+    BOOST_CHECK(std::isfinite(c));
+}
+
+// No step from the start makes the cost smaller: that isn't a success, and
+// the problem stays at the start.
+// Origin: review pass 1, I19
+BOOST_AUTO_TEST_CASE(no_step_accepted)
+{
+  boost::shared_ptr<FunctionProblem> p = wrong_jacobian();
+  NLLSSolverLM solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("STALLED"));
+  BOOST_CHECK_EQUAL(p->parameters()(0), 0.0);
+  BOOST_CHECK_EQUAL(solver.cost_at_accepted_points().back(), 0.5);
+}
+
+// A start at the solution is a success, though no step can improve it
+// Origin: review pass 1, I19
+BOOST_AUTO_TEST_CASE(start_at_solution)
+{
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  Array<double, 1> x0(2);
+  x0 = std::exp(-3.0), 2;
+  p->parameters(x0);
+  NLLSSolverLM solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("SUCCESS"));
+}
+
+// A model that is a NaN at the start
+// Origin: review pass 1, I2
+BOOST_AUTO_TEST_CASE(nan_at_start)
+{
+  FeDisableException disable_fp;
+  boost::shared_ptr<FunctionProblem> p = nan_at_trial();
+  Array<double, 1> x0(2);
+  x0 = -1, 0;
+  p->parameters(x0);
+  NLLSSolverLM solver(p, 100);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("ERROR"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

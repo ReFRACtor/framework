@@ -1,6 +1,6 @@
 #pragma once
 
-#include <boost/lexical_cast.hpp>
+#include <string>
 #include <boost/shared_ptr.hpp>
 
 #include "spectrum_effect_imp_base.h"

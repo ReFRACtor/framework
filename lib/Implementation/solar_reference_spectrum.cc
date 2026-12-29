@@ -3,6 +3,7 @@
 
 // For to_c_order routine
 #include "linear_algebra.h"
+#include "solar_table_range.h"
 
 #include "old_constant.h"
 
@@ -41,6 +42,10 @@ SolarReferenceSpectrum::solar_spectrum(const SpectralDomain& spec_domain) const
 {
   Array<double, 1> lookup_grid =
       spec_domain.convert_wave(ref_spec_orig->spectral_domain().units());
+
+  SolarTableRange(ref_spec_orig->spectral_domain().data())
+      .check(lookup_grid, ref_spec_orig->spectral_domain().units(),
+             "the SolarReferenceSpectrum");
 
   ArrayWithUnit<double, 1> result;
   result.value.resize(lookup_grid.shape());

@@ -15,8 +15,7 @@ public:
 	          const boost::shared_ptr<ConvergenceCheck>& Convergence_check,
                   int max_cost_function_calls,
 	          bool vrbs = false,
-	          double Gamma_initial = 0.0,
-	          const std::string& Fname_test_data = "");
+	          double Gamma_initial = 0.0);
   virtual ~ConnorSolverMAP();
   void solve();
   %python_attribute(convergence_check, boost::shared_ptr<ConvergenceCheck>)

@@ -78,7 +78,20 @@ Spectrum SolarAbsorptionGfitFile::solar_absorption_spectrum(
   Array<double, 1> wn_1 = wavenumbers(Range(1, wavenumbers.rows() - 1));
   Array<double, 1> wn_0 = wavenumbers(Range(0, wavenumbers.rows() - 2));
 
-  double grid = mean(abs(wn_1 - wn_0));
+  Array<double, 1> spacing(abs(wn_1 - wn_0));
+  double grid = mean(spacing);
+  // One grid with the mean spacing stands for all the points. A grid uniform
+  // in wavelength is near enough to that, one with a gap (several windows) is
+  // not: the solar lines would be sampled at the spacing of the gap.
+  const double max_ratio = 1.5;
+  if(max(spacing) > max_ratio * grid || min(spacing) * max_ratio < grid) {
+    Exception e;
+    e << "SolarAbsorptionGfitFile needs a spectral domain with nearly uniform "
+      << "spacing. The spacing goes from " << min(spacing) << " to "
+      << max(spacing) << " cm^-1, with a mean of " << grid
+      << " cm^-1. Use one call for each window.";
+    throw e;
+  }
   double fzero = min(wavenumbers);
   int ncp = spec_domain.data().rows();
 

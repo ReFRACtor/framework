@@ -57,4 +57,22 @@ BOOST_AUTO_TEST_CASE(unit_check)
       "are not commensurate with ils half width units:");
 }
 
+// An edge extension of 0 is 0 in any unit. IdentityIls has 0 nm by default,
+// which a grid in cm^-1 refused.
+// Origin: review pass 1, I8
+BOOST_AUTO_TEST_CASE(no_edge_extension)
+{
+  blitz::Array<double, 1> spacing(1), low_res(2), expect(2);
+  spacing = 1;
+  low_res = 100, 101;
+  expect = 100, 101;
+  SpectrumSamplingFixedSpacing s(
+      ArrayWithUnit<double, 1>(spacing, units::inv_cm));
+  BOOST_CHECK_MATRIX_CLOSE(
+      s.spectral_domain(0, SpectralDomain(low_res, units::inv_cm),
+                        DoubleWithUnit(0, units::nm))
+          .data(),
+      expect);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

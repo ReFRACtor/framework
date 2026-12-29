@@ -97,8 +97,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   boost::shared_ptr<HdfFile> hfile = boost::make_shared<HdfFile>(
       test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1b l1b_ex = ExampleLevel1b(hfile, "2014090915251774");
@@ -360,6 +358,47 @@ BOOST_AUTO_TEST_CASE(index_checked)
   BOOST_CHECK_THROW(c->set_latitude(2, DoubleWithUnit(0, units::deg)),
                     Exception);
   BOOST_CHECK_THROW(c->set_radiance(2, c->radiance(0)), Exception);
+}
+
+// The radiance of some pixels was stored without looking at its units, and
+// one with an uncertainty for a radiance without one wrote past the end of
+// an array.
+// Origin: review pass 1, I10
+BOOST_AUTO_TEST_CASE(set_radiance_of_some_pixels)
+{
+  boost::shared_ptr<HdfFile> hfile = boost::make_shared<HdfFile>(
+      test_data_dir() + "in/common/l1b_example_data.h5");
+  Level1bCache c(ExampleLevel1b(hfile, "2014090915251774"));
+  Array<double, 1> r(3), u(3), rnew(1), unew(1);
+  r = 1, 2, 3;
+  u = 0.1, 0.2, 0.3;
+  rnew = 5;
+  unew = 0.5;
+  const Unit w("W / m^2"), mw("mW / m^2");
+  c.set_radiance(0, SpectralRange(r, w, u));
+  c.set_radiance(0, SpectralRange(rnew, mw, unew), {1});
+  Array<double, 1> r_expect(3), u_expect(3);
+  r_expect = 1, 0.005, 3;
+  u_expect = 0.1, 0.0005, 0.3;
+  BOOST_CHECK(c.radiance(0).units() == w);
+  BOOST_CHECK_MATRIX_CLOSE(c.radiance(0).data(), r_expect);
+  BOOST_CHECK_MATRIX_CLOSE(c.radiance(0).uncertainty(), u_expect);
+  // Without a new uncertainty the old one stays
+  c.set_radiance(0, SpectralRange(rnew, w), {2});
+  BOOST_CHECK_EQUAL(c.radiance(0).data()(2), 5.0);
+  BOOST_CHECK_MATRIX_CLOSE(c.radiance(0).uncertainty(), u_expect);
+  BOOST_CHECK_THROW(c.set_radiance(0, SpectralRange(rnew, w), {3}), Exception);
+  BOOST_CHECK_THROW(c.set_radiance(0, SpectralRange(rnew, w), {-1}), Exception);
+  BOOST_CHECK_THROW(c.set_radiance(0, SpectralRange(rnew, Unit("m")), {1}),
+                    Exception);
+  // Neither has one
+  c.set_radiance(0, SpectralRange(r, w));
+  c.set_radiance(0, SpectralRange(rnew, mw), {1});
+  BOOST_CHECK_MATRIX_CLOSE(c.radiance(0).data(), r_expect);
+  BOOST_CHECK_EQUAL(c.radiance(0).uncertainty().rows(), 0);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      c.set_radiance(0, SpectralRange(rnew, w, unew), {1}),
+      "has none for the other pixels");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

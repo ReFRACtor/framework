@@ -11,14 +11,13 @@ namespace FullPhysics {
   point and uniformly increases along some spacing until one
   unit of the edge extension past the end of the low resolution grid.
 
-  This create high resolution points that are exact multiples of the
-  spacing (so if the spacing is 0.01 you might have 2400.00 2400.01
-  etc.).
+  The points are the first point (the low resolution grid's first point
+  minus the edge extension) plus multiples of the spacing. They are
+  multiples of the spacing themselves only if the first point is.
 
   This class is strictly a uniform grid. We determine the lowest and
   highest high resolution grid point to cover the Lowres_grid, and the
-  have high resolution grid points at all the multiples of the
-  spacing. Note that in general, this may include more high resolution
+  have high resolution grid points at every step of the spacing. Note that in general, this may include more high resolution
   grid point than needed to create the low resolution grid using an
   ILS.
 

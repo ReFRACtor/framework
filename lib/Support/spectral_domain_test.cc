@@ -160,4 +160,47 @@ BOOST_AUTO_TEST_CASE(argument_checks)
       "Supplied units: cm^-1 are not commensurate with target units: micron");
 }
 
+// Origin: review pass 1, S22. The end with the smaller spacing was extended
+// by less than the padding.
+BOOST_AUTO_TEST_CASE(padding_uneven_grid)
+{
+  Array<double, 1> g(4);
+  g = 1.0, 1.1, 1.3, 1.7;
+  for(bool decreasing : {false, true}) {
+    Array<double, 1> gg(decreasing ? g.reverse(firstDim).copy() : g.copy());
+    SpectralDomain sd(gg, units::nm);
+    SpectralDomain p = sd.add_padding(DoubleWithUnit(1.05, units::nm));
+    BOOST_CHECK(min(p.data()) <= 1.0 - 1.05);
+    BOOST_CHECK(max(p.data()) >= 1.7 + 1.05);
+    // 11 points of 0.1 at one end and 3 of 0.4 at the other
+    BOOST_CHECK_EQUAL(p.data().rows(), 4 + 11 + 3);
+    const int start = (decreasing ? 3 : 11);
+    for(int i = 0; i < p.data().rows(); ++i)
+      if(i >= start && i < start + 4) {
+        BOOST_CHECK_EQUAL(p.sample_index()(i), i - start);
+        BOOST_CHECK_EQUAL(p.data()(i), gg(i - start));
+      } else
+        BOOST_CHECK_EQUAL(p.sample_index()(i), -1);
+  }
+}
+
+// Origin: review pass 1, S22. Both ended the process in a debug build.
+BOOST_AUTO_TEST_CASE(padding_bad_input)
+{
+  Array<double, 1> g(3), g2(3);
+  g = 1, 2, 3;
+  g2 = 1, 1, 2;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      SpectralDomain(g, units::nm).add_padding(DoubleWithUnit(-1, units::nm)),
+      "can not be padded by -1");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      SpectralDomain(g2, units::nm).add_padding(DoubleWithUnit(1, units::nm)),
+      "two points at an end of it are the same");
+  BOOST_CHECK_EQUAL(SpectralDomain(g, units::nm)
+                        .add_padding(DoubleWithUnit(0, units::nm))
+                        .data()
+                        .rows(),
+                    3);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

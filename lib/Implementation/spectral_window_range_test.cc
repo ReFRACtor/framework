@@ -5,6 +5,7 @@
 #include "snapshot_test_support.h"
 #include "sample_grid_spectral_domain.h"
 #include "serialized_configuration_fixture.h"
+#include "fp_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -391,6 +392,69 @@ BOOST_AUTO_TEST_CASE(constructor_and_mask_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       swin_nomask.bad_sample_mask(mask3(0, Range::all()), -2),
       "Bad sensor index -2, out of range of the number of spectrometers: 3");
+}
+
+// The (0, 0) that fills a band with fewer microwindows gave the bound of
+// the band a lower end of 0.
+// Origin: review pass 1, I7
+BOOST_AUTO_TEST_CASE(bound_with_unused_microwindow)
+{
+  Array<double, 3> r(4, 2, 2);
+  r = 100, 200, 300, 400, 100, 200, 0, 0, 0, 0, 100, 200, 0, 0, 0, 0;
+  SpectralWindowRange w(ArrayWithUnit<double, 3>(r, units::inv_cm));
+  SpectralBound b = w.spectral_bound();
+  Array<double, 1> lower(4), upper(4);
+  lower = 100, 100, 100, 0;
+  upper = 400, 200, 200, 0;
+  for(int i = 0; i < 4; ++i) {
+    BOOST_CHECK_EQUAL(b.lower_bound(i).value, lower(i));
+    BOOST_CHECK_EQUAL(b.upper_bound(i).value, upper(i));
+  }
+}
+
+// The mask was indexed by the position in the grid, though the grid may be
+// a part of the detector's samples
+// Origin: review pass 1, I16
+BOOST_AUTO_TEST_CASE(mask_by_sample_index)
+{
+  Array<double, 3> r(1, 1, 2);
+  r = 0.5, 10.5;
+  Array<bool, 2> mask(1, 6);
+  mask = false;
+  mask(0, 3) = true; // Sample 4
+  SpectralWindowRange w(ArrayWithUnit<double, 3>(r, units::inv_cm), mask);
+  Array<double, 1> all(6), part(3);
+  Array<int, 1> all_index(6), part_index(3);
+  all = 1, 2, 3, 4, 5, 6;
+  all_index = 1, 2, 3, 4, 5, 6;
+  part = 3, 4, 5;
+  part_index = 3, 4, 5;
+  std::vector<int> expect_all{0, 1, 2, 4, 5}, expect_part{0, 2};
+  BOOST_CHECK(w.grid_indexes(SpectralDomain(all, units::inv_cm), 0) ==
+              expect_all);
+  BOOST_CHECK(w.grid_indexes(SpectralDomain(all, all_index, units::inv_cm),
+                             0) == expect_all);
+  BOOST_CHECK(w.grid_indexes(SpectralDomain(part, part_index, units::inv_cm),
+                             0) == expect_part);
+  // A sample the mask doesn't have
+  part_index = 5, 6, 7;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      w.grid_indexes(SpectralDomain(part, part_index, units::inv_cm), 0),
+      "size mismatch");
+}
+
+// Ranges in sample index with a grid that has none gave an empty list
+// Origin: review pass 1, I16
+BOOST_AUTO_TEST_CASE(range_in_sample_index_without_one)
+{
+  Array<double, 3> r(1, 1, 2);
+  r = 1, 3;
+  SpectralWindowRange w(ArrayWithUnit<double, 3>(r, units::sample_index));
+  Array<double, 1> g(3);
+  g = 1, 2, 3;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      w.grid_indexes(SpectralDomain(g, units::inv_cm), 0),
+      "has no sample index");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

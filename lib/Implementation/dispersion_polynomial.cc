@@ -1,6 +1,6 @@
 #include "dispersion_polynomial.h"
 #include "fp_serialize_support.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -117,7 +117,7 @@ std::string DispersionPolynomial::state_vector_name_i(int i) const
   else if(i == 1)
     res += " Scale";
   else
-    res += " Parm " + boost::lexical_cast<std::string>(i + 1);
+    res += " Parm " + std::to_string(i + 1);
   return res;
 }
 

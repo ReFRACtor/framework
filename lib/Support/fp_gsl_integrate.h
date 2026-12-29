@@ -7,7 +7,9 @@
 namespace FullPhysics {
 
 /****************************************************************/ /**
-  This is a thin wrapper around the GSL integration function.
+  This is a thin wrapper around the GSL integration functions
+  gsl_integration_qags and, with breakpoints, gsl_integration_qagp.
+  They choose the rule themselves, so the argument "key" is ignored.
 *******************************************************************/
 class GslIntegrate : public boost::noncopyable {
 public:

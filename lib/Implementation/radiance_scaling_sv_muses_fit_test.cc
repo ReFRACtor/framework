@@ -70,8 +70,6 @@ BOOST_AUTO_TEST_CASE(basic)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   blitz::Array<double, 1> coeff(2);
   coeff = 0.5, 0.0;
   DoubleWithUnit band_ref(0.77, "cm^-1");

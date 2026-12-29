@@ -1,7 +1,8 @@
 #include "radiance_scaling_sv_fit.h"
 #include "ostream_pad.h"
 #include "fp_serialize_support.h"
-#include <boost/lexical_cast.hpp>
+#include <string>
+#include <format>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -31,15 +32,7 @@ void RadianceScalingSvFit::apply_correction(const SpectralDomain& Pixel_grid,
                                             const std::vector<int>& Pixel_list,
                                             SpectralRange& Radiance) const
 {
-  ArrayAd<double, 1> grid_ad(static_cast<int>(Pixel_list.size()),
-                             Pixel_grid.data_ad().number_variable());
-  for(int i = 0; i < static_cast<int>(Pixel_list.size()); i++) {
-    grid_ad(i) = Pixel_grid.data_ad()(Pixel_list[static_cast<std::size_t>(i)]);
-  }
-  grid_ad.resize_number_variable(coeff.number_variable());
-  grid_ad.jacobian() = 0;
-  SpectralDomain grid_sd(grid_ad, Pixel_grid.units());
-  apply_scaling(grid_sd, Radiance);
+  apply_scaling(pixel_subset(Pixel_grid, Pixel_list, Radiance), Radiance);
 }
 
 std::string RadianceScalingSvFit::state_vector_name_i(int i) const
@@ -48,10 +41,12 @@ std::string RadianceScalingSvFit::state_vector_name_i(int i) const
   if(i == 0)
     res += " Scale";
   else if(i == 1)
-    res += " Slope, Ref: " + boost::lexical_cast<std::string>(band_ref.value) +
-           " " + band_ref.units.name();
+    // std::format, so that the name has the shortest digits that give the
+    // value and is the same in every locale
+    res += std::format(" Slope, Ref: {} {}", band_ref.value,
+                       band_ref.units.name());
   else
-    res += " Coefficient " + boost::lexical_cast<std::string>(i + 1);
+    res += " Coefficient " + std::to_string(i + 1);
   return res;
 }
 

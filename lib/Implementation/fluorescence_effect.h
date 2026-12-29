@@ -1,6 +1,6 @@
 #pragma once
 
-#include <boost/lexical_cast.hpp>
+#include <string>
 #include <boost/shared_ptr.hpp>
 
 #include "spectrum_effect_imp_base.h"
@@ -34,8 +34,7 @@ public:
 
   std::string state_vector_name_i(int i) const override
   {
-    return "Fluorescence Surface Coefficient " +
-           boost::lexical_cast<std::string>(i + 1);
+    return "Fluorescence Surface Coefficient " + std::to_string(i + 1);
   }
   void print(std::ostream& Os, bool Short_form = false) const override;
 

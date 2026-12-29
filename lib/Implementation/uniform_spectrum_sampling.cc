@@ -1,6 +1,7 @@
 #include "uniform_spectrum_sampling.h"
 
 #include <algorithm>
+#include <cmath>
 #include "fp_serialize_support.h"
 
 using namespace FullPhysics;
@@ -29,6 +30,20 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(
   Unit u_out = Lowres_grid.units();
   Unit u_grid = spacing.units;
 
+  // The extension is a width. convert_wave is for a position, it would make
+  // a small width in wavelength a huge one in wavenumber. A width of 0 is
+  // 0 in any unit (the default of IdentityIls is 0 nm).
+  if(Edge_extension.value != 0 &&
+     !Edge_extension.units.is_commensurate(u_grid)) {
+    Exception err;
+    err << "The edge extension " << Edge_extension
+        << " is not commensurate with the units of the spectrum spacing, "
+        << u_grid.name();
+    throw err;
+  }
+  const double extension =
+      (Edge_extension.value == 0 ? 0 : Edge_extension.convert(u_grid).value);
+
   // Convert low res grid values to same units as spacing, in sorted order
   std::vector<double> lowres_conv;
   for(double v : Lowres_grid.data()) {
@@ -38,13 +53,12 @@ SpectralDomain UniformSpectrumSampling::spectral_domain(
   std::ranges::sort(lowres_conv);
 
   // Determine an integral amount of spacing units to add to the beginning and end of the grid
-  DoubleWithUnit offset =
-      round(Edge_extension.convert_wave(u_grid) / spacing) * spacing;
+  const double offset = std::round(extension / spacing.value) * spacing.value;
 
   // Determine the bounds of the high resolution grid, account for fact the
   // low res grid points might be in a different order before conversion
-  double highres_beg = lowres_conv[0] - offset.value;
-  double highres_end = lowres_conv[lowres_conv.size() - 1] + offset.value;
+  double highres_beg = lowres_conv[0] - offset;
+  double highres_end = lowres_conv[lowres_conv.size() - 1] + offset;
 
   int nsamples =
       static_cast<int>(ceil((highres_end - highres_beg) / spacing.value)) + 1;

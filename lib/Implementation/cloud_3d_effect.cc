@@ -67,7 +67,7 @@ std::string Cloud3dEffect::state_vector_name_i(int i) const
     break;
   default:
     return "Cloud 3D Effect " + band_name + " Coefficient " +
-           boost::lexical_cast<std::string>(i + 1);
+           std::to_string(i + 1);
   }
 }
 

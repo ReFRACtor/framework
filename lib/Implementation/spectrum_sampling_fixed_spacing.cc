@@ -38,13 +38,16 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
   // Determines how we compute the gridding, use a shorter name
   DoubleWithUnit sp = spec_spacing(spec_index);
 
-  // Make sure low res grid and ils half width have commensurate units
-  if(!u_orig.is_commensurate(Edge_extension.units)) {
+  // Make sure low res grid and ils half width have commensurate units. A
+  // width of 0 is 0 in any unit (the default of IdentityIls is 0 nm).
+  const DoubleWithUnit ext =
+      (Edge_extension.value == 0 ? DoubleWithUnit(0, u_orig) : Edge_extension);
+  if(!u_orig.is_commensurate(ext.units)) {
     std::stringstream err_msg;
     err_msg << "Low res grid units:" << '\n'
             << u_orig << '\n'
             << "are not commensurate with ils half width units:" << '\n'
-            << Edge_extension.units;
+            << ext.units;
     throw Exception(err_msg.str());
   }
 
@@ -71,10 +74,8 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
     // to the original units and units not being commensurate
     // one or the other could be the larger value
     DoubleWithUnit begval =
-        min((lres_conv[0].convert_wave(u_orig) - Edge_extension)
-                .convert_wave(u_comp),
-            (lres_conv[0].convert_wave(u_orig) + Edge_extension)
-                .convert_wave(u_comp));
+        min((lres_conv[0].convert_wave(u_orig) - ext).convert_wave(u_comp),
+            (lres_conv[0].convert_wave(u_orig) + ext).convert_wave(u_comp));
 
     // Value for for first iteration of loop
     int smax = static_cast<int>(floor(begval / sp).value);
@@ -84,9 +85,9 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
 
     for(const DoubleWithUnit& v : lres_conv) {
       DoubleWithUnit minusval =
-          (v.convert_wave(u_orig) - Edge_extension).convert_wave(u_comp);
+          (v.convert_wave(u_orig) - ext).convert_wave(u_comp);
       DoubleWithUnit plusval =
-          (v.convert_wave(u_orig) + Edge_extension).convert_wave(u_comp);
+          (v.convert_wave(u_orig) + ext).convert_wave(u_comp);
 
       // Pick values appropriately accounting for ordering change
       // due to conversion of units back and forth

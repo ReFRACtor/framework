@@ -78,6 +78,12 @@ public:
 
 protected:
   RadianceScaling() : offset(0) {}
+
+  SpectralDomain pixel_subset(const SpectralDomain& Pixel_grid,
+                              const std::vector<int>& Pixel_list,
+                              const SpectralRange& Radiance) const;
+  void add_scaling_variables(const SpectralDomain& Grid,
+                             SpectralRange& Radiance) const;
   void init(const ArrayAd<double, 1>& Scaling_coeff,
             const DoubleWithUnit& Band_ref, const std::string& Band_name)
   {

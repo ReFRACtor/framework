@@ -130,7 +130,8 @@ void ConnorConvergence::evaluate_quality(
     }
   }
 
-  if(quality_count == nband)
+  // Without any band there is nothing that could be ok
+  if(nband > 0 && quality_count == nband)
     fit_stat.outcome = FitStatistic::CONVERGE_ALL_BAND_OK;
   else
     fit_stat.outcome = FitStatistic::CONVERGE_NOT_ALL_BAND_OK;
@@ -143,6 +144,8 @@ void ConnorConvergence::evaluate_quality(
 void ConnorConvergence::print(std::ostream& Os) const
 {
   Os << "ConnorConvergence\n"
-     << "   threshold:     " << threshold << "\n"
-     << "   max_iteration: " << max_iteration << "\n";
+     << "   threshold:      " << threshold << "\n"
+     << "   max_iteration:  " << max_iteration << "\n"
+     << "   max_divergence: " << max_divergence << "\n"
+     << "   max_chisq:      " << max_chisq << "\n";
 }

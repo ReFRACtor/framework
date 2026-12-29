@@ -4,6 +4,7 @@
 #include "ils_table.h"
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
+#include "fp_exception.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -165,6 +166,64 @@ BOOST_AUTO_TEST_CASE(no_variables)
   BOOST_CHECK(res.is_constant());
   BOOST_CHECK_MATRIX_CLOSE(res.value(),
                            ils.apply_ils(wn_in, rad_hres_in, plist));
+}
+
+// A half width in cm^-1 with a pixel grid in micron was converted like a
+// position: 20 cm^-1 became 500 micron, the whole grid.
+// Origin: review pass 1, I8
+BOOST_AUTO_TEST_CASE(half_width_units)
+{
+  Array<double, 1> coeff(2), var(20), center(2), wn(2000), rad(2000);
+  coeff = 0.76, 1e-5;
+  firstIndex i1;
+  var = i1;
+  auto d = boost::make_shared<DispersionPolynomial>(coeff, units::micron, var,
+                                                    "Test band");
+  center = 0.7, 0.8;
+  Array<double, 2> dl(2, 3), resp(2, 3);
+  dl = -1e-4, 0, 1e-4, -1e-4, 0, 1e-4;
+  resp = 0, 1, 0, 0, 1, 0;
+  auto func = boost::make_shared<IlsTableLinear>(center, dl, resp, "Test band");
+  wn = 0.7595 + 1e-6 * i1;
+  rad = 1;
+  std::vector<int> plist{5, 10};
+  ArrayAd<double, 1> rad_ad(rad, Array<double, 2>(rad.rows(), 1));
+  rad_ad.jacobian() = 0;
+  IlsGrating wrong(d, func, DoubleWithUnit(20, units::inv_cm));
+  CHECK_THROW_EXCEPTION_CONTAINS(wrong.apply_ils(wn, rad, plist),
+                                 "is not commensurate with the units");
+  CHECK_THROW_EXCEPTION_CONTAINS(wrong.apply_ils(wn, rad_ad, plist),
+                                 "is not commensurate with the units");
+  // Another unit of the same kind is fine
+  IlsGrating ils(d, func, DoubleWithUnit(0.1, units::nm));
+  Array<double, 1> expect(2);
+  expect = 1;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ils.apply_ils(wn, rad, plist), expect, 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(ils.apply_ils(wn, rad_ad, plist).value(), expect,
+                               1e-10);
+}
+
+// A table so narrow that no point of the grid lies in it, which gives a
+// response of 0 everywhere
+// Origin: review pass 1, I17
+BOOST_AUTO_TEST_CASE(no_response)
+{
+  Array<double, 1> coeff(2), var(20), center(2), wn(60), rad(60);
+  coeff = 1000, 1;
+  firstIndex i1;
+  var = i1;
+  auto d = boost::make_shared<DispersionPolynomial>(coeff, units::inv_cm, var,
+                                                    "Test band");
+  center = 900, 1100;
+  Array<double, 2> dl(2, 3), resp(2, 3);
+  dl = -0.01, 0, 0.01, -0.01, 0, 0.01;
+  resp = 1;
+  auto func = boost::make_shared<IlsTableLinear>(center, dl, resp, "Test band");
+  wn = 995.25 + 0.5 * i1;
+  rad = 1;
+  IlsGrating ils(d, func, DoubleWithUnit(2, units::inv_cm));
+  CHECK_THROW_EXCEPTION_CONTAINS(ils.apply_ils(wn, rad, {5}),
+                                 "The ILS response is 0 at all");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

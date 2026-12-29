@@ -3,6 +3,7 @@
 #include "old_constant.h"
 #include "snapshot_test_support.h"
 #include "unit_test_support.h"
+#include "fp_exception.h"
 #include <sstream>
 
 using namespace FullPhysics;
@@ -48,6 +49,36 @@ BOOST_AUTO_TEST_CASE(basic)
       sr_nodoppler.solar_spectrum(gd).spectral_range().data(), expect2);
   REFRACTOR_CHECK_SNAPSHOT("solar_spectrum",
                            sr.solar_spectrum(gd).spectral_range().data());
+}
+
+// A point outside of the reference spectrum was extrapolated
+// Origin: review pass 1, I24 and decision 4
+BOOST_AUTO_TEST_CASE(outside_of_spectrum)
+{
+  Array<double, 1> wl(3), irr(3), g(1);
+  wl = 400, 410, 420;
+  irr = 1, 2, 4;
+  auto s =
+      boost::make_shared<SolarReferenceSpectrum>(boost::make_shared<Spectrum>(
+          SpectralDomain(wl, units::nm),
+          SpectralRange(irr, Unit("ph / s / m^2 / micron"))));
+  std::string archive = serialize_write_string(s);
+  for(const auto& t :
+      {s, serialize_read_string<SolarReferenceSpectrum>(archive)}) {
+    g = 425;
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        t->solar_spectrum(SpectralDomain(g, units::nm)),
+        "the SolarReferenceSpectrum, 400 to 420 nm");
+    g = 0.399;
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        t->solar_spectrum(SpectralDomain(g, units::micron)),
+        "The point 399 nm is outside of the range of");
+    g = 420.001;
+    BOOST_CHECK_CLOSE(t->solar_spectrum(SpectralDomain(g, units::nm))
+                          .spectral_range()
+                          .data()(0),
+                      4.0002, 1e-6);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

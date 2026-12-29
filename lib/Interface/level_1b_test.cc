@@ -149,12 +149,12 @@ BOOST_AUTO_TEST_CASE(spectral_window_apply)
   Spectrum b = w->SpectralWindow::apply(s2, 0);
   BOOST_CHECK_EQUAL(b.spectral_domain().data().rows(), 836);
   BOOST_CHECK_EQUAL(b.spectral_range().uncertainty().rows(), 0);
-  // No sample indexes: nothing is inside a window in sample indexes
+  // No sample indexes: a window in sample indexes can't be applied. This gave
+  // an empty spectrum.
   Spectrum s3(SpectralDomain(wl, units::micron),
               SpectralRange(r, units::dimensionless));
-  Spectrum c = w->SpectralWindow::apply(s3, 0);
-  BOOST_CHECK_EQUAL(c.spectral_domain().data().rows(), 0);
-  BOOST_CHECK_EQUAL(c.spectral_domain().sample_index().rows(), 0);
+  CHECK_THROW_EXCEPTION_CONTAINS(w->SpectralWindow::apply(s3, 0),
+                                 "has no sample index");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

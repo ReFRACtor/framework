@@ -45,6 +45,14 @@ FluorescenceEffect::FluorescenceEffect(
 {
   // We need to use the AtmosphereStandard specific interfaces
   atm_oco = boost::dynamic_pointer_cast<AtmosphereStandard>(Atm);
+  if(!atm_oco)
+    throw Exception("FluorescenceEffect needs an AtmosphereStandard");
+  // The fluorescence at the reference point and its slope
+  if(Coeff.rows() < 2) {
+    Exception e;
+    e << "FluorescenceEffect needs 2 coefficients, got " << Coeff.rows();
+    throw e;
+  }
 }
 
 void FluorescenceEffect::apply_effect(
@@ -58,8 +66,7 @@ void FluorescenceEffect::apply_effect(
     double reference_wn = reference.convert_wave(units::inv_cm).value;
 
     Logger::info() << "Adding fluorescence to band: " +
-                          boost::lexical_cast<std::string>(spec_index + 1) +
-                          "\n";
+                          std::to_string(spec_index + 1) + "\n";
 
     // Radiance array of spectrum to add fluoresence to
     ArrayAd<double, 1>& rt_solar_rad = Spec.spectral_range().data_ad();

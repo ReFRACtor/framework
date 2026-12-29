@@ -28,6 +28,7 @@
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 #include "observer_count_test_support.h"
+#include <limits>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -386,6 +387,32 @@ BOOST_AUTO_TEST_CASE(model_measure_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       v.uncert_weighted_jacobian(),
       "Model jacobian and measurement jacobian need to be the same size");
+}
+
+// The cached cost was kept for a change below a tolerance, and for a change
+// to or from a NaN.
+// Origin: review pass 1, I18
+BOOST_AUTO_TEST_CASE(any_change_of_the_parameters)
+{
+  BardNLLSProblem p;
+  Array<double, 1> x(3);
+  x = 1, 1, 1;
+  p.parameters(x);
+  p.cost();
+  p.parameters(x.copy());
+  p.cost();
+  BOOST_CHECK_EQUAL(p.num_residual_evaluations(), 1);
+  x(1) = 1 + 1e-15;
+  p.parameters(x);
+  p.cost();
+  BOOST_CHECK_EQUAL(p.parameters()(1), x(1));
+  BOOST_CHECK_EQUAL(p.num_residual_evaluations(), 2);
+  x(1) = std::numeric_limits<double>::quiet_NaN();
+  p.parameters(x);
+  BOOST_CHECK(std::isnan(p.parameters()(1)));
+  x(1) = 1;
+  p.parameters(x);
+  BOOST_CHECK_EQUAL(p.parameters()(1), 1.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

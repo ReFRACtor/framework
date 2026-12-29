@@ -40,6 +40,8 @@ public:
 
 private:
   boost::shared_ptr<IlsFunction> ils_func;
+  double half_width(const Unit& Grid_unit) const;
+  void check_norm(double Norm, double Wn_center, int Index) const;
   double integrate(const blitz::Array<double, 1>& x,
                    const blitz::Array<double, 1>& y) const;
   AutoDerivative<double> integrate(const blitz::Array<double, 1>& x,
