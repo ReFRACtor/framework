@@ -13,37 +13,37 @@ template<class T>
 class ScalarWithUnit : public Printable<ScalarWithUnit<T>>,
                        boost::ordered_field_operators<ScalarWithUnit<T>> {
 public:
-  ScalarWithUnit() {}
-  ScalarWithUnit(const ScalarWithUnit<T>& V) : value(V.value), units(V.units) {}
+  ScalarWithUnit() = default;
   ScalarWithUnit(T V, const Unit& U) : value(V), units(U) {}
   ScalarWithUnit(T V, const std::string& U) : value(V), units(U) {}
+  // NOLINTNEXTLINE(google-explicit-constructor)
   ScalarWithUnit(T V) : value(V), units(units::dimensionless) {}
-  T value;
+  T value = 0;
   Unit units;
 
   //-----------------------------------------------------------------------
   /// Basic math operators for class.
   //-----------------------------------------------------------------------
-  inline ScalarWithUnit<T>& operator*=(const ScalarWithUnit<T>& D)
+  ScalarWithUnit<T>& operator*=(const ScalarWithUnit<T>& D)
   {
     value *= D.value;
     units *= D.units;
     return *this;
   }
-  inline ScalarWithUnit<T>& operator/=(const ScalarWithUnit<T>& D)
+  ScalarWithUnit<T>& operator/=(const ScalarWithUnit<T>& D)
   {
     value /= D.value;
     units /= D.units;
     return *this;
   }
-  inline ScalarWithUnit<T>& operator+=(const ScalarWithUnit<T>& D)
+  ScalarWithUnit<T>& operator+=(const ScalarWithUnit<T>& D)
   {
-    value += D.value * FullPhysics::conversion(D.units, units);
+    value += static_cast<T>(D.value * FullPhysics::conversion(D.units, units));
     return *this;
   }
-  inline ScalarWithUnit<T>& operator-=(const ScalarWithUnit<T>& D)
+  ScalarWithUnit<T>& operator-=(const ScalarWithUnit<T>& D)
   {
-    value -= D.value * FullPhysics::conversion(D.units, units);
+    value -= static_cast<T>(D.value * FullPhysics::conversion(D.units, units));
     return *this;
   }
 
@@ -51,7 +51,7 @@ public:
   /// Convert to the given units.
   //-----------------------------------------------------------------------
 
-  inline ScalarWithUnit<T> convert(const Unit& R) const
+  ScalarWithUnit<T> convert(const Unit& R) const
   {
     return ScalarWithUnit<T>(
         static_cast<T>(value * FullPhysics::conversion(units, R)), R);
@@ -65,7 +65,7 @@ public:
   /// function that handles this logic.
   //-----------------------------------------------------------------------
 
-  inline ScalarWithUnit<T> convert_wave(const Unit& R) const
+  ScalarWithUnit<T> convert_wave(const Unit& R) const
   {
     if(units.is_commensurate(R))
       return convert(R);
@@ -106,6 +106,7 @@ inline bool operator==(const FullPhysics::ScalarWithUnit<T>& A,
 /// Math functions.
 //-----------------------------------------------------------------------
 // In namespace std for Blitz's array expressions, see auto_derivative.h
+// NOLINTBEGIN(bugprone-std-namespace-modification)
 namespace std {
 // Math functions are in std:: namespace.
 template<class T>
@@ -135,8 +136,7 @@ min(const FullPhysics::ScalarWithUnit<T>& x,
     const FullPhysics::ScalarWithUnit<T>& y)
 {
   return FullPhysics::ScalarWithUnit<T>(
-      std::min(x.value, y.value * FullPhysics::conversion(y.units, x.units)),
-      x.units);
+      std::min(x.value, y.convert(x.units).value), x.units);
 }
 
 template<class T>
@@ -145,8 +145,8 @@ max(const FullPhysics::ScalarWithUnit<T>& x,
     const FullPhysics::ScalarWithUnit<T>& y)
 {
   return FullPhysics::ScalarWithUnit<T>(
-      std::max(x.value, y.value * FullPhysics::conversion(y.units, x.units)),
-      x.units);
+      std::max(x.value, y.convert(x.units).value), x.units);
 }
 
 }
+// NOLINTEND(bugprone-std-namespace-modification)
