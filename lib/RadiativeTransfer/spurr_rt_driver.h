@@ -39,6 +39,14 @@ public:
 
   virtual void notify_update([[maybe_unused]] const RtAtmosphere& atm) {}
 
+  //-----------------------------------------------------------------------
+  /// Surface type (SpurrBrdfType) the driver is set up for, or -1 for a
+  /// driver that isn't set up for one. SpurrRt compares it with the
+  /// ground's, and calls notify_update when they differ.
+  //-----------------------------------------------------------------------
+
+  virtual int surface_type() const { return -1; }
+
   /// Computes reflectance without jacobians
   virtual const blitz::Array<double, 1> reflectance_calculate(
       const blitz::Array<double, 1>& height_grid, double sza, double azm,
@@ -170,6 +178,20 @@ public:
   virtual void print(std::ostream& Os) const { Os << "SpurrRtDriver"; }
 
 protected:
+  /// Check the sizes and values given to setup_optical_inputs, for a
+  /// driver set up for Number_layer layers that reads Minimum_moment rows
+  /// of the phase function
+  static void check_optical_inputs(const blitz::Array<double, 1>& od,
+                                   const blitz::Array<double, 1>& ssa,
+                                   const blitz::Array<double, 3>& pf,
+                                   int Number_layer, int Minimum_moment);
+
+  /// The drivers take the derivatives of the three with respect to the same
+  /// variables
+  static void check_linear_inputs(const ArrayAd<double, 1>& od,
+                                  const ArrayAd<double, 1>& ssa,
+                                  const ArrayAd<double, 3>& pf);
+
   bool do_solar_sources, do_thermal_emission;
 
   /// Spurr BRDF class interface class to use

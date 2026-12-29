@@ -142,6 +142,9 @@ void LidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
 
   Array<double, 2> phasmoms(lid_foptical_inputs.ts_phasmoms_total_input());
   phasmoms(rmom, rlay) = where(abs(pf_scalar) > 1e-11, pf_scalar, 1e-11);
+  // A call before may have had more moments
+  if(pf.rows() <= number_moment())
+    phasmoms(Range(pf.rows(), number_moment()), rlay) = 0;
 }
 
 void LidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
@@ -159,8 +162,9 @@ void LidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
 
   Lidort_Fixed_Linoptical& lid_linoptical =
       lidort_interface_->lidort_linfixin().optical();
-  Array<double, 3> l_phasmoms(
-      lid_linoptical.ts_l_phasmoms_total_input()(rjac, rmom, rlay));
+  Array<double, 3> l_phasmoms(lid_linoptical.ts_l_phasmoms_total_input());
+  if(pf.rows() <= number_moment())
+    l_phasmoms(rjac, Range(pf.rows(), number_moment()), rlay) = 0;
 
   if(pf.is_constant())
     l_phasmoms(rjac, rmom, rlay) = 0.0;

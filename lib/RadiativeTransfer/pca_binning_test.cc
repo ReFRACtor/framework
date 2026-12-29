@@ -70,4 +70,50 @@ BOOST_AUTO_TEST_CASE(argument_checks)
       "Unknown PCA binning method: 99");
 }
 
+// The V5 method makes as many bins as the data needs. More than were asked
+// for used to be written past the end of the arrays.
+// Origin: review pass 1, R9
+BOOST_AUTO_TEST_CASE(too_many_bins_v5)
+{
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      PCABinning(opt_props, PCABinning::Method::UVVSWIR_V5, 1, 0),
+      "UVVSWIR PCA binning V5 method: the data needs more than the 1 bins "
+      "asked for");
+}
+
+// The V3 method merges a bin of fewer than 30 points at the top into the one
+// below, so it returns fewer bins than the 9 asked for. The check of the
+// result looked at all 9, and with fewer than 30 points in all the merging went
+// on below the first bin.
+// Origin: review pass 1, found by R3's PCA thermal test (bug 317)
+BOOST_AUTO_TEST_CASE(merged_bins_v3)
+{
+  for(std::size_t npoint :
+      {opt_props.size(), std::size_t(40), std::size_t(5)}) {
+    BOOST_REQUIRE_LE(npoint, opt_props.size());
+    std::vector<boost::shared_ptr<OpticalProperties>> props(
+        opt_props.begin(),
+        opt_props.begin() + static_cast<std::ptrdiff_t>(npoint));
+    PCABinning binning(props, PCABinning::Method::UVVSWIR_V3, 9, 0);
+    auto bins = binning.bin_indexes();
+    BOOST_CHECK_GE(bins.size(), 1u);
+    BOOST_CHECK_LE(bins.size(), 9u);
+    BOOST_REQUIRE_EQUAL(binning.num_bin_points().rows(),
+                        static_cast<int>(bins.size()));
+    // Each point is in one bin, and the top bin isn't small unless it is the
+    // only one
+    std::vector<int> count(npoint, 0);
+    for(std::size_t i = 0; i < bins.size(); i++) {
+      BOOST_CHECK_EQUAL(bins[i].rows(),
+                        binning.num_bin_points()(static_cast<int>(i)));
+      for(int j = 0; j < bins[i].rows(); j++)
+        count.at(static_cast<std::size_t>(bins[i](j)))++;
+    }
+    for(int c : count)
+      BOOST_CHECK_EQUAL(c, 1);
+    if(bins.size() > 1)
+      BOOST_CHECK_GE(bins.back().rows(), 30);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

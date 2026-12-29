@@ -116,18 +116,20 @@ const std::vector<std::string> lrad_quick_coxmunk_names = {
     "Ground Coxmunk Windspeed"};
 
 // The Jacobian of Rt's Stokes vector at Wn against a finite difference
-// on the elements Sv_index (with the long cases' test, the largest
-// absolute difference below Tol), and the snapshot Name of the Stokes
-// vector and its Jacobian.
+// on the elements Sv_index (the largest difference below Rel_tol of the
+// element's largest derivative), and the snapshot Name of the Stokes vector
+// and its Jacobian.
+// Origin: review pass 1, T6 (the tolerance was absolute, for the surface
+// pressure of the second order cases 3800 times the derivative)
 void lrad_quick_check(LRadRt& Rt, StateVector& Sv, const Array<double, 1>& Sv0,
                       const Array<double, 1>& Epsilon,
                       const std::vector<int>& Sv_index,
-                      const Array<double, 1>& Wn, int Spec_index, double Tol,
-                      const std::string& Name)
+                      const Array<double, 1>& Wn, int Spec_index,
+                      double Rel_tol, const std::string& Name)
 {
   Sv.update_state(Sv0);
   ArrayAd<double, 2> stk = Rt.stokes_and_jacobian(Wn, Spec_index);
-  check_snapshot_ad(Name, stk);
+  check_snapshot_ad(Name, stk, 1e-10, rt_jacobian_tol);
   Array<double, 2> stk0(stk.value().copy());
   Array<double, 3> jac = stk.jacobian().copy();
   for(int i : Sv_index) {
@@ -137,13 +139,17 @@ void lrad_quick_check(LRadRt& Rt, StateVector& Sv, const Array<double, 1>& Sv0,
     Array<double, 2> jacfd(stk.shape());
     jacfd = (Rt.stokes(Wn, Spec_index) - stk0) / Epsilon(i);
     double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
-    BOOST_CHECK_MESSAGE(max(abs(jacfd)) > 0,
-                        Name << ": element " << i
-                             << " doesn't change the Stokes vector");
+    double scale = max(abs(jacfd));
+    BOOST_TEST_MESSAGE(Name << ": element " << i << ": largest derivative "
+                            << scale << ", relative difference "
+                            << diff / scale);
+    BOOST_CHECK_MESSAGE(scale > 0, Name << ": element " << i
+                                        << " doesn't change the Stokes vector");
     BOOST_CHECK_MESSAGE(
-        diff < Tol, Name << ": element " << i
-                         << ": Jacobian differs from the finite difference by "
-                         << diff);
+        diff <= Rel_tol * scale,
+        Name << ": element " << i
+             << ": Jacobian differs from the finite difference by " << diff
+             << ", largest derivative " << scale);
   }
   Sv.update_state(Sv0);
 }
@@ -289,8 +295,6 @@ BOOST_AUTO_TEST_CASE(azimuth_360)
 
 BOOST_AUTO_TEST_CASE(reflectance_first_order_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string d = serialize_write_string(rt_first_order);
   if(false)
     std::cerr << d;
@@ -369,8 +373,6 @@ BOOST_AUTO_TEST_CASE(reflectance_second_order)
 
 BOOST_AUTO_TEST_CASE(reflectance_lrad_only_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string d = serialize_write_string(rt_lrad_only);
   if(false)
     std::cerr << d;
@@ -390,8 +392,6 @@ BOOST_AUTO_TEST_CASE(reflectance_lrad_only_serialization)
 
 BOOST_AUTO_TEST_CASE(reflectance_second_order_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string d = serialize_write_string(rt_second_order);
   if(false)
     std::cerr << d;
@@ -537,6 +537,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
   // one element in each mode (the CO2, an aerosol, the ground), the
   // snapshot of the whole Jacobian in each.
   std::vector<std::vector<int>> mode_idx = {{idx[0]}, {idx[3]}, {idx[4]}};
+  // The error of the finite difference itself, largest for the aerosol
+  std::vector<double> mode_tol = {1e-5, 2e-3, 1e-5};
   Array<double, 1> wn(1);
   wn = 4820.0;
   const char* mode_name[] = {"regular", "enhanced", "plane_parallel"};
@@ -548,7 +550,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
                    pure_nadir, rt_lrad_only->number_stokes(), false, 4, 0.01,
                    ps_mode);
     lrad_quick_check(lrad_ps, sv, sv0, epsilon,
-                     mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2, 1e-6,
+                     mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2,
+                     mode_tol[static_cast<std::size_t>(ps_idx)],
                      std::string("stokes_") + mode_name[ps_idx]);
   }
 }
@@ -568,7 +571,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order_quick)
   // enhanced mode): its fix is expected to change the Jacobian.
   std::vector<int> idx = quick_sv_index(sv, lrad_quick_lambertian_names);
   lrad_quick_check(*rt_lrad_only_second, sv, sv0, epsilon, {idx[1], idx[4]}, wn,
-                   2, 1e-4, "stokes");
+                   2, 2e-3, "stokes");
 }
 
 BOOST_AUTO_TEST_CASE(regular_ps)
@@ -592,8 +595,6 @@ BOOST_AUTO_TEST_CASE(regular_ps)
 BOOST_AUTO_TEST_CASE(regular_ps_serialization)
 {
   // Set up to run l_rad in regular ps mode
-  if(!have_serialize_supported())
-    return;
   Array<double, 1> zen_small(3);
   zen_small = 1.0e-6;
   boost::shared_ptr<LRadRt> lrad_ps(new LRadRt(
@@ -634,8 +635,6 @@ BOOST_AUTO_TEST_CASE(plane_parallel_ps)
 
 BOOST_AUTO_TEST_CASE(plane_parallel_ps_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   // Set up to run l_rad in regular ps mode
   Array<double, 1> zen_small(3);
   zen_small = 1.0e-6;
@@ -687,8 +686,6 @@ BOOST_AUTO_TEST_CASE(reflectance_first_order)
 
 BOOST_AUTO_TEST_CASE(reflectance_first_order_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string d = serialize_write_string(rt_first_order);
   if(false)
     std::cerr << d;
@@ -737,8 +734,6 @@ BOOST_AUTO_TEST_CASE(reflectance_second_order)
 
 BOOST_AUTO_TEST_CASE(reflectance_second_order_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   std::string d = serialize_write_string(rt_second_order);
   if(false)
     std::cerr << d;
@@ -869,6 +864,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
   // one element in each mode (the CO2, an aerosol, the ground), the
   // snapshot of the whole Jacobian in each.
   std::vector<std::vector<int>> mode_idx = {{idx[0]}, {idx[3]}, {idx[4]}};
+  // The error of the finite difference itself, largest for the aerosol
+  std::vector<double> mode_tol = {1e-5, 2e-3, 1e-5};
   Array<double, 1> wn(1);
   wn = 4820.0;
   const char* mode_name[] = {"regular", "enhanced", "plane_parallel"};
@@ -880,7 +877,8 @@ BOOST_AUTO_TEST_CASE(jac_first_order_quick)
                    pure_nadir, rt_lrad_only->number_stokes(), false, 4, 0.01,
                    ps_mode);
     lrad_quick_check(lrad_ps, sv, sv0, epsilon,
-                     mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2, 1e-6,
+                     mode_idx[static_cast<std::size_t>(ps_idx)], wn, 2,
+                     mode_tol[static_cast<std::size_t>(ps_idx)],
                      std::string("stokes_") + mode_name[ps_idx]);
   }
 }
@@ -900,7 +898,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order_quick)
   // enhanced mode): its fix is expected to change the Jacobian.
   std::vector<int> idx = quick_sv_index(sv, lrad_quick_coxmunk_names);
   lrad_quick_check(*rt_lrad_only_second, sv, sv0, epsilon, {idx[1], idx[4]}, wn,
-                   2, 1e-4, "stokes");
+                   2, 2e-3, "stokes");
 }
 
 BOOST_AUTO_TEST_CASE(regular_ps)
@@ -923,8 +921,6 @@ BOOST_AUTO_TEST_CASE(regular_ps)
 
 BOOST_AUTO_TEST_CASE(regular_ps_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   // Set up to run l_rad in regular ps mode
   Array<double, 1> zen_small(3);
   zen_small = 1.0e-6;
@@ -966,8 +962,6 @@ BOOST_AUTO_TEST_CASE(plane_parallel_ps)
 
 BOOST_AUTO_TEST_CASE(plane_parallel_ps_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   // Set up to run l_rad in regular ps mode
   Array<double, 1> zen_small(3);
   zen_small = 1.0e-6;

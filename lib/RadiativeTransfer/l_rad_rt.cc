@@ -407,6 +407,10 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
     double Wn, int Spec_index, bool have_rt,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
+  // The ground may have changed its type without telling (see
+  // SpurrRt::update_surface_type)
+  if(driver->surface_type() != surface_type())
+    driver->surface_type(surface_type());
   update_altitude(Spec_index);
 
   driver->setup_surface_params(
@@ -448,14 +452,15 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
 
   driver->clear_linear_inputs();
 
-  // When not using first order calculation, zero out first stokes term,
+  // When not using first order calculation, zero out all the stokes terms
+  // (the second order adds to them, so the last call's would stay),
   // This is disable in cases where first order of scattering comes from
   // annother RT code or we are only concerned with the second order
   // correction
   if(use_first_order_scatt_calc) {
     driver->calculate_first_order();
   } else {
-    driver->stokes()(0) = 0;
+    driver->stokes() = 0;
   }
 
   if(do_second_order)
@@ -477,6 +482,10 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
     double Wn, int Spec_index, bool have_rt,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
+  // The ground may have changed its type without telling (see
+  // SpurrRt::update_surface_type)
+  if(driver->surface_type() != surface_type())
+    driver->surface_type(surface_type());
   update_altitude(Spec_index);
 
   driver->setup_surface_params(
@@ -528,16 +537,17 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
 
   driver->setup_linear_inputs(tau, omega, pf, zmat);
 
-  // When not using first order calculation, zero out first stokes term,
+  // When not using first order calculation, zero out all the stokes terms
+  // (the second order adds to them, so the last call's would stay),
   // This is disable in cases where first order of scattering comes from
   // annother RT code or we are only concerned with the second order
   // correction
   if(use_first_order_scatt_calc) {
     driver->calculate_first_order();
   } else {
-    driver->stokes()(0) = 0;
-    driver->surface_jacobian()(0, Range::all()) = 0;
-    driver->atmospheric_jacobian()(0, Range::all(), Range::all()) = 0;
+    driver->stokes() = 0;
+    driver->surface_jacobian() = 0;
+    driver->atmospheric_jacobian() = 0;
   }
   if(do_second_order)
     driver->calculate_second_order();

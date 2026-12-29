@@ -28,8 +28,9 @@ PCABinning::PCABinning(
 {
   compute_bins();
 
-  // Check for consistency
-  for(int bin_idx = 0; bin_idx < num_bins; bin_idx++) {
+  // Check for consistency. The V3 method may have made fewer bins than
+  // num_bins.
+  for(int bin_idx = 0; bin_idx < num_bins_; bin_idx++) {
     if(bin_indexes_[static_cast<std::size_t>(bin_idx)].rows() !=
        num_bin_points_(bin_idx)) {
       Exception err;
@@ -64,7 +65,7 @@ void PCABinning::compute_bins()
 
   // Unused value but required to complete interface
   Array<int, 1> bins(ndat, ColumnMajorArray<1>());
-  Array<double, 1> binlims(ndat, ColumnMajorArray<1>());
+  Array<double, 1> binlims(num_bins_ + 1, ColumnMajorArray<1>());
 
   // Ensure that inputs are all column major arrays by copying values from the optical properties
   Array<double, 2> taug(nlayer, ndat, ColumnMajorArray<2>());
@@ -91,6 +92,8 @@ void PCABinning::compute_bins()
   Array<int, 1> primary_gas_dominates =
       Array<int, 1>(blitz::ColumnMajorArray<1>());
 
+  int max_bins = num_bins_;
+
   // Call fortran binning routine
   switch(bin_method_) {
   case UVVSWIR_V3:
@@ -98,8 +101,10 @@ void PCABinning::compute_bins()
       throw Exception("UVVSWIR PCA binning V3 method must use 9 bins");
     }
 
-    create_bin_uvvswir_v3(&nlayer, &ndat, &num_bins_, &ndat, &nlayer,
-                          &num_bins_, binlims.dataFirst(), taug.dataFirst(),
+    // The routine changes num_bins_ to the number of bins it made, so the
+    // arrays' size is a variable of its own
+    create_bin_uvvswir_v3(&nlayer, &ndat, &max_bins, &ndat, &nlayer, &num_bins_,
+                          binlims.dataFirst(), taug.dataFirst(),
                           num_points.dataFirst(), indexes_packed.dataFirst(),
                           bins.dataFirst());
     break;
@@ -139,6 +144,12 @@ void PCABinning::compute_bins()
                           &num_bins_, taug.dataFirst(), tau_tot.dataFirst(),
                           omega.dataFirst(), num_points.dataFirst(),
                           indexes_packed.dataFirst(), bins.dataFirst());
+    if(num_points(0) < 0) {
+      Exception err;
+      err << "UVVSWIR PCA binning V5 method: the data needs more than the "
+          << num_bins_ << " bins asked for";
+      throw err;
+    }
     break;
   default:
     Exception err;

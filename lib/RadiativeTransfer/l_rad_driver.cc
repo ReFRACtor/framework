@@ -14,6 +14,8 @@ extern "C" {
 void lr_init(const int* nstream, const int* nstokes, const int* surftype,
              void** l_rad_struct_c);
 void lr_update_surftype(const int* surftype, void** l_rad_struct_c);
+void lr_status(void* const* l_rad_struct_c, bool* fail, const int* text_len,
+               char* text);
 void lr_cleanup(void** l_rad_struct_c);
 void init_l_rad(void** l_rad_struct_c, const double* sza, const double* zen,
                 const double* azm, const double* alt, const double* radius_km,
@@ -98,6 +100,7 @@ LRadDriver::LRadDriver(int Number_stream, int Number_stokes, int Surface_type,
 void LRadDriver::surface_type(int stype)
 {
   lr_update_surftype(&stype, &l_rad_struct);
+  surface_type_ = stype;
 }
 
 //-----------------------------------------------------------------------
@@ -141,6 +144,25 @@ void LRadDriver::setup_geometry(Array<double, 1> alt, double sza, double zen,
 
   init_l_rad(&l_rad_struct, &sza, &zen, &azm, alt.dataFirst(), &radius_km,
              &nlayer, &regular_ps, &enhanced_ps, &pure_nadir);
+  check_status();
+}
+
+//-----------------------------------------------------------------------
+/// Throw if l_rad's last geometry calculation failed.
+//-----------------------------------------------------------------------
+
+void LRadDriver::check_status() const
+{
+  bool fail = false;
+  const int len = 204;
+  std::string text(static_cast<std::size_t>(len), ' ');
+  lr_status(&l_rad_struct, &fail, &len, text.data());
+  if(fail) {
+    text.erase(text.find_last_not_of(' ') + 1);
+    Exception e;
+    e << "l_rad could not calculate the geometry: " << text;
+    throw e;
+  }
 }
 
 //-----------------------------------------------------------------------
@@ -172,6 +194,15 @@ ArrayAd<double, 2> LRadDriver::z_matrix(const ArrayAd<double, 3>& pf) const
 
 void LRadDriver::setup_surface_params(const Array<double, 1>& surface_param)
 {
+  // What l_rad reads: the albedo; wind speed, refractive index, albedo and
+  // shadow flag of Cox-Munk; the five of the vegetation and soil BPDFs
+  const int needed = (surface_type_ == 1 ? 1 : (surface_type_ == 2 ? 4 : 5));
+  if(surface_param.rows() < needed) {
+    Exception e;
+    e << "l_rad needs " << needed << " surface parameters for surface type "
+      << surface_type_ << ", there are " << surface_param.rows();
+    throw e;
+  }
   if(surface_param_f.rows() != surface_param.rows()) {
     surface_param_f.reference(
         Array<double, 1>(surface_param.rows(), ColumnMajorArray<1>()));
@@ -419,6 +450,7 @@ void LRadDriver::calculate_first_order()
       l_fscale_f.dataFirst(), surface_param_f.dataFirst(), &nspars,
       &need_jacobians_i, r1.dataFirst(), jac_atm_f.dataFirst(),
       jac_surf_f.dataFirst());
+  check_status();
 }
 
 void LRadDriver::calculate_second_order()

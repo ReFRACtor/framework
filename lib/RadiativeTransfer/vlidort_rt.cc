@@ -103,8 +103,8 @@ REGISTER_LUA_END()
 /// \param Pure_nadir Flag for controlling azimuth dependence in the
 ///      output.
 /// \param Number_streams Number of streams to use
-/// \param Number_moments Number of moments to use in phase function (-1 to use
-///     full resolution
+/// \param Number_moments Number of moments to use in phase function
+///     (2 or more)
 /// \param Do_multi_scatt_only Whether to do multiple scattering calculations
 ///     only
 /// \param nstokes Number of Stokes parameters (1, 3 or 4)
@@ -156,9 +156,9 @@ void VlidortRt::print(std::ostream& Os, bool Short_form) const
   Os << "  Number stream: " << number_stream() << "\n"
      << "  Number moments: " << number_moment() << "\n"
      << "  Number stokes: " << rt_driver()->number_stokes() << "\n"
-     << "  Use first order scattering calc: "
+     << "  Multiple scattering only: "
      << (rt_driver()->do_multi_scatt_only() ? "True\n" : "False\n")
-     << (rt_driver()->pure_nadir() ? "True\n" : "False\n");
+     << "  Pure nadir: " << (rt_driver()->pure_nadir() ? "True\n" : "False\n");
 
   opad << "\n";
   opad.strict_sync();

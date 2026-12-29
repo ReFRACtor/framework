@@ -7,7 +7,7 @@
 namespace FullPhysics {
 
 /****************************************************************/ /**
-  LIDORT specific Radiative transfer interface implementation
+  VLIDORT specific Radiative transfer interface implementation
  *******************************************************************/
 
 class VLidortRtDriver : public MultiScattRtDriver {

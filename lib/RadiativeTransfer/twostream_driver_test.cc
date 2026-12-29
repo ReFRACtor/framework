@@ -136,12 +136,12 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
 
   // Run lidort and 2stream to generate values for comparison
   lidort_driver.reflectance_and_jacobian_calculate(
-      heights, sza(0), zen(0), azm(0), twostream_driver->surface_type(),
+      heights, sza(0), azm(0), zen(0), twostream_driver->surface_type(),
       lid_surface_params, od, ssa, pf, refl_lid, jac_atm_lid,
       jac_surf_param_lid, jac_surf_temp_lid, jac_atm_temp_lid, bb_surface,
       bb_atm);
   twostream_driver->reflectance_and_jacobian_calculate(
-      heights, sza(0), zen(0), azm(0), twostream_driver->surface_type(),
+      heights, sza(0), azm(0), zen(0), twostream_driver->surface_type(),
       ts_surface_params, od, ssa, pf, refl_ts, jac_atm_ts, jac_surf_param_ts,
       jac_surf_temp_ts, jac_atm_temp_ts, bb_surface, bb_atm);
 
@@ -199,7 +199,7 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
       }
 
       refl_fd = twostream_driver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), twostream_driver->surface_type(),
+          heights, sza(0), azm(0), zen(0), twostream_driver->surface_type(),
           surface_params.value().copy(), od_pert, ssa_pert, pf_pert, bb_surface,
           bb_atm);
 
@@ -233,7 +233,7 @@ void test_twostream(boost::shared_ptr<TwostreamRtDriver>& twostream_driver,
       surface_params_pert(p_idx) += pert_surf(p_idx);
 
       refl_fd = twostream_driver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), twostream_driver->surface_type(),
+          heights, sza(0), azm(0), zen(0), twostream_driver->surface_type(),
           surface_params_pert, od.value(), ssa.value(), pf.value(), bb_surface,
           bb_atm);
 
@@ -395,8 +395,6 @@ BOOST_AUTO_TEST_CASE(brdf_flags)
 
 BOOST_AUTO_TEST_CASE(lambertian_solar_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   bool do_solar = true;
   bool do_thermal = false;
   bool debug_output = false;
@@ -438,8 +436,6 @@ BOOST_AUTO_TEST_CASE(lambertian_thermal)
 
 BOOST_AUTO_TEST_CASE(lambertian_thermal_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   bool do_solar = false;
   bool do_thermal = true;
   bool debug_output = false;
@@ -511,8 +507,6 @@ BOOST_AUTO_TEST_CASE(coxmunk)
 
 BOOST_AUTO_TEST_CASE(coxmunk_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   bool do_solar = true;
   bool do_thermal = false;
   bool debug_output = false;
@@ -771,8 +765,6 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
 
 BOOST_AUTO_TEST_CASE(brdf_serialization)
 {
-  if(!have_serialize_supported())
-    return;
   bool do_solar = true;
   bool do_thermal = false;
   bool debug_output = false;

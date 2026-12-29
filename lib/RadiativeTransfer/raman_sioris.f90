@@ -360,20 +360,22 @@ SUBROUTINE GET_RAMAN (nz, nw, nw_out, maxnu, sza, vza, sca, albedo, do_upwelling
   ! Get position for raman calculation
   nuhi = INT(1.0D7 / wave(1))
   nulo = INT(1.0D7 / wave(nw)) + 1
+
+  ! Before the loop, which would write past ramanwav
+  IF (nuhi - nulo + 1 > MAXNU) THEN
+     WRITE(*, *) modulename, ': Need to increase MAXNU!!! to at least ', (nuhi - nulo + 1), ' current value: ', MAXNU
+     problems = .TRUE.; RETURN
+  ELSE IF (nuhi <= nulo) THEN
+     WRITE(*, *) modulename, ': nulo>=nuhi, should never happen!!!'
+     problems = .TRUE.; RETURN
+  ENDIF
+
   nu = 0
   DO i = nulo, nuhi
      nu = nu + 1
      ramanwav(nu) = 1.0D7 / REAL(i, KIND=dp)
   ENDDO
   ramanwav(nu) = wave(1); ramanwav(1) = wave(nw)
-  
-  IF (nuhi - nulo + 1 > MAXNU) THEN
-     WRITE(*, *) modulename, ': Need to increase MAXNU!!! to at least ', (nuhi - nulo + 1), ' current value: ', MAXNU
-     errstat = 1; RETURN
-  ELSE IF (nuhi <= nulo) THEN
-     WRITE(*, *) modulename, ': nulo>=nuhi, should never happen!!!'
-     errstat = 1; RETURN
-  ENDIF
 
   cossza = COS(sza * deg2rad); cosvza = COS(vza * deg2rad)
 

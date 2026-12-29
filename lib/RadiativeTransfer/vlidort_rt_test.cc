@@ -41,8 +41,6 @@ BOOST_AUTO_TEST_CASE(scalar_parity_with_lidort)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   int nstreams = 4;
   int nmoms = 2 * nstreams;
   boost::shared_ptr<VlidortRt> vlidort_rt(
@@ -367,7 +365,7 @@ BOOST_AUTO_TEST_CASE(single_view_multi_view_jacobians)
   ArrayAd<double, 1> j1(rt->stokes_and_jacobian_single_wn(wn, 0));
   BOOST_CHECK_MATRIX_CLOSE_TOL(j.value()(0, Range::all()), j1.value(),
                                1e-12 * max(abs(j1.value())));
-  check_snapshot_ad("stokes_and_jacobian", j);
+  check_snapshot_ad("stokes_and_jacobian", j, 1e-10, rt_jacobian_tol);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

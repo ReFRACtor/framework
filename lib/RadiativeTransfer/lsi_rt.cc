@@ -3,7 +3,6 @@
 #include "ifstream_cs.h"
 #include "bin_map.h"
 #include "ostream_pad.h"
-#include <boost/lexical_cast.hpp>
 #include <boost/bind/bind.hpp>
 
 #include "atmosphere_standard.h"
@@ -24,6 +23,7 @@ FP_IMPLEMENT(LsiRt);
 
 #ifdef HAVE_LUA
 #include "register_lua.h"
+#include <string>
 boost::shared_ptr<RadiativeTransfer>
 lsi_rt_create(const boost::shared_ptr<RadiativeTransfer>& Rt_low,
               const boost::shared_ptr<RadiativeTransfer>& Rt_high,
@@ -163,8 +163,7 @@ LsiRt::LsiRt(const boost::shared_ptr<RadiativeTransferSingleWn>& Low_stream_rt,
   }
   for(int i = 0; i < number_spectrometer(); ++i) {
     Array<double, 1> d = Config_file.read_field<double, 1>(
-        Lsi_group + "/optical_depth_boundary_" +
-        boost::lexical_cast<std::string>(i + 1));
+        Lsi_group + "/optical_depth_boundary_" + std::to_string(i + 1));
     optical_depth_boundary.emplace_back(d.begin(), d.end());
     main_gas.push_back(mg(i));
   }
@@ -227,7 +226,8 @@ blitz::Array<double, 2> LsiRt::stokes(const SpectralDomain& Spec_domain,
       stokes_only(i, j) = stokes_only(i, j) - err_est(j).value();
   }
   Logger::info() << low_stream_rt->atmosphere_ptr()->timer_info();
-  return stokes_only;
+  // A copy, the next call writes in stokes_only
+  return stokes_only.copy();
 }
 
 // See base class for description
@@ -251,7 +251,8 @@ ArrayAd<double, 2> LsiRt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
       stokes_and_jac(i, j) = stokes_and_jac(i, j) - err_est(j);
   }
   Logger::info() << low_stream_rt->atmosphere_ptr()->timer_info();
-  return stokes_and_jac;
+  // A copy, the next call writes in stokes_and_jac
+  return stokes_and_jac.copy();
 }
 
 //-----------------------------------------------------------------------

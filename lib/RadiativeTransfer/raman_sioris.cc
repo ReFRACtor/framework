@@ -36,9 +36,11 @@ template<class Archive>
 void RamanSiorisEffect::load([[maybe_unused]] Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
+  // Not the layer temperatures, which apply_effect calculates: the pressure
+  // may not be read completely yet (it can be what led here, by its
+  // observers).
   solar_and_odepth_wn_grid_.reference(
       solar_and_odepth_spec_domain_.wavenumber());
-  compute_temp_layers(*atmosphere_->pressure_ptr());
 }
 
 FP_IMPLEMENT(RamanSiorisEffect);
@@ -156,11 +158,11 @@ Array<double, 1> FullPhysics::compute_raman_sioris(
   // Also check that we cover at least the minimum grid size. If we
   // don't the Fortran code will seg fault, and we don't have enough
   // data to calculate anything anyways.
-  if((maxnu - 2) < RamanSiorisEffect::raman_edge_wavenumber) {
+  if((maxnu - 2) <= RamanSiorisEffect::raman_edge_wavenumber) {
     Exception e;
     e << "The Solar_and_odepth_spec_domain is too small for the raman code\n"
       << "  Width in wavenumber: " << maxnu - 2 << "\n"
-      << "  Minimum wavenumber required: "
+      << "  It has to be greater than: "
       << RamanSiorisEffect::raman_edge_wavenumber << "\n";
     throw e;
   }

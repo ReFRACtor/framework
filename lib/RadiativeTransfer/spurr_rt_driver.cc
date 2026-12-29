@@ -1,3 +1,4 @@
+#include <cmath>
 #include "spurr_rt_driver.h"
 #include "fp_serialize_support.h"
 #include "ground.h"
@@ -16,6 +17,57 @@ void SpurrRtDriver::serialize(Archive& ar,
 }
 
 FP_IMPLEMENT(SpurrRtDriver);
+
+//-----------------------------------------------------------------------
+// The callers of the drivers in the library always pass matching sizes.
+// These are for who uses a driver directly.
+//-----------------------------------------------------------------------
+
+void SpurrRtDriver::check_optical_inputs(const Array<double, 1>& od,
+                                         const Array<double, 1>& ssa,
+                                         const Array<double, 3>& pf,
+                                         int Number_layer, int Minimum_moment)
+{
+  if(od.rows() != Number_layer || ssa.rows() != Number_layer ||
+     pf.cols() != Number_layer) {
+    Exception e;
+    e << "The optical inputs need one value for each of the " << Number_layer
+      << " layers of the height grid. The optical depth has " << od.rows()
+      << ", the single scattering albedo " << ssa.rows()
+      << " and the phase function " << pf.cols() << " layers";
+    throw e;
+  }
+  if(pf.rows() < Minimum_moment || pf.depth() < 1) {
+    Exception e;
+    e << "The phase function needs at least " << Minimum_moment
+      << " moments and one scattering matrix element, it has " << pf.rows()
+      << " and " << pf.depth();
+    throw e;
+  }
+  for(int i = 0; i < Number_layer; ++i)
+    if(!std::isfinite(od(i)) || !std::isfinite(ssa(i))) {
+      Exception e;
+      e << "The optical depth " << od(i) << " or the single scattering albedo "
+        << ssa(i) << " of layer " << i << " is not finite";
+      throw e;
+    }
+}
+
+void SpurrRtDriver::check_linear_inputs(const ArrayAd<double, 1>& od,
+                                        const ArrayAd<double, 1>& ssa,
+                                        const ArrayAd<double, 3>& pf)
+{
+  if(od.number_variable() != ssa.number_variable() ||
+     od.number_variable() != pf.number_variable()) {
+    Exception e;
+    e << "The optical inputs need derivatives with respect to the same "
+         "variables. The optical depth has "
+      << od.number_variable() << ", the single scattering albedo "
+      << ssa.number_variable() << " and the phase function "
+      << pf.number_variable();
+    throw e;
+  }
+}
 
 //-----------------------------------------------------------------------
 /// Calculates intensity value with the given inputs

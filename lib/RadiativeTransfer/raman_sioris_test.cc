@@ -12,6 +12,7 @@
 #include "default_constant.h"
 #include "absorber_absco.h"
 #include "state_mapping_log.h"
+#include "solar_absorption_and_continuum.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -24,6 +25,76 @@ public:
   using RamanSiorisEffect::apply_raman_effect;
   using RamanSiorisEffect::RamanSiorisEffect;
 };
+
+// The configuration's solar tables have 12700 to 13300 cm^-1. The grids of
+// these tests are wider, for which the tables throw. This continues a table
+// with the straight line through its last two points.
+template<class F>
+Spectrum continue_table(const SpectralDomain& Spec_domain, F Table)
+{
+  const double lo = 12700, hi = 13300, step = 1e-3;
+  Array<double, 1> wn(Spec_domain.wavenumber());
+  Array<double, 1> end(4), inside(wn.shape());
+  end = lo, lo + step, hi - step, hi;
+  inside = where(wn < lo, lo, where(wn > hi, hi, wn));
+  Array<double, 1> yend(
+      Table(SpectralDomain(end, units::inv_cm)).spectral_range().data());
+  SpectralRange r(
+      Table(SpectralDomain(inside, units::inv_cm)).spectral_range());
+  Array<double, 1> y(r.data().copy());
+  y += where(wn < lo, (yend(1) - yend(0)) / step * (wn - lo), 0.0) +
+       where(wn > hi, (yend(3) - yend(2)) / step * (wn - hi), 0.0);
+  return Spectrum(Spec_domain, SpectralRange(y, r.units()));
+}
+
+class WideSolarContinuum : public SolarContinuumSpectrum {
+public:
+  explicit WideSolarContinuum(
+      const boost::shared_ptr<SolarContinuumSpectrum>& Table)
+    : table(Table)
+  {
+  }
+  Spectrum
+  solar_continuum_spectrum(const SpectralDomain& Spec_domain) const override
+  {
+    return continue_table(Spec_domain, [this](const SpectralDomain& D) {
+      return table->solar_continuum_spectrum(D);
+    });
+  }
+
+private:
+  boost::shared_ptr<SolarContinuumSpectrum> table;
+};
+
+class WideSolarAbsorption : public SolarAbsorptionSpectrum {
+public:
+  explicit WideSolarAbsorption(
+      const boost::shared_ptr<SolarAbsorptionSpectrum>& Table)
+    : table(Table)
+  {
+  }
+  Spectrum
+  solar_absorption_spectrum(const SpectralDomain& Spec_domain) const override
+  {
+    return continue_table(Spec_domain, [this](const SpectralDomain& D) {
+      return table->solar_absorption_spectrum(D);
+    });
+  }
+
+private:
+  boost::shared_ptr<SolarAbsorptionSpectrum> table;
+};
+
+boost::shared_ptr<SolarModel>
+wide_solar_model(const boost::shared_ptr<SpectrumEffect>& Solar)
+{
+  auto s = boost::dynamic_pointer_cast<SolarAbsorptionAndContinuum>(Solar);
+  BOOST_REQUIRE(s);
+  return boost::make_shared<SolarAbsorptionAndContinuum>(
+      s->doppler_shift_ptr(),
+      boost::make_shared<WideSolarAbsorption>(s->absorption_spectrum_ptr()),
+      boost::make_shared<WideSolarContinuum>(s->continuum_spectrum_ptr()));
+}
 }
 
 BOOST_FIXTURE_TEST_SUITE(raman_sioris, LambertianConfigurationFixture)
@@ -84,7 +155,7 @@ BOOST_AUTO_TEST_CASE(effect)
 
   // This is highly dependent on the solar model being the SpectrumEffect at this index
   boost::shared_ptr<SolarModel> solar_model =
-      boost::dynamic_pointer_cast<SolarModel>(fm->spectrum_effect()[0][0]);
+      wide_solar_model(fm->spectrum_effect()[0][0]);
 
   // Cast to the object we need
   boost::shared_ptr<AtmosphereStandard> atm =
@@ -307,6 +378,13 @@ BOOST_AUTO_TEST_CASE(compute_raman_sioris_checks)
           sza, vza, sca, 0.5, true, ts, rhos, SpectralDomain(narrow, units::nm),
           SpectralDomain(narrow, units::nm), sol2, taus2),
       "The Solar_and_odepth_spec_domain is too small for the raman code");
+  // and one of exactly the edge (review pass 1, R16)
+  narrow = 1e7 / 13318.5, 1e7 / 13100.5;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      FullPhysics::compute_raman_sioris(
+          sza, vza, sca, 0.5, true, ts, rhos, SpectralDomain(narrow, units::nm),
+          SpectralDomain(narrow, units::nm), sol2, taus2),
+      "It has to be greater than: 218");
 }
 
 // apply_raman_effect takes a temperature for each layer: one more or one
@@ -318,7 +396,7 @@ BOOST_AUTO_TEST_CASE(apply_raman_effect_temperature_size)
   boost::shared_ptr<StandardForwardModel> fm =
       boost::dynamic_pointer_cast<StandardForwardModel>(config_forward_model);
   boost::shared_ptr<SolarModel> solar_model =
-      boost::dynamic_pointer_cast<SolarModel>(fm->spectrum_effect()[0][0]);
+      wide_solar_model(fm->spectrum_effect()[0][0]);
   boost::shared_ptr<AtmosphereStandard> atm =
       boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   boost::shared_ptr<Constant> constant(new DefaultConstant());

@@ -10,6 +10,7 @@
 #include "absorber.h"
 #include "forward_model_spectral_grid.h"
 #include "state_mapping_linear.h"
+#include <string>
 
 namespace FullPhysics {
 
@@ -95,14 +96,13 @@ public:
 
   std::string sub_state_identifier() const override
   {
-    return "raman_sioris_" +
-           boost::lexical_cast<std::string>(sensor_index_ + 1);
+    return "raman_sioris_" + std::to_string(sensor_index_ + 1);
   }
 
   std::string state_vector_name_i([[maybe_unused]] int i) const override
   {
     return "Raman Sioris Scale Factor, Channel #" +
-           boost::lexical_cast<std::string>(sensor_index_ + 1);
+           std::to_string(sensor_index_ + 1);
   }
 
   void print(std::ostream& Os, bool Short_form = false) const override;

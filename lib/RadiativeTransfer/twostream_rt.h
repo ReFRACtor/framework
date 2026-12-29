@@ -7,7 +7,11 @@ namespace FullPhysics {
 
 /****************************************************************/ /**
   Uses the Spurr interfaces to construct a radiative transfer
-  class connecting L2 FP and TwoStream
+  class connecting L2 FP and TwoStream.
+
+  The solar result is of the multiple scattering alone, a small part of
+  the radiance. It is meant to be used with another RT for the single
+  scattering and the direct reflection, e.g. FirstOrderRt.
  *******************************************************************/
 class TwostreamRt : public SpurrRt {
 public:

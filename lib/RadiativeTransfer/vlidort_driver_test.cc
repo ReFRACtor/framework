@@ -59,12 +59,13 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc.reference(driver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value()));
 
-    // Surface only = 1/pi. Tolerance is a percentage difference.
+    // Surface only = 1/pi. The tolerances here are absolute. This one is
+    // not zero because of the two optical depths of 1e-6.
     refl_expected = 1 / OldConstant::pi * surface_params(0);
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-6);
 
     ////////////////
     // Gas + Surface
@@ -77,12 +78,12 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc.reference(driver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value()));
 
     refl_expected =
         1 / OldConstant::pi * exp(-1 / cos(sza(0))) * exp(-1 / cos(zen(0)));
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-7);
 
     ////////////////
     // Rayleigh only
@@ -95,13 +96,14 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc.reference(driver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value()));
 
-    // Expected value from VLIDORT, this is not going to agree to infinite
-    // precision. Tolerance is a percentage.
+    // Expected value from VLIDORT. The only check of scattering in this
+    // test, so the tolerance has to be well below the value.
+    // Origin: review pass 1, T2 (it was 6e-3: no scattering at all passed)
     refl_expected = 2.387246757232095E-003;
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 6e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-9);
   }
 };
 
@@ -123,8 +125,6 @@ BOOST_AUTO_TEST_CASE(unsupported_number_of_stokes)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.vlidort_driver);
   if(false)
@@ -340,7 +340,7 @@ BOOST_AUTO_TEST_CASE(lidort_consistency)
 
     lt.surface_params(0) = albedo;
     Array<double, 1> refl_l(lt.lidort_driver->reflectance_calculate(
-        lt.heights, lt.sza(0), lt.zen(0), lt.azm(0), lt.surface_type,
+        lt.heights, lt.sza(0), lt.azm(0), lt.zen(0), lt.surface_type,
         lt.surface_params, od1, ssa1, lt.pf.value(), bb_surface, bb_atm));
 
     BOOST_CHECK_MATRIX_CLOSE_TOL(refl_l, refl_v, 1e-7);
@@ -349,8 +349,6 @@ BOOST_AUTO_TEST_CASE(lidort_consistency)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.vlidort_driver);
   if(false)
@@ -387,7 +385,7 @@ BOOST_AUTO_TEST_CASE(thermal_downwelling)
         vt.heights, vt.sza(0), vt.azm(0), vt.zen(0), vt.surface_type,
         vt.surface_params, od1, ssa1, vt.pf.value(), bb, bb_atm));
     Array<double, 1> refl_l(lt.lidort_driver->reflectance_calculate(
-        lt.heights, lt.sza(0), lt.zen(0), lt.azm(0), lt.surface_type,
+        lt.heights, lt.sza(0), lt.azm(0), lt.zen(0), lt.surface_type,
         lt.surface_params, od1, ssa1, lt.pf.value(), bb, bb_atm));
     BOOST_CHECK_CLOSE(refl_v(0), i[3], 0.5);
     BOOST_CHECK_CLOSE(refl_v(0), refl_l(0), 1e-4);
@@ -441,7 +439,7 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
                                                 t.zen(0), COXMUNK, sp, od, ssa,
                                                 t.pf.value(), bb, bb_atm));
     Array<double, 1> rl(l.reflectance_calculate(
-        lt.heights, lt.sza(0), lt.zen(0), lt.azm(0), COXMUNK, sp, od, ssa,
+        lt.heights, lt.sza(0), lt.azm(0), lt.zen(0), COXMUNK, sp, od, ssa,
         lt.pf.value(), bb, bb_atm));
     BOOST_CHECK_CLOSE(rv(0), rl(0), 1e-4);
     // Thermal radiance must lie between the black-surface limits
@@ -522,8 +520,6 @@ BOOST_AUTO_TEST_CASE(thermal_emission_iqu)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.vlidort_driver);
   boost::shared_ptr<VLidortRtDriver> driver_r =

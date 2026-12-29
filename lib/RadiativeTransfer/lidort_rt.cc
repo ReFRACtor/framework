@@ -80,8 +80,8 @@ REGISTER_LUA_END()
 ///      output LIDORT will complain if user zenith is 0 and this is
 ///      not set, when not using ss correction mode
 /// \param Number_streams Number of streams to use
-/// \param Number_moments Number of moments to use in phase function (-1 to use
-///     full resolution
+/// \param Number_moments Number of moments to use in phase function
+///     (2 or more)
 /// \param Do_multi_scatt_only Whether to do multiple scattering calculations
 ///     only
 //-----------------------------------------------------------------------
@@ -129,9 +129,9 @@ void LidortRt::print(std::ostream& Os, bool Short_form) const
   OstreamPad opad(Os, "    ");
   Os << "  Number stream: " << number_stream() << "\n"
      << "  Number moments: " << number_moment() << "\n"
-     << "  Use first order scattering calc: "
+     << "  Multiple scattering only: "
      << (rt_driver()->do_multi_scatt_only() ? "True\n" : "False\n")
-     << (rt_driver()->pure_nadir() ? "True\n" : "False\n");
+     << "  Pure nadir: " << (rt_driver()->pure_nadir() ? "True\n" : "False\n");
 
   opad << "\n";
   opad.strict_sync();

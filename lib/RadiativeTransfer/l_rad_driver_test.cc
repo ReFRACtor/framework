@@ -1,11 +1,13 @@
 #include "unit_test_support.h"
 #include "derivative_test_support.h"
 #include "l_rad_driver.h"
+#include "l_rad_rt.h"
 #include "pressure_sigma.h"
 #include "rayleigh_greek_moment.h"
 #include "serialized_configuration_fixture.h"
 
 #include "aerosol_property_hdf.h"
+#include "fp_serialize_support.h"
 
 #include <boost/assign/std/vector.hpp> // for vector 'operator+=()'
 using namespace boost::assign;         // bring 'operator+=()' into scope
@@ -747,6 +749,35 @@ BOOST_AUTO_TEST_CASE(unknown_ps_mode_is_detect)
   BOOST_CHECK_MATRIX_CLOSE_TOL(sbad, senh, 1e-14);
   // (and the mode matters here)
   BOOST_CHECK(std::abs(spp(0) - senh(0)) > 1e-8 * std::abs(senh(0)));
+}
+
+// Origin: review pass 1, R11 (bug 243)
+BOOST_FIXTURE_TEST_CASE(surface_type_after_a_load, GlobalFixture)
+{
+  auto d = boost::make_shared<LRadDriver>(4, 3, LRadRtBase::LAMBERTIAN, false,
+                                          false);
+  d->surface_type(LRadRtBase::COXMUNK);
+  BOOST_CHECK_EQUAL(d->surface_type(), LRadRtBase::COXMUNK);
+  auto r = serialize_read_string<LRadDriver>(serialize_write_string(d));
+  BOOST_CHECK_EQUAL(r->surface_type(), LRadRtBase::COXMUNK);
+  Array<double, 1> p(2);
+  p = 7, 1.334;
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      d->setup_surface_params(p),
+      "l_rad needs 4 surface parameters for surface type 2, there are 2");
+}
+
+// Origin: review pass 1, R16 (bug 251)
+BOOST_FIXTURE_TEST_CASE(geometry_failure, GlobalFixture)
+{
+  LRadDriver d(4, 3, LRadRtBase::LAMBERTIAN, false, false, LRadDriver::REGULAR);
+  Array<double, 1> alt(4);
+  alt = 60, 30, 10, 0;
+  BOOST_CHECK_NO_THROW(d.setup_geometry(alt, 40, 20, 30));
+  CHECK_THROW_EXCEPTION_CONTAINS(d.setup_geometry(alt, 95, 20, 30),
+                                 "l_rad could not calculate the geometry");
+  // and the driver goes on working
+  BOOST_CHECK_NO_THROW(d.setup_geometry(alt, 40, 20, 30));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

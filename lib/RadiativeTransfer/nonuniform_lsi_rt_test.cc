@@ -319,8 +319,9 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
       rt.reflectance(sd1, 0).spectral_range().data_ad();
   ArrayAd<double, 1> refl_nonunif_1 =
       rt.reflectance(sd2, 0).spectral_range().data_ad();
-  check_snapshot_ad("uniform_reflectance", refl_unif_1);
-  check_snapshot_ad("nonuniform_reflectance", refl_nonunif_1);
+  check_snapshot_ad("uniform_reflectance", refl_unif_1, 1e-10, rt_jacobian_tol);
+  check_snapshot_ad("nonuniform_reflectance", refl_nonunif_1, 1e-10,
+                    rt_jacobian_tol);
   // The same values as without the Jacobian
   REFRACTOR_CHECK_SNAPSHOT("nonuniform_lsi_rt/stokes_quick/uniform_reflectance",
                            refl_unif_1.value());

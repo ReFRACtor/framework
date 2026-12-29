@@ -5,6 +5,7 @@
 #include "lidort_fixture.h"
 #include "old_constant.h"
 #include "fe_disable_exception.h"
+#include "derivative_test_support.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -30,6 +31,10 @@ BOOST_AUTO_TEST_CASE(compare_sphericity)
   blitz::Array<double, 1> reflectance_expect;
   blitz::Array<double, 2> jacobian_expect;
   ArrayAd<double, 1> refl_jac_calc;
+  // Relative to the largest element of each column: the columns range from
+  // the surface pressure's 1e-9 to the albedo's 0.1.
+  // Origin: review pass 1, T1 (it was 1e-4 for the whole Jacobian)
+  const double golden_jac_tol = 1e-7;
 
   // Turn off delta-m scaling
   lidort_rt->rt_driver()
@@ -52,7 +57,8 @@ BOOST_AUTO_TEST_CASE(compare_sphericity)
   BOOST_CHECK_MATRIX_CLOSE(wn_expect, wn_arr);
   BOOST_CHECK_MATRIX_CLOSE_TOL(refl_jac_calc.value(), reflectance_expect, 1e-7);
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(refl_jac_calc.jacobian(), jacobian_expect, 1e-4);
+  check_jacobian(refl_jac_calc.jacobian(), jacobian_expect, golden_jac_tol, 0,
+                 "plane parallel");
 
   //////////////////////
   // Pseudo spherical
@@ -68,7 +74,8 @@ BOOST_AUTO_TEST_CASE(compare_sphericity)
   BOOST_CHECK_MATRIX_CLOSE(wn_expect, wn_arr);
   BOOST_CHECK_MATRIX_CLOSE(refl_jac_calc.value(), reflectance_expect);
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(refl_jac_calc.jacobian(), jacobian_expect, 1e-4);
+  check_jacobian(refl_jac_calc.jacobian(), jacobian_expect, golden_jac_tol, 0,
+                 "pseudo spherical");
 
   //////////////////////
   // Plane parallel + sscorrection on
@@ -85,7 +92,8 @@ BOOST_AUTO_TEST_CASE(compare_sphericity)
   BOOST_CHECK_MATRIX_CLOSE(wn_expect, wn_arr);
   BOOST_CHECK_MATRIX_CLOSE(refl_jac_calc.value(), reflectance_expect);
 
-  BOOST_CHECK_MATRIX_CLOSE_TOL(refl_jac_calc.jacobian(), jacobian_expect, 1e-4);
+  check_jacobian(refl_jac_calc.jacobian(), jacobian_expect, golden_jac_tol, 0,
+                 "plane parallel, single scattering correction");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

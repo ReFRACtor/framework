@@ -4,6 +4,7 @@
 %}
 
 %base_import(spurr_rt_driver)
+%base_import(spurr_brdf_driver)
 %import "twostream_interface.i"
 %import "array_ad.i"
 %fp_shared_ptr(FullPhysics::TwostreamBrdfDriver);
@@ -61,6 +62,7 @@ public:
   %python_attribute(twostream_interface, boost::shared_ptr<Twostream_Lps_Master>)
 
   %python_attribute(do_full_quadrature, bool)
+  %python_attribute(surface_type, int)
   %pickle_serialization();
 };
 }

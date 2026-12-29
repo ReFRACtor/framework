@@ -51,13 +51,14 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value());
 
     // Surface only = 1/pi
-    // This checks % differerence, so tol is % diff
+    // The tolerances here are absolute. This one is not zero because of the
+    // two optical depths of 1e-6.
     refl_expected = 1 / OldConstant::pi * surface_params(0);
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-6);
 
     ////////////////
     // Gas + Surface
@@ -70,12 +71,12 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value());
 
     refl_expected =
         1 / OldConstant::pi * exp(-1 / cos(sza(0))) * exp(-1 / cos(zen(0)));
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-7);
 
     ////////////////
     // Rayleigh only
@@ -88,14 +89,14 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value());
 
-    // Expected value from VLIDORT, this is
-    // not going to agree to infinite precision
-    // Note the tolerance here is in %
+    // Expected value from VLIDORT. The only check of scattering in this
+    // test, so the tolerance has to be well below the value.
+    // Origin: review pass 1, T2 (it was 6e-3: no scattering at all passed)
     refl_expected = 2.387246757232095E-003;
-    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 6e-3);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(refl_expected, refl_calc, 1e-9);
   }
 };
 
@@ -109,8 +110,6 @@ BOOST_AUTO_TEST_CASE(solar_sources)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.lidort_driver);
   if(false)
@@ -152,7 +151,7 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     // Expected values calculated offline in VLIDORT
@@ -170,7 +169,7 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     refl_expt = 0.13751414471789294;
@@ -187,7 +186,7 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value(), bb_surface, bb_atm);
 
     refl_expt = 1.3966249402729437e-2;
@@ -274,8 +273,6 @@ BOOST_AUTO_TEST_CASE(blackbody_jacobian_fd)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.lidort_driver);
   if(false)
@@ -313,7 +310,7 @@ void check_lidort_thermal_downwelling(
     t.od = (i[1] + i[2]) / t.nlayer;
     t.ssa.value() = i[1] / (i[1] + i[2]);
     Array<double, 1> refl(ldriver->reflectance_calculate(
-        t.heights, t.sza(0), t.zen(0), t.azm(0), t.surface_type,
+        t.heights, t.sza(0), t.azm(0), t.zen(0), t.surface_type,
         t.surface_params, t.od.value(), t.ssa.value(), t.pf.value(), bb,
         bb_atm));
     BOOST_CHECK_CLOSE(refl(0), i[3], 0.5);
@@ -407,7 +404,7 @@ public:
     ssa.value() = taur / od.value();
 
     refl_calc = ldriver->reflectance_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, surface_params,
+        heights, sza(0), azm(0), zen(0), surface_type, surface_params,
         od.value(), ssa.value(), pf.value());
 
     BOOST_CHECK_EQUAL(check_brdf_inputs(lidort_driver), true);
@@ -445,8 +442,6 @@ BOOST_AUTO_TEST_CASE(brdf_flags)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.lidort_driver);
   if(false)
@@ -501,7 +496,7 @@ public:
     lidort_surface.jacobian() = 1.0;
 
     ldriver->reflectance_and_jacobian_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, lidort_surface, od, ssa,
+        heights, sza(0), azm(0), zen(0), surface_type, lidort_surface, od, ssa,
         pf, refl_calc, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
     BOOST_CHECK_EQUAL(check_brdf_inputs(lidort_driver), true);
@@ -532,7 +527,7 @@ public:
       surface_params_pert(p_idx) += pert_values(p_idx);
 
       refl_fd = ldriver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type, surface_params_pert,
+          heights, sza(0), azm(0), zen(0), surface_type, surface_params_pert,
           od.value(), ssa.value(), pf.value());
 
       jac_surf_param_fd(p_idx) =
@@ -549,7 +544,7 @@ public:
     lidort_surface.jacobian() = 1.0;
 
     ldriver->reflectance_and_jacobian_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, lidort_surface, od, ssa,
+        heights, sza(0), azm(0), zen(0), surface_type, lidort_surface, od, ssa,
         pf, refl_calc, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
     BOOST_CHECK_EQUAL(check_brdf_inputs(lidort_driver), true);
@@ -564,7 +559,7 @@ public:
       surface_params_pert(p_idx) += pert_values(p_idx);
 
       refl_fd = ldriver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type, surface_params_pert,
+          heights, sza(0), azm(0), zen(0), surface_type, surface_params_pert,
           od.value(), ssa.value(), pf.value());
 
       jac_surf_param_fd(p_idx) =
@@ -584,7 +579,7 @@ public:
     lidort_surface.value() = surface_params;
     lidort_surface.jacobian() = 1.0;
     ldriver->reflectance_and_jacobian_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, lidort_surface, od, ssa,
+        heights, sza(0), azm(0), zen(0), surface_type, lidort_surface, od, ssa,
         pf, refl_calc, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
     BOOST_CHECK_EQUAL(check_brdf_inputs(lidort_driver), true);
@@ -599,7 +594,7 @@ public:
       surface_params_pert(p_idx) += pert_values(p_idx);
 
       refl_fd = ldriver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type, surface_params_pert,
+          heights, sza(0), azm(0), zen(0), surface_type, surface_params_pert,
           od.value(), ssa.value(), pf.value());
 
       jac_surf_param_fd(p_idx) =
@@ -619,8 +614,6 @@ BOOST_AUTO_TEST_CASE(simple)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.lidort_driver);
   if(false)
@@ -672,7 +665,7 @@ public:
     sza = 0.1;
 
     ldriver->reflectance_and_jacobian_calculate(
-        heights, sza(0), zen(0), azm(0), surface_type, lidort_surface, od, ssa,
+        heights, sza(0), azm(0), zen(0), surface_type, lidort_surface, od, ssa,
         pf, refl_calc, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
 
     // Compare against an offline calculated value, or could compare against value from l_rad
@@ -698,7 +691,7 @@ public:
       surface_params_pert(p_idx) += pert_values(p_idx);
 
       refl_fd = ldriver->reflectance_calculate(
-          heights, sza(0), zen(0), azm(0), surface_type, surface_params_pert,
+          heights, sza(0), azm(0), zen(0), surface_type, surface_params_pert,
           od.value(), ssa.value(), pf.value());
 
       jac_surf_param_fd(p_idx) =
@@ -718,8 +711,6 @@ BOOST_AUTO_TEST_CASE(simple)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
   Fixture1 t;
   std::string d = serialize_write_string(t.lidort_driver);
   if(false)

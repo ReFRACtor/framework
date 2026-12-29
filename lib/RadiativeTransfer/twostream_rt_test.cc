@@ -324,7 +324,7 @@ BOOST_AUTO_TEST_CASE(number_stream_and_snapshot)
   BOOST_CHECK_EQUAL(rt->number_stream(), 1);
   // The A band, inside the reduced and the full ABSCO tables
   ArrayAd<double, 1> st(rt->stokes_and_jacobian_single_wn(13145.0, 0));
-  check_snapshot_ad("stokes_and_jacobian", st);
+  check_snapshot_ad("stokes_and_jacobian", st, 1e-10, rt_jacobian_tol);
 }
 
 // Origin: plan FT9 step 4g

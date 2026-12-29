@@ -193,7 +193,7 @@ BOOST_AUTO_TEST_CASE(full_calculation_and_accessors)
   BOOST_CHECK_EQUAL(sum(pca_rt.binning()->num_bin_points()), 12);
   ArrayAd<double, 2> stj = pca_rt.stokes_and_jacobian(grid, 0);
   BOOST_CHECK_MATRIX_CLOSE_TOL(stj.value(), st, 1e-10);
-  check_snapshot_ad("stokes_and_jacobian", stj);
+  check_snapshot_ad("stokes_and_jacobian", stj, 1e-10, rt_jacobian_tol);
 
   // Notification from the atmosphere (the number of layers, aerosols
   // and so on is read again) leaves the result as it is

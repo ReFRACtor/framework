@@ -114,6 +114,21 @@ void SpurrRt::check_default_geometry() const
 }
 
 //-----------------------------------------------------------------------
+/// The ground may have another surface type than the last time (e.g.
+/// GroundWithCloudHandling, when the cloud is switched on), and nothing
+/// tells us so: the atmosphere doesn't observe its ground. Ask it.
+//-----------------------------------------------------------------------
+
+void SpurrRt::update_surface_type() const
+{
+  if(rt_driver_->surface_type() == surface_type())
+    return;
+  rt_driver_->notify_update(*atm);
+  alt_spec_index_cache = -1;
+  geo_valid = false;
+}
+
+//-----------------------------------------------------------------------
 /// Update the altitude information. This can change the number of
 /// layers if desired.
 //-----------------------------------------------------------------------
@@ -215,6 +230,8 @@ Array<double, 1> SpurrRt::stokes_geometry(
                        .value());
   }
 
+  update_surface_type();
+
   // Update user levels if necessary
   update_altitude(Spec_index);
 
@@ -307,6 +324,8 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
                                                       number_moment(), nscatt));
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
+
+  update_surface_type();
 
   // Update user levels if necessary
   update_altitude(Spec_index);
@@ -513,6 +532,7 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
                        .value());
   }
 
+  update_surface_type();
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 
@@ -563,6 +583,7 @@ ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn(
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
 
+  update_surface_type();
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 

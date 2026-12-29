@@ -67,6 +67,28 @@ contains
     call c_f_pointer(l_rad_struct_c, l_rad_struct)
     l_rad_struct%surftype = surftype
   end subroutine lr_update_surftype
+
+  ! Whether the last geometry calculation failed, with its text (not null
+  ! terminated, padded with blanks)
+  subroutine lr_status(l_rad_struct_c, fail, text_len, text) bind(C)
+    type(c_ptr), intent(in) :: l_rad_struct_c
+    logical(c_bool), intent(out) :: fail
+    integer(c_int), intent(in) :: text_len
+    character(kind=c_char), intent(out) :: text(text_len)
+    type(l_rad_struct_t), pointer :: l_rad_struct
+    character(len=204) :: both
+    integer :: i
+    call c_f_pointer(l_rad_struct_c, l_rad_struct)
+    fail = l_rad_struct%fail
+    text = ' '
+    if (l_rad_struct%fail) then
+       both = trim(l_rad_struct%message)//' ('//trim(l_rad_struct%trace)//')'
+       do i = 1, min(text_len, len(both))
+          text(i) = both(i:i)
+       end do
+    end if
+  end subroutine lr_status
+
   subroutine lr_init(nstream, nstokes, surftype, l_rad_struct_c) bind(C)
     integer(c_int), intent(in) :: nstream, nstokes, surftype
     type(c_ptr), intent(out) :: l_rad_struct_c
@@ -77,6 +99,7 @@ contains
     l_rad_struct%nstokes = nstokes
 
     nullify(l_rad_struct%alt)
+    l_rad_struct%fail = .false.
 
     ! Save surface type for later reference
     l_rad_struct%surftype = surftype
@@ -174,6 +197,8 @@ contains
     l_rad_struct%regular_ps  = regular_ps
     l_rad_struct%enhanced_ps = enhanced_ps
     l_rad_struct%pure_nadir = pure_nadir
+
+    l_rad_struct%fail = .false.
 
     ! Compute geometry    
  
@@ -351,6 +376,14 @@ contains
              l_rad_struct%sunpaths_fine, & ! O
              l_rad_struct%ntraverse_fine, & !O
              l_rad_struct%fail, l_rad_struct%message, l_rad_struct%trace) ! O
+
+       ! The caller asks with lr_status
+       if (l_rad_struct%fail) then
+          R1 = 0.d0
+          L_R1 = 0.d0
+          Ls_R1 = 0.d0
+          return
+       end if
 
        call L_rad_first_enh &
             (nlayer, nstokes, maxfine, l_rad_struct%FO_nfinedivs, l_rad_struct%surftype, & !I

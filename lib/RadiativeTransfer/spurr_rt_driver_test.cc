@@ -3,6 +3,11 @@
 #include "spurr_brdf_types.h"
 #include "serialized_configuration_fixture.h"
 #include "unit_test_support.h"
+#include "first_order_driver.h"
+#include "lidort_rt_driver.h"
+#include "vlidort_rt_driver.h"
+#include <cmath>
+#include <limits>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -129,6 +134,97 @@ BOOST_AUTO_TEST_CASE(default_multi_view_checks)
       "This RT driver only computes one geometry per call");
   // Nothing was set up by the refused calls
   BOOST_CHECK_EQUAL(d.sza_, -1.0);
+}
+
+namespace {
+// Layers with a phase function of Number_moment rows (all but the first
+// three small), the inputs of one driver call
+struct DriverInput {
+  Array<double, 1> heights, od, ssa, surface;
+  Array<double, 3> pf;
+};
+DriverInput driver_input(int Number_layer, int Number_moment)
+{
+  firstIndex i1;
+  DriverInput r;
+  r.heights.resize(Number_layer + 1);
+  r.heights = 60.0 * (Number_layer - i1) / Number_layer;
+  r.od.resize(Number_layer);
+  r.od = 0.05 * (1 + i1);
+  r.ssa.resize(Number_layer);
+  r.ssa = 0.9;
+  r.pf.resize(Number_moment, Number_layer, 1);
+  r.pf = 0;
+  for(int m = 0; m < Number_moment; ++m)
+    r.pf(m, Range::all(), 0) = (2 * m + 1) * std::pow(0.6, m);
+  r.surface.resize(1);
+  r.surface = 0.2;
+  return r;
+}
+
+Array<double, 1> driver_radiance(SpurrRtDriver& D, const DriverInput& I)
+{
+  return D
+      .reflectance_calculate(I.heights, 40, 30, 20, LAMBERTIAN, I.surface, I.od,
+                             I.ssa, I.pf)
+      .copy();
+}
+
+std::vector<boost::shared_ptr<SpurrRtDriver>> make_drivers(int Number_layer)
+{
+  Array<double, 1> zen(1);
+  zen = 20;
+  return {
+      boost::make_shared<LidortRtDriver>(4, 16, false, LAMBERTIAN, zen, false),
+      boost::make_shared<VLidortRtDriver>(4, 16, false, LAMBERTIAN, zen, false,
+                                          3),
+      boost::make_shared<FirstOrderDriver>(Number_layer, LAMBERTIAN, 4, 16),
+      boost::make_shared<TwostreamRtDriver>(Number_layer, LAMBERTIAN)};
+}
+} // namespace
+
+// Origin: review pass 1, R5 (bug 247)
+BOOST_FIXTURE_TEST_CASE(moments_of_the_last_call, GlobalFixture)
+{
+  const DriverInput many = driver_input(4, 17);
+  const DriverInput few = driver_input(4, 3);
+  const auto fresh = make_drivers(4);
+  const auto reused = make_drivers(4);
+  for(std::size_t i = 0; i < fresh.size(); ++i)
+    BOOST_TEST_CONTEXT("driver " << i)
+    {
+      const Array<double, 1> expect(driver_radiance(*fresh[i], few));
+      driver_radiance(*reused[i], many);
+      BOOST_CHECK_MATRIX_CLOSE_TOL(driver_radiance(*reused[i], few), expect,
+                                   1e-12);
+    }
+}
+
+// Origin: review pass 1, R12 (bug 249)
+BOOST_FIXTURE_TEST_CASE(input_sizes, GlobalFixture)
+{
+  for(const auto& d : make_drivers(4)) {
+    DriverInput short_od = driver_input(4, 17);
+    short_od.od.resize(3);
+    short_od.od = 0.1;
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        driver_radiance(*d, short_od),
+        "need one value for each of the 4 layers of the height grid");
+    DriverInput not_finite = driver_input(4, 17);
+    not_finite.ssa(2) = std::numeric_limits<double>::quiet_NaN();
+    CHECK_THROW_EXCEPTION_CONTAINS(driver_radiance(*d, not_finite),
+                                   "of layer 2 is not finite");
+    DriverInput no_moment = driver_input(4, 17);
+    no_moment.pf.resize(0, 4, 1);
+    CHECK_THROW_EXCEPTION_CONTAINS(driver_radiance(*d, no_moment),
+                                   "The phase function needs at least");
+    // A constant phase function with an optical depth that isn't
+    const DriverInput in = driver_input(4, 17);
+    const ArrayAd<double, 1> od(in.od, 2), ssa(in.ssa, 2);
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        d->setup_linear_inputs(od, ssa, ArrayAd<double, 3>(in.pf), false),
+        "need derivatives with respect to the same variables");
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

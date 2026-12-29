@@ -7,7 +7,7 @@ namespace FullPhysics {
 
 /****************************************************************/ /**
   Uses the Spurr interfaces to construct a radiative transfer
-  class connecting L2 FP and LIDORT 3.5
+  class connecting L2 FP and LIDORT
  *******************************************************************/
 class LidortRt : public SpurrRt {
 public:

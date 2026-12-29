@@ -61,7 +61,9 @@ public:
            const blitz::Array<double, 1>& Azm, 
            bool Pure_nadir,
            bool Use_first_order_scatt_calc = true,
-           bool Do_second_order = false);
+           bool Do_second_order = false,
+           double Spectrum_spacing = 0.01,
+           const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   
     LRadRt(const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
            const boost::shared_ptr<RtAtmosphere>& Atm,
@@ -72,7 +74,9 @@ public:
            bool Pure_nadir,
            int Number_stokes,
            bool Do_second_order = false,
-           int Number_stream = 4);
+           int Number_stream = 4,
+           double Spectrum_spacing = 0.01,
+           const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   %python_attribute(radiative_transfer, boost::shared_ptr<RadiativeTransfer>)
@@ -91,7 +95,9 @@ public:
      const blitz::Array<double, 1>& Azm, 
      bool Pure_nadir,
      bool Use_first_order_scatt_calc = true,
-     bool Do_second_order = false);
+     bool Do_second_order = false,
+           double Spectrum_spacing = 0.01,
+           const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
 					 int Spec_index) const;
   virtual ArrayAd<double, 2> stokes_and_jacobian

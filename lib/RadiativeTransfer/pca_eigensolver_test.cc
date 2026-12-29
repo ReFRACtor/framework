@@ -3,7 +3,9 @@
 
 #include "pca_eigensolver.h"
 #include "derivative_test_support.h"
+#include "fe_disable_exception.h"
 #include <functional>
+#include <limits>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -799,6 +801,35 @@ BOOST_AUTO_TEST_CASE(solver_argument_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       PCAEigenSolverFortran(gridded_data_f, num_eofs),
       "First dimension of gridded_data must equal 2");
+}
+
+// Origin: review pass 1, R8 (bug 252)
+BOOST_FIXTURE_TEST_CASE(data_checks, GlobalFixture)
+{
+  firstIndex i1;
+  secondIndex i2;
+  Array<double, 2> a(3, 6);
+  a = 0.1 * (1 + i1) + 0.01 * i2 * (1 + i1 * i1);
+  std::vector<Array<double, 2>> data{a.copy(), a.copy()};
+  data[1](1, 4) = 0;
+  CHECK_THROW_EXCEPTION_CONTAINS(PCAEigenSolverGeneric(data, 2),
+                                 "the value 0 of the variable at index 1, "
+                                 "layer 1, point 4 is not greater");
+  data[1](1, 4) = std::numeric_limits<double>::quiet_NaN();
+  {
+    // Comparing with a NaN is an invalid operation
+    const FeDisableException disable_fp;
+    BOOST_CHECK_THROW(PCAEigenSolverGeneric(data, 2), Exception);
+  }
+  data[1](1, 4) = 0.1;
+  CHECK_THROW_EXCEPTION_CONTAINS(PCAEigenSolverGeneric(data, 7),
+                                 "the number of EOFs 7 is outside 1 to 6");
+  BOOST_CHECK_NO_THROW(PCAEigenSolverGeneric(data, 6));
+  // The same at every point: nothing varies
+  std::vector<Array<double, 2>> same{Array<double, 2>(3, 6)};
+  same[0] = 0.5 + i1;
+  const PCAEigenSolverGeneric s(same, 1);
+  BOOST_CHECK(all(abs(s.principal_components()) < 1e10));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

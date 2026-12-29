@@ -39,6 +39,14 @@ FP_IMPLEMENT(SpurrBrdfDriver);
 
 void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
 {
+  // initialize_brdf_kernel adds to these, so a change of surface type
+  // starts over
+  n_brdf_kernels(0);
+  n_kernel_factor_wfs(0);
+  n_kernel_params_wfs(0);
+  n_surface_wfs(0);
+  do_shadow_effect(false);
+
   switch(surface_type) {
   case LAMBERTIAN:
   case EMISSIVITY:
@@ -176,7 +184,7 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
   // Copy input surface parameters as the returned value may
   // be modified to properly account for changes to parameters
   // made for use inside of RT
-  ArrayAd<double, 1> rt_surf_params(surface_parameters);
+  ArrayAd<double, 1> rt_surf_params(surface_parameters.copy());
 
   // Map kernel parameter indexes to indexes in surface_parameter input array
   // Due to heritiage code these two will not always match up, but we need
@@ -245,6 +253,15 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
     e << surface_type;
     throw e;
   }
+
+  // 2stream's supplement gets the derivative of the emissivity by a kernel's factor
+  // by dividing by that factor, which is NaN for a factor of 0 (a Cox-Munk
+  // surface without a Lambertian part, a surface of emissivity 1). A factor
+  // too small to change any sum gives the right derivative.
+  const double negligible_factor = 1e-200;
+  for(int i = 0; i < n_brdf_kernels(); ++i)
+    if(brdf_factors(i) == 0)
+      brdf_factors(i) = negligible_factor;
 
   // Calculate BRDF base on all input setup
   calculate_brdf();

@@ -177,6 +177,7 @@ protected:
   mutable int alt_spec_index_cache;
   mutable bool geo_valid;
   mutable double geo_sza, geo_zen, geo_azm;
+  void update_surface_type() const;
   virtual void update_altitude(int spec_index) const;
   virtual void update_geometry(double Sza, double Zen, double Azm) const;
   static void check_geometry(double Sza, double Zen, double Azm);

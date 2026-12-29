@@ -108,6 +108,7 @@ void MultiScattRtDriver::notify_update(const RtAtmosphere& atm)
   int stype = atm.ground()->spurr_brdf_type();
   if(stype != surface_type()) {
     initialize_brdf(stype);
+    set_number_surface_wfs();
   }
 }
 
@@ -242,9 +243,18 @@ void MultiScattRtDriver::initialize_rt(int nstream, int nmoment,
   layer_jac_flag = true;
   lincontrol.ts_layer_vary_flag(layer_jac_flag);
 
-  // Needs to match the number set in the BRDF structure
-  lincontrol.ts_n_surface_wfs(
-      brdf_interface()->brdf_linsup_inputs_base().bs_n_surface_wfs());
+  set_number_surface_wfs();
+}
+
+/// The number of surface weighting functions needs to match the number set
+/// in the BRDF structure
+void MultiScattRtDriver::set_number_surface_wfs()
+{
+  rt_interface()
+      ->fixed_lininputs_base()
+      .fixed_lincontrol_base()
+      .ts_n_surface_wfs(
+          brdf_interface()->brdf_linsup_inputs_base().bs_n_surface_wfs());
 }
 
 /// Set up/reset sphericity mode which may be affected by
@@ -548,6 +558,9 @@ void MultiScattRtDriver::setup_optical_inputs(
     const blitz::Array<double, 1>& od, const blitz::Array<double, 1>& ssa,
     const blitz::Array<double, 3>& pf)
 {
+  check_optical_inputs(
+      od, ssa, pf,
+      rt_interface()->fixed_inputs_base().fixed_control_base().ts_nlayers(), 1);
 
   // Ranges for copying inputs to method
   Range rlay(0, od.extent(firstDim) - 1);
@@ -592,6 +605,7 @@ void MultiScattRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
                                              const ArrayAd<double, 3>& pf,
                                              bool do_surface_linearization)
 {
+  check_linear_inputs(od, ssa, pf);
 
   // This driver runs LIDORT or VLIDORT, so the messages don't name one
   if(od.number_variable() > rt_pars_->max_atmoswfs()) {

@@ -544,15 +544,14 @@ void TwostreamRtDriver::setup_thermal_inputs(
   Range rlev(0, atmosphere_bb.extent(firstDim) - 1);
   Array<double, 1> thermal_bb_input(twostream_interface_->thermal_bb_input());
   thermal_bb_input(rlev) = atmosphere_bb;
-
-  // Copy emissivity from the BRDF module, assumes that the brdf_interface setup has been run
-  twostream_interface_->emissivity(brdf_interface()->emissivity());
 }
 
 void TwostreamRtDriver::setup_optical_inputs(const blitz::Array<double, 1>& od,
                                              const blitz::Array<double, 1>& ssa,
                                              const blitz::Array<double, 3>& pf)
 {
+  check_optical_inputs(od, ssa, pf, twostream_interface_->nlayers(), 3);
+
   // Ranges for copying inputs to method
   Range rlay(0, od.extent(firstDim) - 1);
 
@@ -589,6 +588,8 @@ void TwostreamRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
                                             const ArrayAd<double, 3>& pf,
                                             bool do_surface_linearization)
 {
+  check_linear_inputs(od, ssa, pf);
+
   // Number of profile weighting functions in layer n
   int natm_jac = od.number_variable();
 
@@ -651,6 +652,11 @@ void TwostreamRtDriver::setup_linear_inputs(const ArrayAd<double, 1>& od,
 
 void TwostreamRtDriver::calculate_rt() const
 {
+  // The BRDF module's emissivity, copied here because the surface may be set
+  // up before or after the thermal inputs. (ls_emissivity is shared.)
+  if(do_thermal_emission)
+    twostream_interface_->emissivity(brdf_interface()->emissivity());
+
   twostream_interface_->run();
 
   //  Exception handling
@@ -686,8 +692,8 @@ const Array<double, 1> TwostreamRtDriver::get_intensity() const
 
 void TwostreamRtDriver::copy_jacobians(
     blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param,
-    [[maybe_unused]] Array<double, 1>& jac_surf_temp,
-    [[maybe_unused]] blitz::Array<double, 2>& jac_atm_temp) const
+    Array<double, 1>& jac_surf_temp,
+    blitz::Array<double, 2>& jac_atm_temp) const
 {
   // Copy out jacobian values
   Range ra(Range::all());
@@ -704,7 +710,45 @@ void TwostreamRtDriver::copy_jacobians(
   jac_surf_param.resize(jac_surf_param_interface.rows(), 1);
   jac_surf_param(ra, 0) = jac_surf_param_interface;
 
-  // jac_surf_temp, jac_atm_temp not available yet
+  // Blackbody Jacobians. 2stream doesn't provide them, but its radiance is
+  // linear in the blackbody inputs (with a constant, the solar part), so
+  // evaluate it for unit blackbody inputs without the other weighting
+  // functions, then restore the inputs and outputs, as FirstOrderDriver does.
+  if(do_thermal_emission) {
+    const int nlay = twostream_interface_->nlayers();
+    Range rlev(0, nlay);
+    Array<double, 1> bb_input(twostream_interface_->thermal_bb_input());
+    const Array<double, 1> bb_save(bb_input(rlev).copy());
+    const double surfbb_save = twostream_interface_->surfbb();
+    const bool prof_save = twostream_interface_->do_profile_wfs();
+    const bool surf_save = twostream_interface_->do_surface_wfs();
+    twostream_interface_->do_profile_wfs(false);
+    twostream_interface_->do_surface_wfs(false);
+    auto run = [&]() {
+      calculate_rt();
+      return twostream_interface_->intensity_toa()(0);
+    };
+
+    bb_input(rlev) = 0.0;
+    twostream_interface_->surfbb(0.0);
+    const double solar = do_solar_sources ? run() : 0.0;
+    twostream_interface_->surfbb(1.0);
+    jac_surf_temp.resize(1);
+    jac_surf_temp(0) = run() - solar;
+    twostream_interface_->surfbb(0.0);
+    jac_atm_temp.resize(nlay + 1, 1);
+    for(int lev = 0; lev <= nlay; ++lev) {
+      bb_input(rlev) = 0.0;
+      bb_input(lev) = 1.0;
+      jac_atm_temp(lev, 0) = run() - solar;
+    }
+
+    bb_input(rlev) = bb_save;
+    twostream_interface_->surfbb(surfbb_save);
+    twostream_interface_->do_profile_wfs(prof_save);
+    twostream_interface_->do_surface_wfs(surf_save);
+    calculate_rt();
+  }
 }
 
 void TwostreamRtDriver::notify_update(const RtAtmosphere& atm)

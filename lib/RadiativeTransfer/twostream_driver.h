@@ -120,7 +120,7 @@ public:
   }
 
   bool do_full_quadrature() const { return do_fullquadrature_; };
-  int surface_type() const { return surface_type_; }
+  int surface_type() const override { return surface_type_; }
 protected:
   void initialize_rt();
 

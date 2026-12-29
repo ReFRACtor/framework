@@ -66,10 +66,19 @@ Spectrum ForwardModelWithCloudHandling::radiance(int sensor_index,
   Logger::info() << "Computing Forward Model Cloudy Radiances: Sensor index"
                  << (sensor_index + 1) << "\n";
   set_do_cloud(true);
-  Spectrum rcloud = fmodel_->radiance(sensor_index, skip_jacobian);
-  notify_spectrum_update(rcloud, "cloud", sensor_index);
+  // Back to the clear state, also when the cloudy calculation throws
+  Spectrum rcloud = [&] {
+    try {
+      Spectrum r = fmodel_->radiance(sensor_index, skip_jacobian);
+      notify_spectrum_update(r, "cloud", sensor_index);
+      set_do_cloud(false);
+      return r;
+    } catch(...) {
+      set_do_cloud(false);
+      throw;
+    }
+  }();
   auto dcloud = rcloud.spectral_range().data_ad();
-  set_do_cloud(false);
 
   ArrayAd<double, 1> dcfrac(
       dclear.rows(),

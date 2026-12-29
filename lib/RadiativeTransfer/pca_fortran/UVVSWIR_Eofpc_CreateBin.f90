@@ -315,6 +315,15 @@ subroutine create_bin_UVVSWIR_V5 &
                 ENDDO
         ENDIF
 
+!  The number of bins depends on the data. The caller has room for (and uses)
+!  bins 0 to NBIN-1, so mark that there are too many, by NCNT(0) = -1
+
+        IF (IGBIN.gt.NBIN-1) THEN
+                NCNT = 0
+                NCNT(0) = -1
+                RETURN
+        ENDIF
+
 !  Get indices to backmap wavelengths to locations in bins
 
           NCNT_G(IGBIN) = NCNT_G(IGBIN)+1
@@ -1174,7 +1183,8 @@ subroutine create_bin_UVVSWIR_V3 &
 !    LAST BIN ONLY
       
       K = NBIN_OLD-1 ; iterating = .false.
-      if ( NCNT_OLD(K) .lt. THRESH_COUNT ) THEN
+!    The first bin has none below it to go into, however few points it has
+      if ( K .gt. 0 .and. NCNT_OLD(K) .lt. THRESH_COUNT ) THEN
         ITERATING = .true.
         NBIN_NEW = NBIN_OLD - 1
         NCNT_NEW(0:K-2) = NCNT_OLD(0:K-2)

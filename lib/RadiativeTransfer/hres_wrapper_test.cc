@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE(forwards_to_the_wrapped_rt)
   ArrayAd<double, 1> stj2(lidort_rt->stokes_and_jacobian_single_wn(wn, 0));
   BOOST_CHECK(all(stj.value() == stj2.value()));
   BOOST_CHECK(all(stj.jacobian() == stj2.jacobian()));
-  check_snapshot_ad("stokes_and_jacobian", stj);
+  check_snapshot_ad("stokes_and_jacobian", stj, 1e-10, rt_jacobian_tol);
   // The class built by the serialization has no wrapped RT until it is read
   if(have_serialize_supported()) {
     boost::shared_ptr<HresWrapper> wp =

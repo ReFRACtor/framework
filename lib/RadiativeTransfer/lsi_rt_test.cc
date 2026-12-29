@@ -206,7 +206,7 @@ BOOST_AUTO_TEST_CASE(err_est_quick)
   HdfFile config(test_data_dir() + "lua/example_static_input.h5");
   LsiRt rt(low_rt, high_rt, config);
   ArrayAd<double, 2> err_est = rt.correction_only(quick_a_band_wn(), 0);
-  check_snapshot_ad("err_est", err_est);
+  check_snapshot_ad("err_est", err_est, 1e-10, rt_jacobian_tol);
 }
 
 BOOST_AUTO_TEST_CASE(err_est_jac_quick)
@@ -221,7 +221,7 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   // 11 wavenumbers 0.01 cm^-1 apart, as the long case
   Array<double, 1> wn_arr(wn_grid(13145.0, 13145.1, 0.01));
   ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
-  check_snapshot_ad("err_est", err_est);
+  check_snapshot_ad("err_est", err_est, 1e-10, rt_jacobian_tol);
   Array<double, 2> e0(err_est.value().copy());
   Array<double, 3> jac = err_est.jacobian().copy();
   // A few state elements instead of all 47: the parts of the atmosphere
@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE(stokes_and_jacobian_quick)
   LsiRt rt(low_rt, high_rt, config);
   ArrayAd<double, 1> refl =
       rt.reflectance(quick_a_band_wn(), 0).spectral_range().data_ad();
-  check_snapshot_ad("reflectance", refl);
+  check_snapshot_ad("reflectance", refl, 1e-10, rt_jacobian_tol);
   // The same value as without the Jacobian
   REFRACTOR_CHECK_SNAPSHOT("lsi_rt/stokes_quick/reflectance", refl.value());
 }
@@ -285,7 +285,7 @@ BOOST_AUTO_TEST_CASE(lsi_run_twice_quick)
       config_rt->reflectance(spec_domain, 0).spectral_range().data_ad();
   BOOST_CHECK_MATRIX_CLOSE(refl.jacobian(), refl2.jacobian());
   BOOST_CHECK_MATRIX_CLOSE(refl.value(), refl2.value());
-  check_snapshot_ad("reflectance", refl);
+  check_snapshot_ad("reflectance", refl, 1e-10, rt_jacobian_tol);
 }
 
 // Origin: plan FT9 step 4d
@@ -406,6 +406,26 @@ BOOST_AUTO_TEST_CASE(aerosol_needs_to_be_optical)
   CHECK_THROW_EXCEPTION_CONTAINS(
       rt.correction_only(wn, 0),
       "Failed to convert aerosol class to AerosolOptical");
+}
+
+// Origin: review pass 1, R18 (bug 248)
+BOOST_AUTO_TEST_CASE(results_are_copies)
+{
+  // The arrays returned used to be the object's own, so a later call
+  // changed an earlier result
+  HdfFile c(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, c);
+  Array<double, 1> wn(2), wn2(2);
+  wn = 12929.94, 12930.30;
+  wn2 = 12950.0, 12951.0;
+  const Array<double, 2> s(rt.stokes(wn, 0));
+  const Array<double, 2> s_before(s.copy());
+  const ArrayAd<double, 2> j(rt.stokes_and_jacobian(wn, 0));
+  const Array<double, 2> j_before(j.value().copy());
+  rt.stokes(wn2, 0);
+  rt.stokes_and_jacobian(wn2, 0);
+  BOOST_CHECK_MATRIX_CLOSE(s, s_before);
+  BOOST_CHECK_MATRIX_CLOSE(j.value(), j_before);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

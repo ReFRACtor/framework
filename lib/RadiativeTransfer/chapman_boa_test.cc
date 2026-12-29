@@ -181,8 +181,6 @@ BOOST_AUTO_TEST_CASE(print_and_serialize)
   os << boa;
   BOOST_CHECK_EQUAL(os.str(), "ChapmanBOA");
   REFRACTOR_CHECK_SNAPSHOT("chapman_factors", value(boa.chapman_factors()));
-  if(!have_serialize_supported())
-    return;
   // Writing and reading back also uses the default constructor
   boost::shared_ptr<ChapmanBOA> bp = boost::make_shared<ChapmanBOA>(boa);
   boost::shared_ptr<ChapmanBOA> br =

@@ -10,29 +10,30 @@
 #include "derivative_test_support.h"
 #include "state_mapping_log.h"
 #include "observer_count_test_support.h"
+#include <map>
+#include <string>
 
 using namespace FullPhysics;
 using namespace blitz;
 
-class PrintSpectrum : public Observer<boost::shared_ptr<NamedSpectrum>> {
+// The last spectrum of each name.
+class LastSpectra : public Observer<boost::shared_ptr<NamedSpectrum>> {
 public:
   void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
   {
-    std::cerr << S->name() << ": " << S->spectral_range().data() << "\n";
+    spectrum[S->name()].reference(S->spectral_range().data().copy());
   };
+  std::map<std::string, Array<double, 1>> spectrum;
 };
 
 BOOST_FIXTURE_TEST_SUITE(forward_model_with_cloud_handling, GlobalFixture)
 
-BOOST_AUTO_TEST_CASE(basic)
+namespace {
+// LIDORT's settings. An archive doesn't have them (planned for Phase FD), so
+// they are set again after each load.
+void set_lidort_options(const LidortRt& Rt)
 {
-  auto underlying_fm = serialize_read<StandardForwardModel>(
-      test_data_dir() + "in/forward_model/omi_underlying_forward_model.xml");
-  // We don't save these values, should perhaps change the serialized
-  // data
-  auto rt = boost::dynamic_pointer_cast<LidortRt>(
-      underlying_fm->radiative_transfer());
-  auto lid_interface = rt->rt_driver()->lidort_interface();
+  auto lid_interface = Rt.rt_driver()->lidort_interface();
   lid_interface->lidort_modin().mbool().ts_do_focorr(true);
   lid_interface->lidort_modin().mbool().ts_do_focorr_nadir(true);
   lid_interface->lidort_modin().mbool().ts_do_focorr_outgoing(false);
@@ -42,6 +43,17 @@ BOOST_AUTO_TEST_CASE(basic)
   lid_interface->lidort_modin().mchapman().ts_earth_radius(6371.0);
   lid_interface->lidort_fixin().cont().ts_nstreams(2);
   lid_interface->lidort_modin().mcont().ts_nmoments_input(2);
+}
+
+// OMI's forward model, whose pressure and ground have a cloudy state.
+boost::shared_ptr<ForwardModelWithCloudHandling>
+omi_forward_model(const std::string& Test_data_dir)
+{
+  auto underlying_fm = serialize_read<StandardForwardModel>(
+      Test_data_dir + "in/forward_model/omi_underlying_forward_model.xml");
+  auto rt = boost::dynamic_pointer_cast<LidortRt>(
+      underlying_fm->radiative_transfer());
+  set_lidort_options(*rt);
 
   std::vector<boost::shared_ptr<GenericObjectWithCloudHandling>>
       cloud_handling_vector;
@@ -51,19 +63,29 @@ BOOST_AUTO_TEST_CASE(basic)
           atm->pressure_ptr()));
   cloud_handling_vector.emplace_back(
       boost::dynamic_pointer_cast<GroundWithCloudHandling>(atm->ground()));
-  ForwardModelWithCloudHandling fm(
+  return boost::make_shared<ForwardModelWithCloudHandling>(
       underlying_fm,
       boost::make_shared<CloudFractionFromState>(0.35332658886909485),
       cloud_handling_vector);
-  PrintSpectrum pspec;
-  fm.add_observer(pspec);
-  Spectrum rcfrac = fm.radiance(0, true);
+}
 }
 
-BOOST_AUTO_TEST_CASE(serialization)
+BOOST_AUTO_TEST_CASE(basic)
 {
-  if(!have_serialize_supported())
-    return;
+  auto fmp = omi_forward_model(test_data_dir());
+  ForwardModelWithCloudHandling& fm = *fmp;
+  LastSpectra last;
+  fm.add_observer(last);
+  Array<double, 1> r(fm.radiance(0, true).spectral_range().data().copy());
+  BOOST_REQUIRE(last.spectrum.contains("clear") &&
+                last.spectrum.contains("cloud"));
+  const Array<double, 1>& clear = last.spectrum["clear"];
+  const Array<double, 1>& cloud = last.spectrum["cloud"];
+  BOOST_CHECK(min(clear) > 0);
+  BOOST_CHECK(max(abs(cloud - clear)) > 0.01 * max(clear));
+  Array<double, 1> expect(0.35332658886909485 * cloud +
+                          (1 - 0.35332658886909485) * clear);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r, expect, 1e-12 * max(expect));
 }
 
 // Origin: plan FT4, triage A7. The clear and cloudy combination and its
@@ -195,6 +217,31 @@ BOOST_AUTO_TEST_CASE(clear_and_cloudy)
       "ForwardModelWithCloudHandling");
 }
 
+// Origin: review pass 1, R20
+BOOST_AUTO_TEST_CASE(clear_after_an_exception)
+{
+  // A failure of the cloudy calculation used to leave the parts cloudy, so
+  // the next clear radiance was wrong
+  class ThrowOnCloud : public Observer<boost::shared_ptr<NamedSpectrum>> {
+  public:
+    void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
+    {
+      if(S->name() == "cloud")
+        throw Exception("no cloud");
+    }
+  };
+  CloudFmCase c;
+  const Array<double, 1> expect(
+      c.fm.radiance(0, true).spectral_range().data().copy());
+  ThrowOnCloud t;
+  c.fm.add_observer(t);
+  CHECK_THROW_EXCEPTION_CONTAINS(c.fm.radiance(0, true), "no cloud");
+  c.fm.remove_observer(t);
+  BOOST_CHECK(!c.sw->do_cloud());
+  BOOST_CHECK_MATRIX_CLOSE(c.fm.radiance(0, true).spectral_range().data(),
+                           expect);
+}
+
 BOOST_AUTO_TEST_CASE(delegation)
 {
   CloudFmCase c;
@@ -264,6 +311,26 @@ BOOST_AUTO_TEST_CASE(cloud_fraction_base)
   BOOST_CHECK_EQUAL(cf.cloud_fraction().value(), 0.25);
   std::string p = base_print<CloudFraction>(cf);
   BOOST_CHECK(p.find("Cloud Fraction: ") == 0);
+}
+
+// Origin: review pass 1, found by its T9: loading aborted, because the Raman
+// effect used the pressure before it was read
+BOOST_AUTO_TEST_CASE(serialization)
+{
+  auto fm = omi_forward_model(test_data_dir());
+  Array<double, 1> r(fm->radiance(0, true).spectral_range().data().copy());
+  auto fmr = boost::dynamic_pointer_cast<ForwardModelWithCloudHandling>(
+      serialize_read_binary(serialize_write_binary(fm)));
+  BOOST_REQUIRE(fmr);
+  auto fm_under = boost::dynamic_pointer_cast<StandardForwardModel>(
+      fmr->underlying_forward_model());
+  BOOST_REQUIRE(fm_under);
+  auto rt =
+      boost::dynamic_pointer_cast<LidortRt>(fm_under->radiative_transfer());
+  BOOST_REQUIRE(rt);
+  set_lidort_options(*rt);
+  Array<double, 1> r2(fmr->radiance(0, true).spectral_range().data().copy());
+  BOOST_CHECK_MATRIX_CLOSE_TOL(r2, r, 1e-12 * max(r));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

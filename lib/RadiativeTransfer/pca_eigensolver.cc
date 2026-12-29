@@ -1,3 +1,4 @@
+#include <cmath>
 // PCA using Eigenproblem methods
 
 #include "pca_eigensolver.h"
@@ -263,6 +264,30 @@ void PCAEigenSolverGeneric::solve(
     num_packed += gridded_data[static_cast<std::size_t>(ivar)].rows();
   }
 
+  if(num_eofs < 1 || num_eofs > num_packed) {
+    Exception err;
+    err << "PCAEigenSolverGeneric: the number of EOFs " << num_eofs
+        << " is outside 1 to " << num_packed
+        << ", the number of values at each point";
+    throw err;
+  }
+
+  // The logarithm of the data is taken
+  for(int ivar = 0; ivar < num_vars; ivar++) {
+    const Array<double, 2>& data = gridded_data[static_cast<std::size_t>(ivar)];
+    for(int i = 0; i < data.rows(); ++i)
+      for(int j = 0; j < data.cols(); ++j)
+        if(!(data(i, j) > 0) || !std::isfinite(data(i, j))) {
+          Exception err;
+          err << "PCAEigenSolverGeneric: the value " << data(i, j)
+              << " of the variable at index " << ivar << ", layer " << i
+              << ", point " << j
+              << " is not greater than zero and finite (the PCA is of the "
+                 "logarithms)";
+          throw err;
+        }
+  }
+
   // 1. Get & process data
   // ==================
   Array<double, 2> packed_data(num_packed, num_points, ColumnMajorArray<2>());
@@ -323,7 +348,8 @@ void PCAEigenSolverGeneric::solve(
   // Solve eigenproblem using PCA_ASYMTX
   int ier = 999;
   int num_packed2 = 2 * num_packed;
-  while(ier > 0 && not asymtx_failure) {
+  // A tolerance of 1 or more accepts anything, so stop there
+  while(ier > 0 && not asymtx_failure && tol < 1) {
     pca_asymtx(eigenmat.dataFirst(), &num_packed, &num_packed, &num_packed,
                &num_packed2, &tol, evec.dataFirst(), ksq.dataFirst(), &ier,
                wk.dataFirst(), &message_len, asymtx_message.dataFirst(),
@@ -410,7 +436,11 @@ void PCAEigenSolverGeneric::solve(
     // Final normalization of EOFs and PCs
     if(num_points > 1) {
       eofs_packed(aa, all) = eofs_packed(aa, all) * stdv;
-      prin_comps_(aa, all) = prin_comps_(aa, all) / stdv;
+      // No variance, e.g. data that is the same at every point: no part
+      if(stdv > 0)
+        prin_comps_(aa, all) = prin_comps_(aa, all) / stdv;
+      else
+        prin_comps_(aa, all) = 0;
     }
   }
 

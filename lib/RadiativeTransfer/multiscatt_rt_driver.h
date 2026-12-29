@@ -27,7 +27,7 @@ public:
 
   virtual int number_moment() const;
   virtual int number_stream() const;
-  virtual int surface_type() const { return surface_type_; }
+  int surface_type() const override { return surface_type_; }
   virtual bool do_multi_scatt_only() const { return do_multi_scatt_only_; }
   virtual bool do_thermal_scattering() const;
   virtual bool pure_nadir() const { return pure_nadir_; }
@@ -76,6 +76,7 @@ protected:
   virtual void initialize_interface(int nstream, int nmoment) = 0;
 
   virtual void initialize_brdf(int surface_type);
+  void set_number_surface_wfs();
   virtual void initialize_rt(int nstream, int nmoment, bool do_solar_sources,
                              bool do_thermal_emission,
                              bool do_thermal_scattering);

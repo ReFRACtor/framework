@@ -182,8 +182,13 @@ void VLidortRtDriver::setup_phase_function(const blitz::Array<double, 3>& pf)
     // de-Rooij coefficients (e.g. a scalar-only atmosphere provides just the
     // phase function moment). Skip any element it does not provide; those
     // greek slots stay zero.
-    if(rk >= n_avail)
+    // A call before may have had more moments or elements
+    if(pf.rows() <= number_moment())
+      greekmat(Range(pf.rows(), number_moment()), rlay, gk) = 0;
+    if(rk >= n_avail) {
+      greekmat(rmom, rlay, gk) = 0;
       continue;
+    }
     Array<double, 2> src(pf(rmom, rlay, rk));
     if(gk == 0)
       // (1,1) element: floor small/zero values so VLIDORT does not choke,
@@ -243,9 +248,10 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
   int n_avail = pf.value().extent(thirdDim);
 
   if(pf.is_constant()) {
+    Range rmom_all(0, std::max(pf.rows() - 1, number_moment()));
     int n_entries = num_greek_entries(nstokes_);
     for(int k = 0; k < n_entries; ++k)
-      l_greekmat(rjac, rmom, rlay, greek_slot[k]) = 0.0;
+      l_greekmat(rjac, rmom_all, rlay, greek_slot[k]) = 0.0;
     return;
   }
 
@@ -253,8 +259,12 @@ void VLidortRtDriver::setup_linear_phase_function(const ArrayAd<double, 3>& pf)
   for(int k = 0; k < n_entries; ++k) {
     int gk = greek_slot[k];
     int rk = derooij_elem[k];
-    if(rk >= n_avail)
+    if(pf.rows() <= number_moment())
+      l_greekmat(rjac, Range(pf.rows(), number_moment()), rlay, gk) = 0;
+    if(rk >= n_avail) {
+      l_greekmat(rjac, rmom, rlay, gk) = 0;
       continue;
+    }
 
     Array<double, 2> pf_val(pf.value()(rall, rall, rk));
     // Floor the (1,1) element consistently with setup_phase_function so the

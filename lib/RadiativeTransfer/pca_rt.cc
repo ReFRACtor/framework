@@ -1,9 +1,9 @@
 #include "pca_rt.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
-#include <boost/lexical_cast.hpp>
 #include <fstream>
 #include "optical_properties_wrt_rt.h"
+#include <string>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -99,9 +99,8 @@ void PCARt::compute_bins(const SpectralDomain& Spec_domain,
                          int Spec_index) const
 {
 
-  boost::optional<std::string> progress_message(
-      "Optical Properties: Channel " +
-      boost::lexical_cast<std::string>(Spec_index + 1));
+  boost::optional<std::string> progress_message("Optical Properties: Channel " +
+                                                std::to_string(Spec_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
@@ -388,8 +387,8 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
 
   std::vector<blitz::Array<int, 1>> bins = pca_bin->bin_indexes();
 
-  boost::optional<std::string> progress_message(
-      "PCA RT: Channel " + boost::lexical_cast<std::string>(Spec_index + 1));
+  boost::optional<std::string> progress_message("PCA RT: Channel " +
+                                                std::to_string(Spec_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
@@ -547,9 +546,8 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
 
   std::vector<blitz::Array<int, 1>> bins = pca_bin->bin_indexes();
 
-  boost::optional<std::string> progress_message(
-      "PCA RT + Jacobian: Channel " +
-      boost::lexical_cast<std::string>(Spec_index + 1));
+  boost::optional<std::string> progress_message("PCA RT + Jacobian: Channel " +
+                                                std::to_string(Spec_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 

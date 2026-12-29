@@ -93,7 +93,9 @@ target_sources(refractor_test_objects PRIVATE
     pca_rt_test.cc
     radiative_transfer_test.cc
     raman_sioris_test.cc
+    reused_rt_test.cc
     ross_li_driver_test.cc
+    spurr_brdf_driver_test.cc
     spurr_failure_message_test.cc
     spurr_interface_types_test.cc
     spurr_rt_driver_test.cc
