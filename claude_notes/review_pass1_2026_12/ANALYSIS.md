@@ -96,7 +96,11 @@ P10's registry. *Phase FD's rows:* S11(a), I14(a), I5(b), DF3, B3, B8, R21 (DR16
 *FB:* DC4's leak and error status. *Lua:* R22. *Advised against by the verifier or only if cheap:* S10(b), (c), DC10, DC11's unit, `subobject_list`, DF2b,
 the rest of DF13. A5: measured in FD5.
 
-**Still to run in this pass:** the wide clang-tidy probe over sources and headers (report only), when the machine is free. The plan's boundary probes
+**The wide clang-tidy probe** (2026-12-29, report only; `lib/` without the tests and Lua, sources and headers; the analyzer, `cert`, all of
+`bugprone`, and parts of `misc`, `cppcoreguidelines` and `portability`): 1407 findings, about nine in ten of them style. The 60 or so that could be bugs were
+read in the code and none is: the "garbage value" in `AbscoAer` is set whenever it is used, the calls of virtual functions in
+constructors mean the class's own, the public destructors that aren't virtual belong to classes held by `shared_ptr`, and the self-assignments copy
+first. As in geocal's pass, it found no bug. The plan's boundary probes
 (locale, sizes, half-built copies, damaged archives, names with blanks) were made by the readers of S, A and I; what they left goes to FB.
 
 ## 4. Decisions for the maintainer, each with a default

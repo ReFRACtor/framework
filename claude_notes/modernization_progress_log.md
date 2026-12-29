@@ -3485,3 +3485,22 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **On the final tree** every configuration passes its clean build and tests, but for the canary (Boost 1.93's archive number
   only). Coverage `coverage_f1_end_2026-12-27.md`. `REFRACTOR_STD_STACKTRACE=OFF` builds and passes the exception tests.
   `PIP_DEVELOP_MODE=ON` was run through CMake for the first time and works; so does going back to OFF.
+
+## 2026-12-29: review pass 1, the fixes checked and the backports
+
+* **Configurations** (clean builds, the tree of the batches): Release, OSS, minimums, asan and the style checks pass. Lua and
+  multi-view failed in tests only: the Lua configurations calculate the CO2 a priori with the new `frac_year`, the saved ones
+  keep the old values (compared to 2e-5 now), and two new Python tests used wavenumbers the reduced ABSCO tables don't have.
+  A test meant for every configuration has its wavenumbers in 13139.14 to 13149.13 cm^-1, with the ILS narrowed.
+* **Bug 319** was behind the three tests that jumped for a state moved by 4 ulp. The maintainer ruled the nearest row
+  (2026-12-29). After it a move of 4e-16 in the dispersion changes the radiances by 8e-12, before by 1e-4.
+* **Boost's templated test cases** (`BOOST_AUTO_TEST_CASE_TEMPLATE`) break the ctest list of suites
+  (`unit/test_all_list`): write a template function and a plain case that calls it.
+* **The approved backports are on `maintain_1.12`**, `2320e65c` and `bf3bc023`, not pushed. 235 of 235 tests pass. 20 of the 25
+  new cases fail without the fixes; the other five guard what was right. On that branch `test_all` loads the *installed*
+  library: `ninja install` before running it.
+* **The review of the backports** (Fable, read only) found the port right and one gap, on both branches: `NLLSSolverGSL` called a
+  rejected first step `SUCCESS` when the tolerance was larger than the step. Fixed, with a test. Left on 1.12:
+  `PythonFpLogger` raises for a message that isn't UTF-8, and the GSL solvers leak their workspace when the forward model throws.
+  Left on both: `AbscoHdf` takes a table whose `Broadener_Index` has two entries as one without a broadener.
+* The 12 build directories, environments and the source copy of 1.12 are deleted (the maintainer approved it, for when the backports were done).
