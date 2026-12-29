@@ -791,6 +791,18 @@ BOOST_AUTO_TEST_CASE(no_step_accepted)
   BOOST_CHECK_EQUAL(solver.cost_at_accepted_points().back(), 0.5);
 }
 
+// The last step tried is short because the trust region is, which says
+// nothing about a minimum, also when the tolerance is larger than it.
+// Origin: review of the 1.12 backports of review pass 1, I19
+BOOST_AUTO_TEST_CASE(no_step_accepted_loose_tolerance)
+{
+  boost::shared_ptr<FunctionProblem> p = wrong_jacobian();
+  NLLSSolverGSL solver(p, 100, 1e-2, 1e-2);
+  solver.solve();
+  BOOST_CHECK_EQUAL(solver.status_str(), std::string("STALLED"));
+  BOOST_CHECK_EQUAL(p->parameters()(0), 0.0);
+}
+
 // A start at the solution is a success, though no step can improve it
 // Origin: review pass 1 of 2026-12, I19
 BOOST_AUTO_TEST_CASE(start_at_solution)

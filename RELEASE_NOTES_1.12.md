@@ -49,9 +49,10 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   a loaded `AbsorberXSec` didn't notice changes of the state (238). Old files work.
 * `LsiRt::stokes` and `stokes_and_jacobian` return copies. A later call changed an earlier result (248).
 * `SpectralWindowRange::spectral_bound` leaves out the microwindows of 0 to 0 that only fill the array. They made the
-  lower bound 0.
-* `NLLSSolverLM` and `NLLSSolverGSLSM` report `STALLED`, no longer `SUCCESS`, when no step from the starting point
-  reduces the cost and the gradient isn't small. `NLLSSolverGSL` leaves the problem at the last accepted point.
+  lower bound 0. Results can change where the bound is used: the creators give it to `LRadRt` and to the scaling of ABSCO tables.
+* `NLLSSolverLM`, `NLLSSolverGSL` and `NLLSSolverGSLSM` report `STALLED`, no longer `SUCCESS`, when no step from the
+  starting point reduces the cost and the gradient isn't small. The two GSL solvers leave the problem at the last
+  accepted point, and `NLLSSolverGSL` stops when the problem reports an error.
 
 ### Errors where there was none, or a crash
 
@@ -77,9 +78,11 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
 * `Cloud3dEffect` in a state vector threw for a spectrum that has no Jacobian yet; it now gives it one (228).
 * `NLLSSolverLM` stops on a cost that isn't finite; it never returned (101).
 * `NLLSSolverLM` and `NLLSSolverGSLSM` try a shorter step when the residual is a NaN at the point tried. The first never
-  returned, the second accepted the point and reported `SUCCESS`. A NaN at the start is `ERROR`.
+  returned, the second accepted the point and reported `SUCCESS`. A NaN at the start, in the residual or the Jacobian, is
+  `ERROR` in all three solvers, and so is a failure to start the GSL solvers (it was `UNTRIED`).
 * Reading a scalar with `HdfFile::read_field<T>(name)` throws unless the dataset has one element; a larger one was
   written over what is behind the value in memory.
+  This includes a string, also through Lua, which gave the first element.
 * `StateMappingGaussian` throws unless it has 3, 5, 7 ... coefficients.
 * Removing a `GroundCoxmunkPlusLambertian` from its state vector read out of bounds.
 * A LIDORT or VLIDORT failure's exception has the reason (96).

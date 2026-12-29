@@ -140,7 +140,11 @@ void NLLSSolverGSL::solve()
         gsl_status_conv = gsl_multifit_fdfsolver_test(s, 1.0e-4, 1.0e-4, 1.0e-4, &info);
         //
         gsl_status_conv = gsl_multifit_test_delta(s->dx, s->x, Dx_tol_abs, Dx_tol_rel);
-        if( gsl_status_conv == GSL_CONTINUE )
+        // No step from the starting point reduced the cost function. The last
+        // one tried is short because the trust region is, which says nothing
+        // about a minimum, so here the gradient decides.
+        if(gsl_status_conv == GSL_CONTINUE ||
+           (num_step == 1 && gsl_status == GSL_ENOPROG))
           gsl_status_conv = gsl_multifit_test_gradient(s->g, G_tol);
 
         if( gsl_status_conv == GSL_SUCCESS ) {
@@ -155,7 +159,8 @@ void NLLSSolverGSL::solve()
 
         if( verbose ) print_state(num_step, s, gsl_status_conv);
 
-      } while (gsl_status_conv == GSL_CONTINUE && P->num_cost_evaluations() < max_cost_f_calls);
+      } while (gsl_status_conv == GSL_CONTINUE && P->num_cost_evaluations() < max_cost_f_calls
+               && P->message() == NLLSProblem::NONE);
       set_problem_to(gsl_multifit_fdfsolver_position(s), *P);
     } else
       stat = ERROR;
