@@ -111,8 +111,8 @@ Companion documents:
   writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves
   the default environment to Boost 1.93 regenerates them (`env_update_third_party_checks.md`).
 
-**Next** (from §4): the maintainer's review of F1; review pass 1; Phase FD (FD0's sample first; the last backport batch
-before it); then F2.
+**Next** (from §4): the maintainer's review of F1; review pass 1; Phase FD (FD0's sample first; no last backport
+batch, ruled 2026-12-28: bugs 66, 84, 106 and 211 stay out of `maintain_1.12`); then F2.
 
 **The record of the end of F0 (2026-12-12), kept.**
 
@@ -4365,7 +4365,7 @@ Use the conda `libblitz` (the supplement already does). `thirdparty/blitz/blitz-
 | F4 | A `BUILD_PYTHON_BINDING=OFF` configuration for the broken window, and no `develop_2_0` builds in the docker CI until F5 |
 | F5 | `nanobind` added (no `mdspan` package, §7); `swig` removed (`doxygen` stays: the docstrings are generated from it at build time); the install target removes `refractor/framework_swig` and the stale files under `site-packages/refractor/`; the recipe's `RefractorTargets.cmake` `sed` checked against the new exported targets |
 | F1 | The recipe and `build_conda*.txt`: `-DREFRACTOR_INSTALL_SDK=ON` if the default is ever not enough; the `sed` on `$PREFIX/cmake/RefractorTargets.cmake` **has to go**: the file is in `lib/cmake/Refractor` since F1 step 9a (2026-12-26) and has no absolute path, so the `sed` would stop the recipe on a missing file (check by building the package and running `test/sdk_consumer/run.sh` against it) |
-| F1 | The recipe's `scripts/activate.sh` and `deactivate.sh`: `REFRACTOR_INPUT_PATH` and `REFRACTOR_TEMPLATE_PATH` **have to go**. The data is in the package since F1 step 13 (2026-12-26) and the variable overrides that, so the old setting would name a directory that isn't there |
+| F1 | The recipe's `scripts/activate.sh` and `deactivate.sh`: `REFRACTOR_INPUT_PATH` and `REFRACTOR_TEMPLATE_PATH` **have to go**. The data is in the package since F1 step 13 (2026-12-26) and the variable overrides that, so the old setting would name a directory that isn't there. The supplement's `Makefile` line 1708 (`set_env_vars.py`) sets `REFRACTOR_INPUT_PATH` too and changes with them (found 2026-12-28) |
 | F5 | `scikit-build-core` added to `linux/pixi.toml` and the recipe's host requirements. The recipe keeps a CMake build directory, because it runs the C++ unit tests (§0); the Python package is then installed from that directory by `cmake --install` (decided from the skeleton's P10, 2026-11-23: `pip install` reusing the directory reconfigures and rebuilds it; F5 step 6a), which writes the `dist-info` itself. The conda package contains the SDK either way, inside the Python package (§16.3), so the recipe has no `include/`, `cmake/` or `lib/librefractor.so` to list. `setup_fp_env.sh`, `extra_for_setup` and the activate and deactivate scripts are deleted |
 | F7 | The wheel target (§16.5): `auditwheel` and `patchelf` added to `linux/pixi.toml`; a Makefile target that runs framework's `script/build_wheel.sh` and one that runs the bare-container test, beside `install-refractor-framework`. While both forms exist the conda `refractor-muses` package goes on depending on the conda `refractor-framework` package |
 | After F5 | The recipe's pinned commit moves to a `develop_2_0` commit only together with a refractor-muses that has been ported (out of scope here) |
