@@ -207,10 +207,14 @@ void IlsTable<Lint>::ils(const AutoDerivative<double>& wn_center,
   w.gradient() = -wn_center.gradient();
   // This returns the value for the first wn not less than wn_center.
   it inter = delta_lambda_to_response.lower_bound(wn_center.value());
-  // By the convention, we want the value for the last wn less than
-  // wn_center.
-  if(inter != delta_lambda_to_response.begin())
-    --inter;
+  if(inter != delta_lambda_to_response.begin()) {
+    // Without interpolation we want the nearest row. A table often has a row
+    // at the center of each pixel, so rounding must not decide between two.
+    const auto before = std::prev(inter);
+    if(interpolate_wavenumber || inter == delta_lambda_to_response.end() ||
+       wn_center.value() - before->first <= inter->first - wn_center.value())
+      inter = before;
+  }
   for(int i = 0; i < res.rows(); ++i) {
     w.value() = wn(i) - wn_center.value();
     inter->second.interpolate(w, res(i));

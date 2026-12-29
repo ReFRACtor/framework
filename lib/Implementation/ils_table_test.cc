@@ -145,17 +145,15 @@ BOOST_AUTO_TEST_CASE(arrays)
   BOOST_CHECK_CLOSE(ils.response()(1, 3), 0.5, 1e-12);
   BOOST_CHECK(ils.print_to_string().contains("Interpolate wavenumber: false"));
   BOOST_CHECK(!ils.print_to_string().contains("Hdf file"));
-  // A center of 1005 uses the table at 1000 (the last at or below it).
-  // (Outside its delta lambda range a table is extrapolated linearly,
-  // OUT_OF_RANGE_EXTRAPOLATE, so the points stay inside it.)
+  // A center uses the nearest table, and the lower one halfway.
   Array<double, 1> off(5);
   off = -0.8, -0.4, 0.0, 0.3, 0.9;
-  for(double c : {1005.0, 999.0, 1012.0}) {
+  for(double c : {1005.0, 1004.9, 1005.1, 999.0, 1012.0}) {
     ArrayAd<double, 1> r;
     Array<double, 1> wn(off + c);
     ils.ils(AutoDerivative<double>(c), wn, r);
     // Below the first table wavenumber the first table is used too.
-    double half = (c >= 1010 ? 2 : 1);
+    double half = (c > 1005 ? 2 : 1);
     for(int i = 0; i < wn.rows(); ++i)
       BOOST_CHECK_CLOSE(r.value()(i) + 1, tri(wn(i) - c, half) + 1, 1e-10);
   }
@@ -289,6 +287,39 @@ template<class T> void check_outside_of_table(bool Interpolate)
   ils.ils(AutoDerivative<double>(300, grad), wn, res);
   BOOST_CHECK_CLOSE(res.value()(0), 2.0, 1e-10);
 }
+}
+
+namespace {
+template<class T> void check_row_at_center()
+{
+  Array<double, 1> center(4);
+  center = 100, 101, 102, 103;
+  Array<double, 2> dl(4, 3), resp(4, 3);
+  for(int i = 0; i < 4; ++i) {
+    dl(i, Range::all()) = -1, 0, 1;
+    resp(i, Range::all()) = 0.5 * (i + 1), i + 1, 0.5 * (i + 1);
+  }
+  T ils(center, dl, resp, "band");
+  Array<double, 1> wn(1);
+  ArrayAd<double, 1> res;
+  for(int i = 0; i < 4; ++i)
+    for(double c : {center(i), std::nextafter(center(i), 0.0),
+                    std::nextafter(center(i), 1000.0)}) {
+      wn = c;
+      ils.ils(AutoDerivative<double>(c), wn, res);
+      BOOST_CHECK_CLOSE(res.value()(0), i + 1.0, 1e-10);
+    }
+}
+}
+
+// The table has a row at the center of each pixel, as the creator makes it.
+// The last row below the center was used, so a pixel had the row of the pixel
+// before, or its own after a move of the center by one unit in the last place.
+// Origin: review pass 1, bug 319
+BOOST_AUTO_TEST_CASE(row_at_center)
+{
+  check_row_at_center<IlsTableLinear>();
+  check_row_at_center<IlsTableLog>();
 }
 
 // The response was extrapolated: 0.5, 1, 0.25 at -1, 0, 1 gave -1.25 at 3.

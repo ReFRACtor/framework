@@ -13,9 +13,9 @@ namespace FullPhysics {
   indexed by delta wavenumber (called delta_lambda in the HDF file),
   and for a small number of wavenumbers (called wavenumber in the HDF
   file). We always interpolate in the delta_lambda direction, but we
-  may either pick the row of the table with the largest wavenumber <
-  wn_center or we may interpolate between the two closest
-  wavenumbers.
+  may either pick the row of the table with the wavenumber nearest to
+  wn_center (the lower one halfway) or we may interpolate between the
+  two closest wavenumbers.
 
   In the old code, this was called KEY_ILS_TABLE and
   KEY_ILS_INTERP. In the Hdf file, this is "function_type" and is
