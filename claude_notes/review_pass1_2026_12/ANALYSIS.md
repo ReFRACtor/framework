@@ -5,8 +5,8 @@ notes; nine verifiers on Opus checked the reports with the notes, the plan and `
 unedited: `<area>.md` and `<area>_verify.md`. **The verifier's word wins.** This file is the lead's summary; an ID names the
 report (S support, A atmosphere, I instrument and solver, R radiative transfer, P Python and build, DC, DF, DP design, T tests; V.. found by a
 verifier). B1 to B10 without a mark are DF's, DP's have (DP); V1 is DF's, V1(T) the tests'; V2 = R11, VDP1 = A2. The fix plan was reviewed by another
-session (`reports/fix_plan_review.md`, 24 corrections, taken here). Status: **decisions 1 to 10 ruled 2026-12-28, all as the
-default; 11 to 14 are open.**
+session (`reports/fix_plan_review.md`, 24 corrections, taken here). Status: **all 14 decisions ruled 2026-12-28, as the
+defaults; the batches are being carried out.**
 
 ## 1. The picture
 
@@ -101,7 +101,7 @@ the rest of DF13. A5: measured in FD5.
 
 ## 4. Decisions for the maintainer, each with a default
 
-**Ruled 2026-12-28: 1 to 10, yes to each default** (the backports committed on `maintain_1.12`, not pushed).
+**Ruled 2026-12-28: all 14, yes to each default** (the backports committed on `maintain_1.12`, not pushed).
 
 1. **Backports to 1.12.** *Reopens "no last backport batch" of 2026-12-28, for faults found since.* Default in: A1 with A2 (its `load()` only, not DP2);
    R1; I2 with VI-1 and I19; I7; P1; P5 (refractor-muses told first); S3, S7, S16 (memory, abort); R18; the logger's leak. Out: I1 (four
@@ -130,8 +130,12 @@ the rest of DF13. A5: measured in FD5.
 10. **Logging (DP9).** In Python, framework's messages go to Python's `logging` (`refractor.framework`) by default, in place of INFO lines on
     stdout (three for each `radiance` call); by `logging`'s own default only warnings and errors then show. C++ programs are unchanged. Default: yes.
 11. **`Output` and `OutputHdf` to Heritage (DC13):** used only by Lua and Heritage. Default: yes.
-12. **Deletions, item by item** (A25, A17's `set_aerosol`, S28's dead templates, B6, P19's `full` test target): a list with use and history follows. **I21, B10:**
-    `ErrorAnalysis` loses the atmosphere argument it never uses (API break). Default: yes to the second.
+12. **Deletions, ruled item by item 2026-12-28** (each searched again on the day). **Deleted:** `nlls_solver_gsl_sm_helical_valley.cc` (not compiled; its cases
+    that no other test has are moved first); `set_aerosol` of `AtmosphereStandard` and `AtmosphereLegacy`; `AerosolPropertyRhHdf`'s three `*_not_used` functions with
+    their test; the expected data no test reads (T14); `python/test.sh`, `test/full` and the `full_test` target; `ArrayWithUnit`'s three ambiguous
+    `operator()` templates; the copy constructors the compiler rejects (A25); the unreachable lines of `AbscoCoeff::read_float` (its error stays).
+    **Kept and repaired:** `ScalarWithUnit` (OSS uses it; its `.cc` goes into the build). **I21, B10:** `ErrorAnalysis` loses the atmosphere argument it never uses
+    (API break, release note). Not ruled, so left: the SWIG stream typemaps (gone with F5).
 13. **New recommendations nobody has ruled.** DF7(d), a script that checks that installed headers have their code: yes. DF11, DP5, DP6, DP8: questions for F5's
     rehearsal. DF6, DF8, DP10, DP12: after 2.0.
 14. **Rulings the reviewers would have made otherwise,** without knowing them: DF5 (DR15), DF7(b), (c) (C4, B5), DF9 (§15.6), DF10 (bug 184), DC1 step 2 (DR24), DC2's
