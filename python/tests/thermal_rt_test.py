@@ -6,7 +6,6 @@
 
 import os
 
-import h5py
 import numpy as np
 import pytest
 import refractor.framework as rf
@@ -118,8 +117,7 @@ def has_absco_around_wn():
     table = os.path.join(absco_data_dir or "", "legacy/h2o_hitran12.h5")
     if not os.path.exists(table):
         return False
-    with h5py.File(table, "r") as f:
-        wn = f["Wavenumber"][:]
+    wn = rf.HdfFile(table).read_double_1d("Wavenumber")
     return np.count_nonzero(np.abs(wn - WN) < 5.2) > 1000
 
 
