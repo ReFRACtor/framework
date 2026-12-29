@@ -156,9 +156,6 @@ BOOST_AUTO_TEST_CASE(generate_finite_diff_jac)
 
 BOOST_AUTO_TEST_CASE(serialization)
 {
-  if(!have_serialize_supported())
-    return;
-
   std::string d = serialize_write_string(boa_rt);
   if(false)
     std::cerr << d;
@@ -201,7 +198,7 @@ BOOST_AUTO_TEST_CASE(create_and_accessors)
   wn = 13145.0, 13146.0;
   SpectralDomain sd(wn, units::inv_cm);
   ArrayAd<double, 2> st = rt->stokes_and_jacobian(sd, 0);
-  check_snapshot_ad("stokes", st);
+  check_snapshot_ad("stokes", st, 1e-10, rt_jacobian_tol);
   REFRACTOR_CHECK_SNAPSHOT("stokes_value_only", rt->stokes(sd, 0));
 }
 

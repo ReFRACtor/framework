@@ -70,6 +70,39 @@ BOOST_AUTO_TEST_CASE(outside_bands_message)
       "at wavelength 1 micron");
 }
 
+// Origin: review pass 1, A15 and VA1
+BOOST_AUTO_TEST_CASE(pure_water_vapor)
+{
+  // At the pressure and temperature that each table is for, vapor alone has
+  // to give the value of the table
+  AutoDerivative<double> co2(400e-6), one(1.0);
+  AutoDerivative<double> p1(1333.0), t1(293.15);
+  for(double wl : {0.757, 0.77}) {
+    double nw = calc_nw(1 / (wl * wl));
+    BOOST_CHECK_CLOSE(refr_index_vn(wl, p1, t1, co2, one).value() - 1, nw - 1,
+                      0.01);
+  }
+  AutoDerivative<double> p2(410.0), t2(293.16);
+  BOOST_CHECK_CLOSE(refr_index_vn(1.6, p2, t2, co2, one).value() - 1, 9.154e-7,
+                    0.01);
+  BOOST_CHECK_CLOSE(refr_index_vn(2.05, p2, t2, co2, one).value() - 1, 9.076e-7,
+                    0.01);
+}
+
+// Origin: review pass 1, A15 and VA1
+BOOST_AUTO_TEST_CASE(moist_over_dry)
+{
+  // Vapor refracts a little less than the dry air it takes the place of, in
+  // the three bands nearly the same
+  AutoDerivative<double> p(1e5), t(295.0), co2(400e-6), wet(0.03), dry(0.0);
+  for(double wl : {0.765, 1.6, 2.05}) {
+    double r = (refr_index_vn(wl, p, t, co2, wet).value() - 1) /
+               (refr_index_vn(wl, p, t, co2, dry).value() - 1);
+    BOOST_TEST_CONTEXT("wavelength " << wl << " ratio " << r)
+    BOOST_CHECK(r > 0.994 && r < 0.998);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(refractive_index_classes, AtmosphereFixture)

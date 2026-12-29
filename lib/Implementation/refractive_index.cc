@@ -180,8 +180,15 @@ AutoDerivative<double> FullPhysics::refr_index_vn(
     AutoDerivative<double> rhows =
         calc_rho(1333.e0, 1.e0, 0.018015e0, Zw, 293.15e0);
 
+    //  Compressibility factor for dry air at p, T
+    AutoDerivative<double> Zdry = calc_Z(p, T, tc, 0.e0);
+
+    //  Density of the dry component of moist air at p, T, xw over the density
+    //  of dry air at p, T, which La is for
+    AutoDerivative<double> dry_fraction = (1.e0 - xw) * Zdry / Z;
+
     //  Lorentz-Lorentz factor for moist air at p, T, xc, xw
-    AutoDerivative<double> L = La + (rhow / rhows) * Lw;
+    AutoDerivative<double> L = dry_fraction * La + (rhow / rhows) * Lw;
 
     //  Refractive index of moist air at p, T, xc, xw
     nair = sqrt((1.e0 + 2.e0 * L) / (1.e0 - L));
@@ -260,9 +267,9 @@ AutoDerivative<double> FullPhysics::refr_index_vn(
     //  Density of water vapor component of moist air at p, T, xw
     AutoDerivative<double> rhow = calc_rho(p, xw, 0.018015e0, Z, T);
 
-    //  Density of pure water vapor at 1333 Pa, 20 C
+    //  Density of pure water vapor at 410 Pa, 293.16 K, what nw is for
     AutoDerivative<double> rhows =
-        calc_rho(1333.e0, 1.e0, 0.018015e0, Zw, 293.15e0);
+        calc_rho(410.e0, 1.e0, 0.018015e0, Zw, 293.16e0);
 
     //  Refractive index of moist air at p, T, xc, xw
     nair = 1.e0 + (rhoa / rhoas) * (na - 1.e0) + (rhow / rhows) * (nw - 1.e0);
