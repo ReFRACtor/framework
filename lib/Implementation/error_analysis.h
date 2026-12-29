@@ -1,6 +1,5 @@
 #pragma once
 #include "max_a_posteriori.h"
-#include "atmosphere_standard.h"
 #include "forward_model.h"
 #include "observation.h"
 #include "fe_disable_exception.h"
@@ -33,7 +32,6 @@ namespace FullPhysics {
 class ErrorAnalysis : public Printable<ErrorAnalysis> {
 public:
   ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
-                const boost::shared_ptr<RtAtmosphere>& Atm,
                 const boost::shared_ptr<ForwardModel>& Fm,
                 const boost::shared_ptr<Observation>& inst_meas);
 
@@ -67,15 +65,13 @@ public:
 protected:
   /// For a derived class that has no MaxAPosteriori: it must override
   /// every virtual function.
-  ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
-                const boost::shared_ptr<ForwardModel>& Fm,
+  ErrorAnalysis(const boost::shared_ptr<ForwardModel>& Fm,
                 const boost::shared_ptr<Observation>& inst_meas);
 
   boost::shared_ptr<ForwardModel> fm;
 
 private:
   boost::shared_ptr<MaxAPosteriori> max_a_posteriori;
-  boost::shared_ptr<AtmosphereStandard> atm;
   boost::shared_ptr<Observation> meas;
 
   // Used in a lot of places, so define once here.

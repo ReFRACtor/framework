@@ -1,12 +1,9 @@
 %include "fp_common.i"
 %{
 #include "error_analysis.h"
-#include "sub_state_vector_array.h"
-#include "altitude.h"
 %}
 %base_import(generic_object)
 %import "max_a_posteriori.i"
-%import "atmosphere_standard.i"
 %import "forward_model.i"
 %import "observation.i"
 %fp_shared_ptr(FullPhysics::ErrorAnalysis);
@@ -15,7 +12,6 @@ namespace FullPhysics {
 class ErrorAnalysis : public GenericObject {
 public:
     ErrorAnalysis(const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
-                  const boost::shared_ptr<RtAtmosphere>& Atm,
                   const boost::shared_ptr<ForwardModel>& Fm,
                   const boost::shared_ptr<Observation>& inst_meas);
     virtual ~ErrorAnalysis() {}

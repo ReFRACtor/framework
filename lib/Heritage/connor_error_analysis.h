@@ -12,7 +12,6 @@ namespace FullPhysics {
 class ConnorErrorAnalysis : public ErrorAnalysis {
 public:
   ConnorErrorAnalysis(const boost::shared_ptr<ConnorSolver>& Solver,
-                      const boost::shared_ptr<RtAtmosphere>& Atm,
                       const boost::shared_ptr<ForwardModel>& Fm,
                       const boost::shared_ptr<Observation>& Inst_meas);
   blitz::Array<double, 1> residual() const override

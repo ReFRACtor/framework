@@ -10,7 +10,6 @@ using namespace blitz;
 // clang-format off
 REGISTER_LUA_CLASS(ErrorAnalysis)
 .def(luabind::constructor<const boost::shared_ptr<MaxAPosteriori>&,
-     const boost::shared_ptr<RtAtmosphere>&,
      const boost::shared_ptr<ForwardModel>&,
      const boost::shared_ptr<Observation>&>())
 REGISTER_LUA_END()
@@ -21,28 +20,21 @@ REGISTER_LUA_END()
 /// Constructor for a derived class that has no MaxAPosteriori.
 //-----------------------------------------------------------------------
 
-ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<RtAtmosphere>& Atm,
-                             const boost::shared_ptr<ForwardModel>& Fm,
+ErrorAnalysis::ErrorAnalysis(const boost::shared_ptr<ForwardModel>& Fm,
                              const boost::shared_ptr<Observation>& inst_meas)
-  : fm(Fm), atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)),
-    meas(inst_meas)
+  : fm(Fm), meas(inst_meas)
 {
 }
 
 //-----------------------------------------------------------------------
-/// This is variation of ErrorAnalysis that takes a general
-/// RtAtmosphere. This will *fail* for anything other than a
-/// AtmosphereStandard, however it is convenient to have this for use with
-/// Lua (which has much more limited knowledge of the class structure).
+/// The error analysis of the solution in Max_a_posteriori.
 //-----------------------------------------------------------------------
 
 ErrorAnalysis::ErrorAnalysis(
     const boost::shared_ptr<MaxAPosteriori>& Max_a_posteriori,
-    const boost::shared_ptr<RtAtmosphere>& Atm,
     const boost::shared_ptr<ForwardModel>& Fm,
     const boost::shared_ptr<Observation>& inst_meas)
-  : fm(Fm), max_a_posteriori(Max_a_posteriori),
-    atm(boost::dynamic_pointer_cast<AtmosphereStandard>(Atm)), meas(inst_meas)
+  : fm(Fm), max_a_posteriori(Max_a_posteriori), meas(inst_meas)
 {
 }
 

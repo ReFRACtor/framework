@@ -7,7 +7,6 @@ using namespace blitz;
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(ConnorErrorAnalysis, ErrorAnalysis)
 .def(luabind::constructor<const boost::shared_ptr<ConnorSolver>&,
-     const boost::shared_ptr<RtAtmosphere>&,
      const boost::shared_ptr<ForwardModel>&,
      const boost::shared_ptr<Observation>&>())
 REGISTER_LUA_END()
@@ -15,15 +14,14 @@ REGISTER_LUA_END()
 #endif
 
 //-----------------------------------------------------------------------
-/// Constructor. As for ErrorAnalysis, Atm must be an AtmosphereStandard.
+/// Constructor.
 //-----------------------------------------------------------------------
 
 ConnorErrorAnalysis::ConnorErrorAnalysis(
     const boost::shared_ptr<ConnorSolver>& Solver,
-    const boost::shared_ptr<RtAtmosphere>& Atm,
     const boost::shared_ptr<ForwardModel>& Fm,
     const boost::shared_ptr<Observation>& Inst_meas)
-  : ErrorAnalysis(Atm, Fm, Inst_meas), solver(Solver)
+  : ErrorAnalysis(Fm, Inst_meas), solver(Solver)
 {
 }
 

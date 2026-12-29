@@ -123,8 +123,8 @@ BOOST_AUTO_TEST_CASE(solver_accessors)
     pd(i) = post(i, i);
     prd(i) = prior(i, i);
   }
-  REFRACTOR_CHECK_SNAPSHOT_TOL("aposteriori_variance", pd, 1e-8);
-  REFRACTOR_CHECK_SNAPSHOT_TOL("apriori_variance", prd, 1e-8);
+  REFRACTOR_CHECK_SNAPSHOT_SCALE("aposteriori_variance", pd, 1e-8, pd);
+  REFRACTOR_CHECK_SNAPSHOT_SCALE("apriori_variance", prd, 1e-8, prd);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -51,13 +51,13 @@ BOOST_AUTO_TEST_CASE(max_a_posteriori_constructor)
   Array<double, 1> x(2);
   x = 1, 2;
   map->parameters(x);
-  ErrorAnalysis ea(map, config_atmosphere, config_forward_model,
-                   config_observation);
+  ErrorAnalysis ea(map, config_forward_model, config_observation);
   BOOST_CHECK_MATRIX_CLOSE(ea.apriori_covariance(), apriori_cov);
   BOOST_CHECK_MATRIX_CLOSE(ea.aposteriori_covariance(),
                            map->a_posteriori_covariance());
-  REFRACTOR_CHECK_SNAPSHOT_TOL("map_aposteriori_covariance",
-                               ea.aposteriori_covariance(), 1e-8);
+  REFRACTOR_CHECK_SNAPSHOT_SCALE("map_aposteriori_covariance",
+                                 ea.aposteriori_covariance(), 1e-8,
+                                 covariance_scale(ea.aposteriori_covariance()));
 }
 
 // Every value of a MaxAPosteriori's analysis on a problem small enough to
@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(max_a_posteriori_values)
   auto obs = boost::make_shared<TestObservation>(y, unc, wn);
   auto map = boost::make_shared<MaxAPosterioriStandard>(fm, obs, sv, xa, sa);
   map->parameters(x);
-  ErrorAnalysis ea(map, config_atmosphere, fm, obs);
+  ErrorAnalysis ea(map, fm, obs);
   BOOST_CHECK_EQUAL(ea.print_to_string(), "ErrorAnalysis");
   BOOST_CHECK_EQUAL(ea.num_channels(), 1);
   Array<double, 1> model(3), res(3);
@@ -130,7 +130,7 @@ BOOST_AUTO_TEST_CASE(signal_level_reversed)
   auto obs = boost::make_shared<TestObservation>(
       Array<double, 1>(y.reverse(firstDim)), unc, wn);
   auto map = boost::make_shared<MaxAPosterioriStandard>(fm, obs, sv, xa, sa);
-  ErrorAnalysis ea(map, config_atmosphere, fm, obs);
+  ErrorAnalysis ea(map, fm, obs);
   BOOST_CHECK_CLOSE(ea.signal_level(0), 7.5, 1e-10); // mean of 3 to 12
 }
 
