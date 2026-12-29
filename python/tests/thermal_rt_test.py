@@ -4,6 +4,9 @@
 # finite differences. These exercise the blackbody chain rule (atmosphere
 # temperature on levels, surface temperature) that driver-level tests cannot.
 
+import os
+
+import h5py
 import numpy as np
 import pytest
 import refractor.framework as rf
@@ -109,6 +112,17 @@ def test_twostream_thermal_jacobian(thermal_setup):
     check_jacobian_fd(rt, sv, x0, thermal_state_indexes(sv))
 
 
+def has_absco_around_wn():
+    '''False with the reduced ABSCO tables, which have one point of this band. The
+    PCA takes the logarithm of the gas optical depths, so it needs all of them.'''
+    table = os.path.join(absco_data_dir or "", "legacy/h2o_hitran12.h5")
+    if not os.path.exists(table):
+        return False
+    with h5py.File(table, "r") as f:
+        wn = f["Wavenumber"][:]
+    return np.count_nonzero(np.abs(wn - WN) < 5.2) > 1000
+
+
 def pca_rt(thermal_setup, num_eofs):
     _sv, _x0, tatm, stokes, (sza, zen, azm) = thermal_setup
     # On points of the ABSCO table's 0.01 cm^-1 grid: it doesn't interpolate in wavenumber
@@ -144,6 +158,7 @@ def test_pca_thermal_jacobian_full_bins(thermal_setup):
 # differences.
 # Origin: review pass 1, R3 (bug 246)
 @require_serialize
+@pytest.mark.skipif(not has_absco_around_wn(), reason="needs the full ABSCO tables around 4810 cm^-1")
 def test_pca_thermal_jacobian(thermal_setup):
     sv, x0, *_ = thermal_setup
     sd, rt = pca_rt(thermal_setup, 2)

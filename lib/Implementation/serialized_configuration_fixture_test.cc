@@ -64,13 +64,14 @@ void check_epsilon(const ConfigurationFixture& fixture)
   BOOST_CHECK_MATRIX_CLOSE(epsilon_expected, fixture.epsilon);
 }
 
-// Names_must_match is false for the Lua configurations, which name the CO2
-// elements and the aerosols differently.
+// Vs_lua is for the comparison with the Lua configurations. They name the CO2
+// elements and the aerosols differently, and they calculate the CO2 a priori,
+// while the archives have the one of when they were written, before the change
+// of FpTime's frac_year (1e-5 relative).
 void compare_state_vector(const Array<double, 1>& sv_expt,
                           const Array<double, 1>& sv_test,
                           const Array<std::string, 1>& names_expt,
-                          const Array<std::string, 1>& names_test,
-                          bool Names_must_match)
+                          const Array<std::string, 1>& names_test, bool Vs_lua)
 {
   BOOST_REQUIRE_EQUAL(sv_expt.rows(), sv_test.rows());
   BOOST_REQUIRE_EQUAL(names_expt.rows(), names_test.rows());
@@ -82,9 +83,11 @@ void compare_state_vector(const Array<double, 1>& sv_expt,
                 << sv_idx << " Serial: " << names_test(sv_idx) << " = "
                 << sv_test(sv_idx) << '\n';
     }
-    if(Names_must_match)
+    if(!Vs_lua)
       BOOST_CHECK_EQUAL(names_expt(sv_idx), names_test(sv_idx));
-    BOOST_CHECK_CLOSE(sv_expt(sv_idx), sv_test(sv_idx), 1e-8);
+    bool is_co2 = sv_idx < 20;
+    BOOST_CHECK_CLOSE(sv_expt(sv_idx), sv_test(sv_idx),
+                      Vs_lua && is_co2 ? 2e-3 : 1e-8);
   }
 }
 
@@ -96,7 +99,7 @@ void check_state_vs_lua(const SerializedConfigurationFixture& ser_fixture,
                        ser_fixture.config_state_vector->state(),
                        lua_fixture.config_state_vector->state_vector_name(),
                        ser_fixture.config_state_vector->state_vector_name(),
-                       false);
+                       true);
 }
 #endif
 
@@ -146,7 +149,7 @@ void check_state_vs_expected(const SerializedConfigurationFixture& ser_fixture,
 
   compare_state_vector(
       state_expt, ser_fixture.config_state_vector->state(), names_expt,
-      ser_fixture.config_state_vector->state_vector_name(), true);
+      ser_fixture.config_state_vector->state_vector_name(), false);
 }
 
 /****************************************************************/ /**

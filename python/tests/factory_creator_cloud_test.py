@@ -101,12 +101,15 @@ def cloud_config(cloud_fraction):
                                 cloud_pressure_level=50000.0, cloud_albedo=0.8)
     config["forward_model"].update(creator=creator.cloud.ForwardModelWithCloudHandling,
                                    cloud_fraction=cloud_fraction)
-    # A few points of the first channel on a coarse grid, to be quick
+    # A few points of the first channel on a coarse grid, to be quick. They and
+    # the ILS (narrowed) are inside the A band of the reduced ABSCO tables,
+    # 13139.14 to 13149.13 cm^-1.
     config["radiative_transfer"]["num_high_streams"] = 4
     config["spectrum_sampling"]["high_res_spacing"] = rf.DoubleWithUnit(0.5, "cm^-1")
     window = config["spec_win"]["window_ranges"]["value"].copy()
-    window[0, 0, :] = [406, 412]
+    window[0, 0, :] = [180, 186]
     config["spec_win"]["window_ranges"]["value"] = window
+    config["instrument"]["ils_half_width"]["value"] = np.array([0.00006, 0.00108, 0.0014])
     return config
 
 
