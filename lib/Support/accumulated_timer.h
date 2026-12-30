@@ -2,7 +2,6 @@
 #include "printable.h"
 #include "logger.h"
 #include <boost/shared_ptr.hpp>
-#include <boost/noncopyable.hpp>
 #include <boost/timer/timer.hpp>
 
 namespace FullPhysics {
@@ -57,7 +56,7 @@ private:
 /****************************************************************/ /**
   Helper class for AccumulatedTimer
 *******************************************************************/
-class FunctionTimerR : boost::noncopyable {
+class FunctionTimerR {
 public:
   FunctionTimerR(const AccumulatedTimer& At, bool Auto_log)
     : at(At), auto_log(Auto_log)

@@ -4,7 +4,6 @@
 #include "observer.h"
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
-#include <boost/utility.hpp>
 
 namespace FullPhysics {
 
@@ -57,8 +56,7 @@ namespace FullPhysics {
 class ConnorSolverState;
 
 class ConnorSolver : public Observable<ConnorSolver>,
-                     public Printable<ConnorSolver>,
-                     boost::noncopyable {
+                     public Printable<ConnorSolver> {
 public:
   //-----------------------------------------------------------------------
   /// Constructor. This takes a CostFunction that we will minimize, a
@@ -75,6 +73,8 @@ public:
       convergence_check_(Conv), gamma_initial(Gamma_initial)
   {
   }
+  ConnorSolver(const ConnorSolver&) = delete;
+  ConnorSolver& operator=(const ConnorSolver&) = delete;
 
   void add_observer(Observer<ConnorSolver>& Obs) override
   {
@@ -353,8 +353,7 @@ private:
   Class that saves the state of a ConnorSolver.
 *******************************************************************/
 
-class ConnorSolverState : public Printable<ConnorSolverState>,
-                          boost::noncopyable {
+class ConnorSolverState : public Printable<ConnorSolverState> {
 public:
   ConnorSolverState(const blitz::Array<double, 1>& X_i,
                     const blitz::Array<double, 1>& X_a,
@@ -377,6 +376,8 @@ public:
       fstat_(Fstat)
   {
   }
+  ConnorSolverState(const ConnorSolverState&) = delete;
+  ConnorSolverState& operator=(const ConnorSolverState&) = delete;
   void print(std::ostream& Os) const { Os << "ConnorSolverState"; }
   const blitz::Array<double, 1>& x_i() const { return x_i_; }
   const blitz::Array<double, 1>& x_a() const { return x_a_; }

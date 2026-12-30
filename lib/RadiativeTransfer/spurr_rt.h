@@ -3,7 +3,6 @@
 #include "spurr_rt_driver.h"
 #include "radiative_transfer_single_wn.h"
 #include "rt_atmosphere.h"
-#include <boost/noncopyable.hpp>
 
 namespace FullPhysics {
 
@@ -17,8 +16,7 @@ namespace FullPhysics {
  *******************************************************************/
 
 class SpurrRt : public RadiativeTransferSingleWn,
-                public Observer<RtAtmosphere>,
-                public boost::noncopyable {
+                public Observer<RtAtmosphere> {
 public:
   SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
@@ -32,6 +30,9 @@ public:
   SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
           bool do_solar = true, bool do_thermal = false);
+
+  SpurrRt(const SpurrRt&) = delete;
+  SpurrRt& operator=(const SpurrRt&) = delete;
 
   //-----------------------------------------------------------------------
   /// For performance, we cache some data as we calculate it. This

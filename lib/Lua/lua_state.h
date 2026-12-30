@@ -1,19 +1,20 @@
 #pragma once
 #include "printable.h"
 #include "register_lua.h"
-#include <boost/noncopyable.hpp>
 
 namespace FullPhysics {
 class LuabindObject;
 // Actual class that holds the implementation. We use this level of
 // indirection so we can make sure to maintain the lifetime of the
 // underlying lua_State apart from the LuaState class.
-class LuaStateImp : public boost::noncopyable {
+class LuaStateImp {
 public:
   LuaStateImp(lua_State* Ls, const std::string& Dir_name)
     : ls(Ls), dir_name(Dir_name)
   {
   }
+  LuaStateImp(const LuaStateImp&) = delete;
+  LuaStateImp& operator=(const LuaStateImp&) = delete;
   lua_State* ls;
   std::string dir_name;
   ~LuaStateImp();

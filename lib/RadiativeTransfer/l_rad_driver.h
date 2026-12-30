@@ -1,6 +1,5 @@
 #pragma once
 
-#include <boost/noncopyable.hpp>
 #include <blitz/array.h>
 
 #include "linear_interpolate.h"
@@ -20,7 +19,7 @@ namespace FullPhysics {
   'doc/LRAD Paper.pdf').
 *******************************************************************/
 
-class LRadDriver : public Printable<LRadDriver>, public boost::noncopyable {
+class LRadDriver : public Printable<LRadDriver> {
 
 public:
   // A fixed underlying type makes any int (one from Python, say) a valid

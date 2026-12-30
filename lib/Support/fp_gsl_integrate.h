@@ -1,6 +1,5 @@
 #pragma once
 #include <functional>
-#include <boost/utility.hpp>
 #include <gsl/gsl_integration.h>
 #include <vector>
 
@@ -11,7 +10,7 @@ namespace FullPhysics {
   gsl_integration_qags and, with breakpoints, gsl_integration_qagp.
   They choose the rule themselves, so the argument "key" is ignored.
 *******************************************************************/
-class GslIntegrate : public boost::noncopyable {
+class GslIntegrate {
 public:
   explicit GslIntegrate(int Max_intervals = 1000);
   virtual ~GslIntegrate();

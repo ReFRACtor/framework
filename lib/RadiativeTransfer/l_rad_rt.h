@@ -3,7 +3,6 @@
 #include "radiative_transfer_single_wn.h"
 #include "rt_atmosphere.h"
 #include "spectral_bound.h"
-#include <boost/noncopyable.hpp>
 #include <blitz/array.h>
 #include "l_rad_driver.h"
 
@@ -15,7 +14,7 @@ namespace FullPhysics {
   LRadRtFixedStokesCoefficient (a RadiativeTransferFixedStokesCoefficient).
 *******************************************************************/
 
-class LRadRtBase : public Observer<RtAtmosphere>, public boost::noncopyable {
+class LRadRtBase : public Observer<RtAtmosphere> {
 public:
   using BrdfType = LRadDriver::BrdfType;
   using enum LRadDriver::BrdfType;
@@ -30,6 +29,8 @@ public:
              double Spectrum_spacing = 0.01,
              const LRadDriver::PsMode ps_mode = LRadDriver::DETECT,
              bool Use_tms_correction = true);
+  LRadRtBase(const LRadRtBase&) = delete;
+  LRadRtBase& operator=(const LRadRtBase&) = delete;
   virtual int number_stokes() const { return driver->number_stokes(); }
   virtual int number_stream() const { return driver->number_stream(); }
 

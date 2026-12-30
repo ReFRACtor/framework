@@ -1,7 +1,6 @@
 #pragma once
 #include <gsl/gsl_matrix.h>
 #include <blitz/array.h>
-#include <boost/utility.hpp>
 
 namespace FullPhysics {
 
@@ -16,7 +15,7 @@ namespace FullPhysics {
   blitz::Array and a gsl_matrix view of the same underlying data.
 *******************************************************************/
 
-class GslMatrix : public boost::noncopyable {
+class GslMatrix {
 public:
   //-----------------------------------------------------------------------
   /// Default constructor.
@@ -98,7 +97,7 @@ public:
   blitz::Array and a gsl_vector view of the same underlying data.
 *******************************************************************/
 
-class GslVector : public boost::noncopyable {
+class GslVector {
 public:
   //-----------------------------------------------------------------------
   /// Default constructor.
