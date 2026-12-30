@@ -197,6 +197,27 @@ protected:
   virtual void update_geometry(double Sza, double Zen, double Azm) const;
   static void check_geometry(double Sza, double Zen, double Azm);
   void check_default_geometry() const;
+
+  // What a calculation for one wavenumber and sensor is given.
+  struct OpticalInput {
+    ArrayAd<double, 1> od, ssa;
+    ArrayAd<double, 3> pf;
+    blitz::Array<double, 3> intermediate_jacobian;
+    // Set by run_driver: the driver's surface parameters, and if it
+    // calculated a Jacobian for them
+    ArrayAd<double, 1> surface;
+    bool surface_jacobian = false;
+  };
+  // Get the optical properties, and give the driver the atmosphere and
+  // altitudes if they changed.
+  OpticalInput
+  optical_input(double Wn, int Spec_index,
+                const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
+  // Give the driver the surface and the optical properties, and
+  // calculate. The geometry and the thermal inputs are set before this.
+  void run_driver(double Wn, int Spec_index, OpticalInput& In,
+                  bool With_jacobian) const;
+
   blitz::Array<double, 1>
   stokes_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm,
                   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
