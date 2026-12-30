@@ -67,7 +67,7 @@ gases = [absorber.gas_name(i) for i in range(absorber.number_species)]
 for nsub in [40, 160]:
     a0 = c["atmosphere"].absorber
     vmr = rf.vector_absorber_vmr([a0.absorber_vmr(g) for g in gases])
-    gabs = rf.vector_gas_absorption([a0.gas_absorption(g) for g in gases])
+    gabs = rf.vector_absco([a0.gas_absorption(g) for g in gases])
     a2 = rf.AbsorberAbsco(vmr, atm.pressure, atm.temperature, atm.altitude_obj, gabs,
                           atm.constant, nsub)
     sv.add_observer(a2)

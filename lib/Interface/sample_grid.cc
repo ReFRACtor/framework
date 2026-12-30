@@ -19,7 +19,6 @@ FP_OBSERVER_SERIALIZE(SampleGrid);
 
 // clang-format off
 REGISTER_LUA_CLASS(SampleGrid)
-.def("sample_grid", &SampleGrid::sample_grid)
 .def("pixel_grid", &SampleGrid::pixel_grid)
 REGISTER_LUA_END()
 

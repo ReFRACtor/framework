@@ -12,7 +12,10 @@ class OSSForwardModel(rf.StandardForwardModel):
 
     jacobian_ids has the name of each state vector element, in order. It is needed for a Jacobian only:
     radiance raises an error without it if the radiative transfer has state vector elements, unless
-    skip_jacobian is True."""
+    skip_jacobian is True.
+
+    The grid is made from the instrument, window and sampling given here: to replace one of them make a new
+    forward model."""
 
     def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids=None):
         self.train_fname = train_fname

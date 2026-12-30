@@ -50,7 +50,6 @@ public:
   void notify_update([[maybe_unused]] const RtAtmosphere& atm) override
   {
     alt_sensor_index_cache = -1;
-    driver->surface_type(surface_type());
   }
 
   blitz::Array<double, 1> stokes_corr(

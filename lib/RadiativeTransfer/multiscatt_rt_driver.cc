@@ -147,11 +147,22 @@ std::vector<double> MultiScattRtDriver::fortran_settings() const
       rt_interface()->modified_inputs_base().modified_chapman_base();
   const auto& fc = rt_interface()->fixed_inputs_base().fixed_control_base();
   auto d = [](bool B) { return B ? 1.0 : 0.0; };
-  return {d(mb.ts_do_rayleigh_only()),     d(mb.ts_do_double_convtest()),
-          d(mb.ts_do_deltam_scaling()),    d(mb.ts_do_solution_saving()),
-          d(mb.ts_do_bvp_telescoping()),   d(mb.ts_do_refractive_geometry()),
-          d(mb.ts_do_sscorr_truncation()), mc.ts_earth_radius(),
-          fc.ts_fourier_accuracy(),        fc.ts_asymtx_tolerance()};
+  // Without scattering of the thermal emission a calculation sets these two
+  const bool sets_scaling = rt_interface()
+                                ->fixed_inputs_base()
+                                .fixed_boolean_base()
+                                .ts_do_thermal_emission() &&
+                            mb.ts_do_thermal_transonly();
+  return {d(mb.ts_do_rayleigh_only()),
+          d(mb.ts_do_double_convtest()),
+          d(!sets_scaling && mb.ts_do_deltam_scaling()),
+          d(!sets_scaling && mb.ts_do_solution_saving()),
+          d(mb.ts_do_bvp_telescoping()),
+          d(mb.ts_do_refractive_geometry()),
+          d(mb.ts_do_sscorr_truncation()),
+          mc.ts_earth_radius(),
+          fc.ts_fourier_accuracy(),
+          fc.ts_asymtx_tolerance()};
 }
 
 void MultiScattRtDriver::notify_update(const RtAtmosphere& atm)

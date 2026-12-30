@@ -315,6 +315,34 @@ BOOST_AUTO_TEST_CASE(twostream_thermal)
   check_reused_equals_new(1, make, thermal_steps);
 }
 
+// LIDORT and VLIDORT write the flags they changed back into their inputs,
+// which isn't a setting of ours that an archive would lose.
+// Origin: the review of Phase FD, 2026-12-29
+BOOST_AUTO_TEST_CASE(thermal_calculation_changes_no_setting)
+{
+  for(int mode = 0; mode < 4; ++mode) {
+    const bool scattering = mode % 2 == 1, solar = mode >= 2;
+    BOOST_TEST_CONTEXT("scattering " << scattering << ", solar " << solar)
+    {
+      const Scene s = make_scene(1);
+      LidortRt lid(s.atm, s.stokes, s.sza, s.zen, s.azm, false, 4, 8, false,
+                   solar, true, scattering);
+      VlidortRt vlid(s.atm, s.stokes, s.sza, s.zen, s.azm, false, 4, 8, false,
+                     1, solar, true, scattering);
+      if(solar && !scattering) {
+        // Both refuse this combination
+        BOOST_CHECK_THROW(run(s, lid, thermal_steps[0]), Exception);
+        BOOST_CHECK_THROW(run(s, vlid, thermal_steps[0]), Exception);
+        continue;
+      }
+      run(s, lid, thermal_steps[0]);
+      run(s, vlid, thermal_steps[0]);
+      BOOST_CHECK(!lid.rt_driver()->has_unsaved_settings());
+      BOOST_CHECK(!vlid.rt_driver()->has_unsaved_settings());
+    }
+  }
+}
+
 // Origin: review pass 1, R3 (bug 246)
 BOOST_AUTO_TEST_CASE(twostream_thermal_jacobian)
 {

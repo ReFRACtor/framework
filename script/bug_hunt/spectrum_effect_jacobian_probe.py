@@ -29,7 +29,7 @@ print("solar model:", type(solar_model).__name__)
 atm_full = c["atmosphere"]
 constant = rf.DefaultConstant()
 absorber = rf.AbsorberAbsco(rf.vector_absorber_vmr(), atm_full.pressure, atm_full.temperature,
-                            atm_full.altitude_obj, rf.vector_gas_absorption(), constant)
+                            atm_full.altitude_obj, rf.vector_absco(), constant)
 atm = rf.AtmosphereStandard(absorber, atm_full.pressure, atm_full.temperature, atm_full.rayleigh,
                             atm_full.relative_humidity, atm_full.ground, atm_full.altitude_obj,
                             constant)

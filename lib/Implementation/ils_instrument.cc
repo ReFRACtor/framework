@@ -116,7 +116,8 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
           Pixel_list, res_sr);
       // A correction adds the Jacobian of its own parameters
       if(Skip_jacobian)
-        res_sr = SpectralRange(res_sr.data(), res_sr.units());
+        res_sr =
+            SpectralRange(res_sr.data(), res_sr.units(), res_sr.uncertainty());
     }
   }
 
