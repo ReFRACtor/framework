@@ -101,24 +101,24 @@ void AerosolOptical::fill_cache() const
 {
   if(!cache_is_stale)
     return;
-  // Initial time through, set nvar if we haven't already set this the
-  // state vector update (e.g., we call this before doing a state
-  // vector update)
-  if(nvar < 0) {
-    for(int j = 0; j < number_particle(); ++j) {
-      nvar =
-          std::max(nvar, aprop[static_cast<std::size_t>(j)]
-                             ->extinction_coefficient_each_layer(reference_wn_)
-                             .number_variable());
-      for(int i = 0; i < press->number_layer(); ++i)
-        nvar = std::max(nvar, aext[static_cast<std::size_t>(j)]
-                                  ->extinction_for_layer(i)
-                                  .number_variable());
-    }
+  // The number of variables is the one of the inputs. The state vector's
+  // size serves only if none of them has derivatives: this object may not
+  // be attached to the state vector that the inputs are attached to.
+  int nv = 0;
+  for(int j = 0; j < number_particle(); ++j) {
+    nv = std::max(nv, aprop[static_cast<std::size_t>(j)]
+                          ->extinction_coefficient_each_layer(reference_wn_)
+                          .number_variable());
     for(int i = 0; i < press->number_layer(); ++i)
-      nvar = std::max(nvar, press->pressure_grid()(i).value.number_variable());
+      nv = std::max(nv, aext[static_cast<std::size_t>(j)]
+                            ->extinction_for_layer(i)
+                            .number_variable());
   }
-  od_ind_wn.resize(press->number_layer(), number_particle(), nvar);
+  const ArrayAdWithUnit<double, 1> pgrid(press->pressure_grid());
+  nv = std::max(nv, pgrid.number_variable());
+  if(nv == 0)
+    nv = std::max(nvar, 0);
+  od_ind_wn.resize(press->number_layer(), number_particle(), nv);
   for(int i = 0; i < od_ind_wn.rows(); ++i) {
     AutoDerivativeWithUnit<double> delta_press =
         (press->pressure_grid()(i + 1) - press->pressure_grid()(i));
@@ -126,7 +126,7 @@ void AerosolOptical::fill_cache() const
 
     // Resize number of variables in case surface pressure is not retrieved
     if(dp.number_variable() == 0) {
-      dp.gradient().resize(nvar);
+      dp.gradient().resize(nv);
       dp.gradient() = 0.0;
     }
 

@@ -18,7 +18,9 @@ FP_IMPLEMENT(AerosolExtinctionLevel);
 
 void AerosolExtinctionLevel::calc_aerosol_extinction() const
 {
-  aext = mapping->mapped_state(coeff);
+  // A mapping may use the pressure too, so its result can have derivatives
+  // when the coefficients have none.
+  aext.reference(mapping->mapped_state(coeff).copy());
 }
 
 void AerosolExtinctionLevel::print(std::ostream& Os) const

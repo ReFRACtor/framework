@@ -92,6 +92,13 @@ public:
       ArrayAd<double, 1> empty_sv_sub(0, 0);
       blitz::Array<double, 2> empty_cov_sub(0, 0);
       update_sub_state(empty_sv_sub, empty_cov_sub);
+    } else if(sv_sub.rows() > 0 && !sv_sub.is_constant()) {
+      // The values and the covariance stay. The derivatives are with
+      // respect to a state vector we are no longer in, and would be mixed
+      // with ones of another size when the next one is smaller.
+      const ArrayAd<double, 1> values(sub_state_vector_values().value().copy());
+      sv_sub.reference(values);
+      update_sub_state(values, sv_cov_sub.copy());
     }
   }
 

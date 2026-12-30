@@ -65,8 +65,9 @@ public:
   /// We handle this by just directly passing the desired behavior
   /// through the Keep_state_when_removed variable. If false, we have
   /// the old default semantics of clearing the state to a zero sized
-  /// array, If true, we detach from the Observer but the Observer
-  /// doesn't change its state.
+  /// array, If true, we detach from the Observer and the Observer
+  /// keeps its values and covariance. The derivatives go in both cases,
+  /// they are with respect to the state vector it is no longer in.
   //-----------------------------------------------------------------------
 
   void clear_observers(bool Keep_state_when_removed = false)

@@ -10,12 +10,12 @@
 
 namespace FullPhysics {
 
-template<class Base, class ObservableBase = Base> class SubStateVectorArray: 
+template<class Base, class ObservableBase = Base> class SubStateVectorArray:
     public Base,
     public SubStateVectorObserver {
 public:
   SubStateVectorArray();
-  void init(const blitz::Array<double, 1>& Coeff, 
+  void init(const blitz::Array<double, 1>& Coeff,
             boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());
   void init(double Coeff,
             boost::shared_ptr<StateMapping> in_map = boost::make_shared<StateMappingLinear>());

@@ -221,6 +221,8 @@ BOOST_AUTO_TEST_CASE(remove_observer)
     sv.remove_observer(t1, true);
     BOOST_CHECK_EQUAL(t1.x.rows(), 3);
     BOOST_CHECK_EQUAL(t1.x(2), 3);
+    // Not the derivatives, which are with respect to sv
+    BOOST_CHECK(t1.sub_state_vector_values().is_constant());
     // ... and attaches to another state vector
     StateVector sv2;
     sv2.add_observer(t1);
@@ -449,8 +451,11 @@ BOOST_AUTO_TEST_CASE(keep_state_for_one_removal)
   sv.update_state(x);
   sv.remove_observer(p1, true);
   sv.remove_observer(p2);
-  BOOST_CHECK_EQUAL(p1.coefficient().number_variable(), 2);
-  BOOST_CHECK_EQUAL(p2.coefficient().number_variable(), 0);
+  // p1 has its value and covariance, without derivatives of the old state
+  BOOST_CHECK_EQUAL(p1.coefficient().value()(0), 9e4);
+  BOOST_CHECK_EQUAL(p1.coefficient().number_variable(), 0);
+  BOOST_CHECK_EQUAL(p1.statevector_covariance().rows(), 1);
+  BOOST_CHECK_EQUAL(p2.statevector_covariance().rows(), 0);
 }
 
 // Origin: FD1, review pass 1 (S13). The names weren't in the archive.

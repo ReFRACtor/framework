@@ -7,6 +7,8 @@
 #include "snapshot_test_support.h"
 #include "stokes_coefficient_constant.h"
 #include "atmosphere_standard.h"
+#include "atmosphere_fixture.h"
+#include "pressure_imp_base.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -379,6 +381,132 @@ BOOST_AUTO_TEST_CASE(no_ground)
   CHECK_THROW_EXCEPTION_CONTAINS(
       TwostreamRt(atm_no_ground, stokes_coefs, false),
       "Need to have a ground to determine surface_type");
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+/* ------------------------------------------------------------ */
+
+// Origin: FD1 (JPL #63, bug 165). A retrieval step with fewer elements than
+// the step before it, with the same atmosphere.
+BOOST_FIXTURE_TEST_SUITE(twostream_rt_smaller_state, AtmosphereFixture)
+
+namespace {
+boost::shared_ptr<TwostreamRt>
+small_rt(const boost::shared_ptr<AtmosphereStandard>& Atm)
+{
+  Array<double, 2> stokes(3, 3);
+  stokes = 1, 0, 0, 1, 0, 0, 1, 0, 0;
+  Array<double, 1> sza(3), zen(3), azm(3);
+  sza = 45.0;
+  zen = 19.0;
+  azm = 82.5;
+  return boost::make_shared<TwostreamRt>(
+      Atm, boost::make_shared<StokesCoefficientConstant>(stokes), sza, zen,
+      azm);
+}
+const double wn = 13145.0;
+
+// The Jacobian has a column for each element of Sv, and agrees with a finite
+// difference in the elements from Start on.
+void check_step(const TwostreamRt& Rt, StateVector& Sv, int Start)
+{
+  const Array<double, 1> x0 = Sv.state().copy();
+  const ArrayAd<double, 1> r = Rt.stokes_and_jacobian_single_wn(wn, 0);
+  BOOST_REQUIRE_EQUAL(r.number_variable(), x0.rows());
+  const Array<double, 2> jac = r.jacobian().copy();
+  BOOST_CHECK(any(jac != 0));
+  for(int i = Start; i < x0.rows(); ++i) {
+    Array<double, 1> x = x0.copy();
+    const double eps = 1e-4 * std::max(std::abs(x0(i)), 1e-3);
+    x(i) = x0(i) + eps;
+    Sv.update_state(x);
+    const double up = Rt.stokes_single_wn(wn, 0)(0);
+    x(i) = x0(i) - eps;
+    Sv.update_state(x);
+    const double down = Rt.stokes_single_wn(wn, 0)(0);
+    BOOST_TEST_CONTEXT("element " << i)
+    {
+      BOOST_CHECK_SMALL((up - down) / (2 * eps) - jac(0, i),
+                        1e-4 * std::abs(jac(0, i)) + 1e-9);
+    }
+  }
+  Sv.update_state(x0);
+}
+
+// Attach what the smaller step retrieves, from the start of the state: the
+// surface pressure, then the ground.
+void attach_small(StateVector& Sv, AtmosphereStandard& Atm)
+{
+  auto p =
+      boost::dynamic_pointer_cast<SubStateVectorObserver>(Atm.pressure_ptr());
+  auto g = boost::dynamic_pointer_cast<SubStateVectorObserver>(Atm.ground());
+  BOOST_REQUIRE(p && g);
+  Sv.add_observer(Atm);
+  Sv.attach(*p, 0);
+  Sv.attach(*g, p->sub_vector_size());
+}
+
+Array<double, 1> small_state(const AtmosphereStandard& Atm)
+{
+  auto p = boost::dynamic_pointer_cast<PressureImpBase>(Atm.pressure_ptr());
+  auto g =
+      boost::dynamic_pointer_cast<SubStateVectorArray<Ground>>(Atm.ground());
+  BOOST_REQUIRE(p && g);
+  const Array<double, 1> cp = p->coefficient().value(),
+                         cg = g->coefficient().value();
+  Array<double, 1> res(cp.rows() + cg.rows());
+  res(Range(0, cp.rows() - 1)) = cp;
+  res(Range(cp.rows(), toEnd)) = cg;
+  return res;
+}
+}
+
+BOOST_AUTO_TEST_CASE(same_state_vector)
+{
+  FeDisableException disable_fp;
+  auto rt = small_rt(atm);
+  const int nfull = statev->state().rows();
+  const ArrayAd<double, 1> full = rt->stokes_and_jacobian_single_wn(wn, 0);
+  BOOST_CHECK_EQUAL(full.number_variable(), nfull);
+
+  // The temperature, the gases and the aerosols aren't retrieved any more
+  const Array<double, 1> x = small_state(*atm);
+  statev->clear_observers(true);
+  attach_small(*statev, *atm);
+  statev->update_state(x);
+  BOOST_REQUIRE_LT(statev->state().rows(), nfull);
+  const ArrayAd<double, 1> r = rt->stokes_and_jacobian_single_wn(wn, 0);
+  BOOST_CHECK_CLOSE(r.value()(0), full.value()(0), 1e-10);
+  check_step(*rt, *statev, 0);
+}
+
+BOOST_AUTO_TEST_CASE(new_state_vector)
+{
+  FeDisableException disable_fp;
+  auto rt = small_rt(atm);
+  const double full = rt->stokes_and_jacobian_single_wn(wn, 0).value()(0);
+  const Array<double, 1> x = small_state(*atm);
+  statev->clear_observers(true);
+  auto next = boost::make_shared<StateVector>();
+  attach_small(*next, *atm);
+  next->update_state(x);
+  BOOST_CHECK_CLOSE(rt->stokes_and_jacobian_single_wn(wn, 0).value()(0), full,
+                    1e-10);
+  check_step(*rt, *next, 0);
+}
+
+// The parts never hear that the first state vector is gone, and keep
+// derivatives of its size. Using them again is an error, not a wrong
+// Jacobian.
+BOOST_AUTO_TEST_CASE(state_vector_destroyed)
+{
+  FeDisableException disable_fp;
+  auto rt = small_rt(atm);
+  rt->stokes_and_jacobian_single_wn(wn, 0);
+  statev.reset(new StateVector);
+  CHECK_THROW_EXCEPTION_CONTAINS(attach_small(*statev, *atm),
+                                 "only be attached to one state vector");
 }
 
 BOOST_AUTO_TEST_SUITE_END()
