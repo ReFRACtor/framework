@@ -20,6 +20,9 @@ class InterpolatePoint<AutoDerivative<double>, AutoDerivative<double>>;
 
 template<class TX, class TY> class InterpolatePoint {
 public:
+  InterpolatePoint() = default;
+  InterpolatePoint(const InterpolatePoint&) = default;
+  InterpolatePoint& operator=(const InterpolatePoint&) = default;
   virtual ~InterpolatePoint() = default;
   virtual const TX& x_min() const = 0;
   virtual const TX& x_max() const = 0;

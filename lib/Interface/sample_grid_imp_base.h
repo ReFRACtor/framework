@@ -19,7 +19,7 @@ public:
   { // Nothing to do
   }
   void print(std::ostream& Os) const override { Os << "SampleGridImpBase"; }
-  SampleGridImpBase(const SampleGridImpBase& V) = default;
+  SampleGridImpBase(const SampleGridImpBase&) = delete;
   SampleGridImpBase& operator=(const SampleGridImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------

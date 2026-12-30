@@ -21,7 +21,7 @@ public:
   }
 
   void print(std::ostream& Os) const override { Os << "ObservationSvImpBase"; }
-  ObservationSvImpBase(const ObservationSvImpBase& V) = default;
+  ObservationSvImpBase(const ObservationSvImpBase&) = delete;
   ObservationSvImpBase& operator=(const ObservationSvImpBase&) = delete;
 protected:
   //-----------------------------------------------------------------------
