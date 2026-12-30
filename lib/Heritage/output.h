@@ -2,8 +2,8 @@
 #include "printable.h"
 #include "fp_exception.h"
 #include <type_traits>
+#include <any>
 #include <functional>
-#include <boost/any.hpp>
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
 #include <map>
@@ -305,9 +305,9 @@ private:
            std::is_same_v<T, std::string> || std::is_same_v<T, const char*>;
   }
   template<class T>
-  void pass_to_write_t(const std::string& Dataset_name, boost::any* D);
-  void pass_to_write(const std::string& Dataset_name, boost::any* D);
-  std::map<std::string, boost::any> func;
+  void pass_to_write_t(const std::string& Dataset_name, std::any* D);
+  void pass_to_write(const std::string& Dataset_name, std::any* D);
+  std::map<std::string, std::any> func;
   FP_SERIALIZABLE();
 };
 

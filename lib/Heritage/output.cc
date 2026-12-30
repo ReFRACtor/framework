@@ -28,11 +28,11 @@ FP_IMPLEMENT(Output);
 //-----------------------------------------------------------------------
 
 template<class T>
-void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
+void Output::pass_to_write_t(const std::string& Dataset_name, std::any* D)
 {
   using T2 = std::function<T()>;
-  if(boost::any_cast<T2>(D)) {
-    T2* t = boost::any_cast<T2>(D);
+  if(std::any_cast<T2>(D)) {
+    T2* t = std::any_cast<T2>(D);
     write_data(Dataset_name, (*t)());
   }
 }
@@ -41,7 +41,7 @@ void Output::pass_to_write_t(const std::string& Dataset_name, boost::any* D)
 /// Go through the various supported types, and write out the data.
 //-----------------------------------------------------------------------
 
-void Output::pass_to_write(const std::string& Dataset_name, boost::any* D)
+void Output::pass_to_write(const std::string& Dataset_name, std::any* D)
 {
   //-----------------------------------------------------------------------
   /// Go through each type. Only one of these will actually write and
@@ -82,7 +82,7 @@ void Output::write()
 {
   try {
     start_write();
-    using vtype = std::map<std::string, boost::any>::value_type;
+    using vtype = std::map<std::string, std::any>::value_type;
     for(vtype& p : func)
       pass_to_write(p.first, &p.second);
     end_write();
@@ -106,7 +106,7 @@ void Output::write_best_attempt()
 {
   try {
     start_write();
-    using vtype = std::map<std::string, boost::any>::value_type;
+    using vtype = std::map<std::string, std::any>::value_type;
     for(vtype& p : func)
       try {
         pass_to_write(p.first, &p.second);
