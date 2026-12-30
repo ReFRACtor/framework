@@ -87,12 +87,12 @@ boost::shared_ptr<RtAtmosphere> atmosphere_standard_no_aerosol_or_ground(
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(AtmosphereStandard, RtAtmosphere)
 .scope
-[
+[(
  luabind::def("create", &atmosphere_standard_create),
  luabind::def("create", &atmosphere_standard_no_ground),
  luabind::def("create", &atmosphere_standard_no_aerosol),
  luabind::def("create", &atmosphere_standard_no_aerosol_or_ground)
-]
+)]
 .def("pressure", &AtmosphereStandard::pressure_ptr)
 .def("temperature", &AtmosphereStandard::temperature_ptr)
 .def("ground", &AtmosphereStandard::ground)

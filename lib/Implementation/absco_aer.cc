@@ -38,8 +38,7 @@ namespace FullPhysics {
 void register_lua_AbscoAer(lua_State* ls)
 {
   luabind::module(
-      ls)[luabind::class_<AbscoAer, Absco, boost::shared_ptr<GasAbsorption>>(
-              "AbscoAer")
+      ls)[luabind::class_<AbscoAer, Absco, boost::shared_ptr<Absco>>("AbscoAer")
               .def(luabind::constructor<const std::string&>())
               .def(luabind::constructor<const std::string&, double>())
               .def(

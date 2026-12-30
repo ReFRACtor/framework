@@ -28,7 +28,7 @@ typedef void(std::vector<boost::shared_ptr<Absco> >::*pbt1)(
 
 REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<Absco> >, VectorAbsco)
 .def(luabind::constructor<>())
-.def("push_back", ((pbt1) &std::vector<boost::shared_ptr<Absco> >::push_back))
+.def("push_back", static_cast<pbt1>(&std::vector<boost::shared_ptr<Absco> >::push_back))
 REGISTER_LUA_END()
 // clang-format on
 #endif
