@@ -1,4 +1,6 @@
 #include "optical_properties.h"
+
+#include <algorithm>
 #include "absorber.h"
 #include "rayleigh.h"
 #include "rayleigh_greek_moment.h"
@@ -148,11 +150,14 @@ void OpticalProperties::initialize_with_jacobians(
                          (num_gas > 0 && !gas_od.is_constant() &&
                           gas_od.number_variable() != num_inp_jac) ||
                          (num_aer > 0 && !aerosol_ext_od.is_constant() &&
-                          aerosol_ext_od.number_variable() != num_inp_jac))) {
+                          aerosol_ext_od.number_variable() != num_inp_jac) ||
+                         (num_aer > 0 && !aerosol_sca_od.is_constant() &&
+                          aerosol_sca_od.number_variable() != num_inp_jac))) {
     Exception err;
     err << "rayleigh_od (" << rayleigh_od.number_variable() << "), "
-        << "gas_od(" << gas_od.number_variable() << ") and "
-        << "aerosol_ext_od (" << aerosol_ext_od.number_variable() << ") "
+        << "gas_od(" << gas_od.number_variable() << "), "
+        << "aerosol_ext_od (" << aerosol_ext_od.number_variable() << ") and "
+        << "aerosol_sca_od (" << aerosol_sca_od.number_variable() << ") "
         << " all need to have the same size jacobian (" << num_inp_jac << ") "
         << "if they are not constant";
     throw err;
@@ -239,8 +244,9 @@ void OpticalProperties::set_wrt_rt(const ArrayAd<double, 1>& rayleigh_od,
   int num_interm_jac = 2 + num_aer;
 
   // Create mapping of intermediate jacobians to input jacobians for
-  // each layer
-  intermediate_jacobian_.resize(num_layers, num_interm_jac, num_inp_jac);
+  // each layer. A new array, the old one may be in use by a caller.
+  intermediate_jacobian_.reference(
+      Array<double, 3>(num_layers, num_interm_jac, num_inp_jac));
   // Without gases nothing below sets the gas row
   if(num_inp_jac != 0)
     intermediate_jacobian_ = 0;
@@ -568,6 +574,14 @@ OpticalProperties::aerosol_scattering_optical_depth_per_layer() const
   return aerosol_scattering_optical_depth_per_layer_;
 }
 
+// An empty ArrayAd, a component that isn't there, says it has one variable
+namespace {
+int variables_of(const ArrayAd<double, 1>& A)
+{
+  return A.rows() == 0 ? 0 : A.number_variable();
+}
+} // namespace
+
 //-----------------------------------------------------------------------
 /// Total optical depth consisting of rayleigh + gas + aerosol
 /// Gas and aerosol contributions are allowed to possibly be zero.
@@ -581,12 +595,17 @@ ArrayAd<double, 1> OpticalProperties::total_optical_depth() const
 
   if(total_optical_depth_.rows() == 0) {
 
-    total_optical_depth_.resize(rayleigh_optical_depth_.rows(),
-                                rayleigh_optical_depth_.number_variable());
-
     // rayleigh component
     // Use rayleigh to initalize the total_optical_depth values
     ArrayAd<double, 1> rayleigh_od(rayleigh_optical_depth());
+    ArrayAd<double, 1> gas_od(gas_optical_depth_per_layer());
+    ArrayAd<double, 1> aerosol_od(aerosol_extinction_optical_depth_per_layer());
+
+    // Any of the three can be without a Jacobian
+    total_optical_depth_.resize(
+        rayleigh_od.rows(),
+        std::max({variables_of(rayleigh_od), variables_of(gas_od),
+                  variables_of(aerosol_od)}));
     total_optical_depth_.value() = rayleigh_od.value();
     if(!rayleigh_od.is_constant()) {
       total_optical_depth_.jacobian() = rayleigh_od.jacobian();
@@ -594,7 +613,6 @@ ArrayAd<double, 1> OpticalProperties::total_optical_depth() const
       total_optical_depth_.jacobian() = 0;
     }
 
-    ArrayAd<double, 1> gas_od(gas_optical_depth_per_layer());
     if(gas_od.rows() > 0) {
       total_optical_depth_.value() += gas_od.value();
       if(!gas_od.is_constant()) {
@@ -602,7 +620,6 @@ ArrayAd<double, 1> OpticalProperties::total_optical_depth() const
       }
     }
 
-    ArrayAd<double, 1> aerosol_od(aerosol_extinction_optical_depth_per_layer());
     if(aerosol_od.rows() > 0) {
       total_optical_depth_.value() += aerosol_od.value();
       if(!aerosol_od.is_constant()) {
@@ -623,15 +640,19 @@ ArrayAd<double, 1> OpticalProperties::scattering_sum() const
 
   if(scattering_sum_.rows() == 0) {
     ArrayAd<double, 1> ray_od(rayleigh_optical_depth());
+    ArrayAd<double, 1> aer_sca_od(aerosol_scattering_optical_depth_per_layer());
 
-    scattering_sum_.resize(ray_od.rows(), ray_od.number_variable());
+    // Either of the two can be without a Jacobian
+    scattering_sum_.resize(ray_od.rows(), std::max(variables_of(ray_od),
+                                                   variables_of(aer_sca_od)));
 
     scattering_sum_.value() = ray_od.value();
     if(!ray_od.is_constant()) {
       scattering_sum_.jacobian() = ray_od.jacobian();
+    } else {
+      scattering_sum_.jacobian() = 0;
     }
 
-    ArrayAd<double, 1> aer_sca_od(aerosol_scattering_optical_depth_per_layer());
     if(aer_sca_od.rows() > 0) {
       scattering_sum_.value() += aer_sca_od.value();
       if(!aer_sca_od.is_constant()) {
@@ -660,17 +681,22 @@ ArrayAd<double, 1> OpticalProperties::total_single_scattering_albedo() const
     ArrayAd<double, 1> ssa_sum(scattering_sum());
     ArrayAd<double, 1> tot_od(total_optical_depth());
 
-    total_single_scattering_albedo_.resize(ssa_sum.rows(),
-                                           ssa_sum.number_variable());
+    total_single_scattering_albedo_.resize(
+        ssa_sum.rows(),
+        std::max(ssa_sum.number_variable(), tot_od.number_variable()));
 
     total_single_scattering_albedo_.value() = ssa_sum.value() / tot_od.value();
 
     if(!total_single_scattering_albedo_.is_constant()) {
       // Jacobian computed using quotient to avoid divide by zero possible in tot_od jacobian
-      total_single_scattering_albedo_.jacobian() =
-          ssa_sum.jacobian() / tot_od.value()(i1) -
-          ssa_sum.value()(i1) / (tot_od.value()(i1) * tot_od.value()(i1)) *
-              tot_od.jacobian();
+      total_single_scattering_albedo_.jacobian() = 0;
+      if(!ssa_sum.is_constant())
+        total_single_scattering_albedo_.jacobian() =
+            ssa_sum.jacobian() / tot_od.value()(i1);
+      if(!tot_od.is_constant())
+        total_single_scattering_albedo_.jacobian() -=
+            ssa_sum.value()(i1) / (tot_od.value()(i1) * tot_od.value()(i1)) *
+            tot_od.jacobian();
     }
   }
 
@@ -691,15 +717,21 @@ ArrayAd<double, 1> OpticalProperties::rayleigh_fraction() const
     ArrayAd<double, 1> ray_od(rayleigh_optical_depth());
     ArrayAd<double, 1> ssa_sum(scattering_sum());
 
-    rayleigh_fraction_.resize(ray_od.rows(), ray_od.number_variable());
+    // The sum has the derivatives of the aerosol too
+    rayleigh_fraction_.resize(
+        ray_od.rows(),
+        std::max(ray_od.number_variable(), ssa_sum.number_variable()));
     rayleigh_fraction_.value() = ray_od.value() / ssa_sum.value();
 
     if(!rayleigh_fraction_.is_constant()) {
       // Jacobian computed using quotient to avoid divide by zero possible in tot_od jacobian
-      rayleigh_fraction_.jacobian() =
-          ray_od.jacobian() / ssa_sum.value()(i1) -
-          ray_od.value()(i1) / (ssa_sum.value()(i1) * ssa_sum.value()(i1)) *
-              ssa_sum.jacobian();
+      rayleigh_fraction_.jacobian() = 0;
+      if(!ray_od.is_constant())
+        rayleigh_fraction_.jacobian() = ray_od.jacobian() / ssa_sum.value()(i1);
+      if(!ssa_sum.is_constant())
+        rayleigh_fraction_.jacobian() -=
+            ray_od.value()(i1) / (ssa_sum.value()(i1) * ssa_sum.value()(i1)) *
+            ssa_sum.jacobian();
     }
   }
 
@@ -722,17 +754,21 @@ ArrayAd<double, 2> OpticalProperties::aerosol_fraction() const
     ArrayAd<double, 2> aer_sca(aerosol_scattering_optical_depth_per_particle());
     ArrayAd<double, 1> ssa_sum(scattering_sum());
 
-    aerosol_fraction_.resize(aer_sca.rows(), aer_sca.cols(),
-                             aer_sca.number_variable());
+    aerosol_fraction_.resize(
+        aer_sca.rows(), aer_sca.cols(),
+        std::max(aer_sca.number_variable(), ssa_sum.number_variable()));
     aerosol_fraction_.value() = aer_sca.value() / ssa_sum.value()(i1);
 
     if(!aerosol_fraction_.is_constant()) {
       // Jacobian computed using quotient to avoid divide by zero possible in tot_od jacobian
-      aerosol_fraction_.jacobian() =
-          aer_sca.jacobian() / ssa_sum.value()(i1) -
-          aer_sca.value()(i1, i2) /
-              (ssa_sum.value()(i1) * ssa_sum.value()(i1)) *
-              ssa_sum.jacobian()(i1, i3);
+      aerosol_fraction_.jacobian() = 0;
+      if(!aer_sca.is_constant())
+        aerosol_fraction_.jacobian() = aer_sca.jacobian() / ssa_sum.value()(i1);
+      if(!ssa_sum.is_constant())
+        aerosol_fraction_.jacobian() -=
+            aer_sca.value()(i1, i2) /
+            (ssa_sum.value()(i1) * ssa_sum.value()(i1)) *
+            ssa_sum.jacobian()(i1, i3);
     }
   }
 

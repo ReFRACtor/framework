@@ -108,8 +108,8 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
   ExposedWrtRt bad;
   CHECK_THROW_EXCEPTION_CONTAINS(
       bad.initialize_with_jacobians(ray2, gas4, aer_ext, aer_sca, helper),
-      "rayleigh_od (2), gas_od(4) and aerosol_ext_od (0)  all need to have the "
-      "same size jacobian (4) if they are not constant");
+      "rayleigh_od (2), gas_od(4), aerosol_ext_od (0) and aerosol_sca_od (0)  "
+      "all need to have the same size jacobian (4) if they are not constant");
   // Phase function moments that depend on the state are not handled
   std::vector<ArrayAd<double, 3>> pf_jac;
   pf_jac.emplace_back(3, nlay, 1, 2);

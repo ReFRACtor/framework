@@ -214,6 +214,8 @@ BOOST_AUTO_TEST_CASE(initialize_twice)
     o.initialize(rayleigh(), per_layer(2, 0.01), 2);
     const ArrayAd<double, 1> first = o.total_optical_depth();
     const Array<double, 1> first_value = first.value().copy();
+    const Array<double, 3> first_jac = o.intermediate_jacobian();
+    const Array<double, 3> first_jac_value = first_jac.copy();
     o.gas_optical_depth_per_layer();
     o.initialize(rayleigh(), per_layer(2, 0.03), 2);
     fresh.initialize(rayleigh(), per_layer(2, 0.03), 2);
@@ -223,6 +225,7 @@ BOOST_AUTO_TEST_CASE(initialize_twice)
                                  fresh.gas_optical_depth_per_layer().value(),
                                  1e-15);
     BOOST_CHECK(all(first.value() == first_value));
+    BOOST_CHECK(all(first_jac == first_jac_value));
   }
 }
 
@@ -239,6 +242,89 @@ BOOST_AUTO_TEST_CASE(wrt_input_constant_rayleigh)
   for(int i = 0; i < 2; ++i)
     for(int k = 0; k < 2; ++k)
       BOOST_CHECK(all(j(Range::all(), i, k) == (i == k ? 1.0 : 0.0)));
+}
+
+// The totals and fractions had the number of variables of one of their
+// inputs, so when that one was constant the derivatives of the others were
+// lost, or written outside.
+// Origin: the review of Phase FD, 2026-12-29
+BOOST_AUTO_TEST_CASE(wrt_input_one_input_constant)
+{
+  // Derivatives that are zero, in place of none
+  auto zero1 = [](ArrayAd<double, 1> A) {
+    A.jacobian() = 0;
+    return A;
+  };
+  auto zero2 = [](ArrayAd<double, 2> A) {
+    A.jacobian() = 0;
+    return A;
+  };
+  auto none1 = [](const ArrayAd<double, 1>& A) {
+    return ArrayAd<double, 1>(A.value());
+  };
+  auto none2 = [](const ArrayAd<double, 2>& A) {
+    return ArrayAd<double, 2>(A.value());
+  };
+  std::vector<ArrayAd<double, 3>> pf;
+  for(const auto& m : moments()) {
+    // The first moment is 1
+    Array<double, 3> v(m.value().copy());
+    v(0, Range::all(), 0) = 1;
+    pf.emplace_back(v);
+  }
+  const auto ray = [] { return rayleigh(); };
+  const auto gas = [] { return per_layer(1, 0.01); };
+  const auto ext = [] { return per_layer(2, 0.05); };
+  const auto sca = [] { return per_layer(2, 0.04); };
+  for(int constant = 0; constant < 3; ++constant)
+    for(bool aerosol : {false, true}) {
+      BOOST_TEST_CONTEXT("constant " << constant << ", aerosol " << aerosol)
+      {
+        if(constant == 2 && !aerosol)
+          continue;
+        OpticalProperties a(OpticalProperties::WRT_INPUT),
+            b(OpticalProperties::WRT_INPUT);
+        const ArrayAd<double, 1> ra = constant == 0 ? none1(ray()) : ray(),
+                                 rb = constant == 0 ? zero1(ray()) : ray();
+        const ArrayAd<double, 2> ga = constant == 1 ? none2(gas()) : gas(),
+                                 gb = constant == 1 ? zero2(gas()) : gas();
+        if(aerosol) {
+          a.initialize(ra, ga, constant == 2 ? none2(ext()) : ext(),
+                       constant == 2 ? none2(sca()) : sca(), pf);
+          b.initialize(rb, gb, constant == 2 ? zero2(ext()) : ext(),
+                       constant == 2 ? zero2(sca()) : sca(), pf);
+        } else {
+          a.initialize(ra, ga);
+          b.initialize(rb, gb);
+        }
+        auto same = [](const auto& A, const auto& B) {
+          BOOST_REQUIRE_EQUAL(B.number_variable(), 2);
+          BOOST_REQUIRE_EQUAL(A.number_variable(), 2);
+          BOOST_CHECK(max(abs(A.value() - B.value())) < 1e-14);
+          BOOST_CHECK(max(abs(A.jacobian() - B.jacobian())) < 1e-13);
+        };
+        same(a.total_optical_depth(), b.total_optical_depth());
+        same(a.total_single_scattering_albedo(),
+             b.total_single_scattering_albedo());
+        if(aerosol) {
+          same(a.rayleigh_fraction(), b.rayleigh_fraction());
+          same(a.aerosol_fraction(), b.aerosol_fraction());
+          same(a.total_phase_function_moments(6, 3),
+               b.total_phase_function_moments(6, 3));
+        }
+      }
+    }
+  // Nothing has derivatives, and there is no aerosol
+  OpticalProperties c(OpticalProperties::WRT_INPUT);
+  c.initialize(none1(ray()), none2(gas()));
+  BOOST_CHECK(c.total_optical_depth().is_constant());
+  BOOST_CHECK(c.total_single_scattering_albedo().is_constant());
+  // The scattering has to have as many variables as the others
+  ArrayAd<double, 2> three(3, 2, 3);
+  three.value() = 0.04;
+  three.jacobian() = 0;
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
+  BOOST_CHECK_THROW(o.initialize(ray(), gas(), ext(), three, pf), Exception);
 }
 
 namespace {
