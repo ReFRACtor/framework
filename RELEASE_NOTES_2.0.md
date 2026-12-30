@@ -325,10 +325,8 @@ from the plan's table when the bindings change.
   and goes in the release after 2.0; setting it to the total size stays.
 * `StateVector.update_state` refuses a state too short for an attached object before it changes anything.
 * `StateVector.remove_observer(obs)` no longer keeps the object's state because an earlier call asked to.
-* A Gaussian aerosol that isn't retrieved, with a surface pressure that is, raised an exception about the number of variables; its extinction
-  now has the pressure's derivatives.
-* An object removed from a state vector with `Keep_state_when_removed` keeps its values and covariance, but no longer the derivatives
-  with respect to that state vector. They were left at its size, and mixed with the ones of a smaller state in the next retrieval step.
+* Archives and pickles of an object that is part of the state (a pressure, a gas, a ground, ...) have its own part of the state and
+  covariance, not all of them. Old ones can be read. C++: `SubStateVectorObserver` has no `sv_full` and `sv_cov_full` any more.
 * `StateVector.default_state_vector_name` and `StateVectorObserver.sv_name` are saved in archives (and pickles); they came back empty.
 * C++: `SubStateVectorArray2<Base, ObservableBase>` is now `SubStateVectorArray<Base, ObservableBase>`, whose second argument is `Base`
   when left out, and `SUB_STATE_VECTOR_ARRAY2_SERIALIZE` is gone. The Python names and the archives don't change.

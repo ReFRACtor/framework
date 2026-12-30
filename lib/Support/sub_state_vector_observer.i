@@ -53,8 +53,6 @@ protected:
   SubStateVectorObserver(int Plen);
   SubStateVectorObserver();
   void state_vector_observer_initialize(int Plen);
-  blitz::Array<double, 1> sv_full;
-  blitz::Array<double, 2> sv_cov_full;
   blitz::Array<double, 1> sv_sub;
   blitz::Array<double, 2> sv_cov_sub;
 };

@@ -458,6 +458,39 @@ BOOST_AUTO_TEST_CASE(keep_state_for_one_removal)
   BOOST_CHECK_EQUAL(p2.statevector_covariance().rows(), 0);
 }
 
+// Each object had the whole state and covariance in its archive.
+// Origin: phase FD, review pass 1 DC6
+BOOST_AUTO_TEST_CASE(archive_has_own_part_only)
+{
+  if(!have_serialize_supported())
+    return;
+  Array<double, 1> ap(3), bp(3);
+  ap = 0;
+  bp = 0.1, 0.5, 1;
+  auto size = [&](int N) {
+    auto p = boost::make_shared<PressureSigma>(ap, bp, 1000);
+    StateVector sv;
+    sv.observer_claimed_size(N - 1);
+    sv.add_observer(*p);
+    Array<double, 1> x(N);
+    x = 1;
+    x(N - 1) = 950;
+    Array<double, 2> cov(N, N);
+    cov = 0.1;
+    cov(N - 1, N - 1) = 4;
+    sv.update_state(x, cov);
+    auto r = serialize_read_string<PressureSigma>(serialize_write_string(p));
+    BOOST_CHECK_EQUAL(r->surface_pressure().value.value(), 950);
+    BOOST_CHECK_EQUAL(r->surface_pressure().value.gradient()(N - 1), 1);
+    BOOST_CHECK_CLOSE(r->surface_pressure_uncertainty(), 2, 1e-12);
+    // Without the state vector, whose size is quadratic
+    sv.remove_observer(*p, true);
+    return serialize_write_string(p).size();
+  };
+  const auto s10 = size(10), s200 = size(200);
+  BOOST_CHECK_LT(s200, s10 + 2000);
+}
+
 // Origin: FD1, review pass 1 (S13). The names weren't in the archive.
 BOOST_AUTO_TEST_CASE(names_serialized)
 {

@@ -152,26 +152,14 @@ protected:
   void state_vector_observer_initialize(int Plen);
 
   //-----------------------------------------------------------------------
-  /// The last full state vector we have been updated with, saved for
-  /// reference by derived class
-  //-----------------------------------------------------------------------
-  ArrayAd<double, 1> sv_full;
-
-  //-----------------------------------------------------------------------
-  /// The last full covariance matrix we have been with, saved for
-  /// reference by derived class.
-  //-----------------------------------------------------------------------
-  blitz::Array<double, 2> sv_cov_full;
-
-  //-----------------------------------------------------------------------
-  /// The subset of sv_full that is "owned" by this class, what was
+  /// The part of the state vector that is "owned" by this class, what was
   /// passed through update_sub_state. Saved for reference by derived
   /// class.
   //-----------------------------------------------------------------------
   ArrayAd<double, 1> sv_sub;
 
   //-----------------------------------------------------------------------
-  /// The subset of cov_full that is "owned" by this class, what was
+  /// The part of the covariance matrix that is "owned" by this class, what was
   /// passed through update_sub_state. Saved for reference by derived
   /// class.
   //-----------------------------------------------------------------------
@@ -179,8 +167,11 @@ protected:
 private:
   int pstart;
   int plen = 0;
-  FP_SERIALIZABLE_WITH_SPLIT();
+  void set_sub_state(const ArrayAd<double, 1>& State,
+                     const blitz::Array<double, 2>& Cov);
+  FP_SERIALIZABLE();
 };
 }
 
 FP_EXPORT_KEY(SubStateVectorObserver);
+FP_CLASS_VERSION(SubStateVectorObserver, 1);
