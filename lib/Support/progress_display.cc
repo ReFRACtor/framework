@@ -12,7 +12,8 @@ ProgressDisplay::ProgressDisplay(std::size_t Expected_count, std::ostream& Os)
   : os(Os), expected_count_(std::max<std::size_t>(Expected_count, 1))
 {
   os << "\n0%   10   20   30   40   50   60   70   80   90   100%\n"
-     << "|----|----|----|----|----|----|----|----|----|----|" << std::endl;
+     << "|----|----|----|----|----|----|----|----|----|----|\n"
+     << std::flush;
 }
 
 ProgressDisplay& ProgressDisplay::operator+=(std::size_t Increment)
@@ -34,7 +35,7 @@ ProgressDisplay& ProgressDisplay::operator+=(std::size_t Increment)
     // The one under the last mark of the scale
     if(number_star < 51)
       os << '*';
-    os << std::endl;
+    os << '\n' << std::flush;
   }
   return *this;
 }

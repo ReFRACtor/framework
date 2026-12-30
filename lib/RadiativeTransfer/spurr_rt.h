@@ -31,6 +31,7 @@ public:
           const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
           bool do_solar = true, bool do_thermal = false);
 
+  ~SpurrRt() override = default;
   SpurrRt(const SpurrRt&) = delete;
   SpurrRt& operator=(const SpurrRt&) = delete;
 

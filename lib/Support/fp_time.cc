@@ -168,9 +168,11 @@ Time::operator std::chrono::sys_time<std::chrono::microseconds>() const
   const double us = std::floor(unix_time() * 1e6 + 0.5);
   const TimePoint first = new_year(std::chrono::year(1400));
   const TimePoint last = new_year(std::chrono::year(10000));
-  // Written so that a NaN is refused also
-  if(!(us >= static_cast<double>(first.time_since_epoch().count()) &&
-       us < static_cast<double>(last.time_since_epoch().count()))) {
+  // NaN first: comparing it raises the floating point exception that the
+  // tests and some programs trap
+  if(std::isnan(us) ||
+     us < static_cast<double>(first.time_since_epoch().count()) ||
+     us >= static_cast<double>(last.time_since_epoch().count())) {
     Exception e;
     e << "The unix time " << unix_time()
       << " is not in the years 1400 to 9999.";

@@ -29,6 +29,7 @@ public:
              double Spectrum_spacing = 0.01,
              const LRadDriver::PsMode ps_mode = LRadDriver::DETECT,
              bool Use_tms_correction = true);
+  ~LRadRtBase() override = default;
   LRadRtBase(const LRadRtBase&) = delete;
   LRadRtBase& operator=(const LRadRtBase&) = delete;
   virtual int number_stokes() const { return driver->number_stokes(); }

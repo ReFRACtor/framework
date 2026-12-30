@@ -25,6 +25,7 @@ public:
 
   std::size_t count() const { return count_; }
   std::size_t expected_count() const { return expected_count_; }
+  ~ProgressDisplay() = default;
   ProgressDisplay(const ProgressDisplay&) = delete;
   ProgressDisplay& operator=(const ProgressDisplay&) = delete;
 private:

@@ -73,6 +73,7 @@ public:
       convergence_check_(Conv), gamma_initial(Gamma_initial)
   {
   }
+  ~ConnorSolver() override = default;
   ConnorSolver(const ConnorSolver&) = delete;
   ConnorSolver& operator=(const ConnorSolver&) = delete;
 
@@ -376,6 +377,7 @@ public:
       fstat_(Fstat)
   {
   }
+  ~ConnorSolverState() override = default;
   ConnorSolverState(const ConnorSolverState&) = delete;
   ConnorSolverState& operator=(const ConnorSolverState&) = delete;
   void print(std::ostream& Os) const { Os << "ConnorSolverState"; }
