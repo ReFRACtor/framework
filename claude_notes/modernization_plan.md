@@ -116,7 +116,8 @@ Companion documents:
 FD8's rename, `AtmosphereLegacy`'s removal, the fixtures, the review by sessions that made none of the changes
 (`review_fd_2026_12/README.md`), the numbers and the timings (progress log, "The review, the numbers and the timings"), the Lua variant.
 The sanitizer run, the clean check on the final tree and the long tests are done too (progress log, "The final checks").
-**Stopped for the maintainer's review of the phase (2026-12-30).**
+**Accepted by the maintainer on 2026-12-30** (§0). The other configurations (clang, OSS, multiview, minimums, ...) hadn't been
+run on the phase's end; they run before F2 changes anything and are F2's baseline.
 
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
@@ -221,6 +222,10 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | **From F1:** `UNUSED` in the docstrings of `check_all_baseline/swig_era/api_full.txt`; `pytest_wrap.sh` doesn't set `LUA_PATH` | F5 step 8 (the snapshot is replaced there); the first Python test that needs Lua |
 | **From F1:** licences of LIDORT, 2stream and `l_rad` | **Settled 2026-12-27** (the maintainer): LIDORT and 2stream GPL 3, `l_rad` framework's (`thirdparty/README.md`) |
 | **From F1:** "Porting refractor-muses" in `RELEASE_NOTES_2.0.md` is empty | The step that first breaks refractor-muses' code; at the latest F5's end (§9 has the list) |
+| **From FD:** an empty `ArrayAd()` has `number_variable() == 1` and isn't constant; make it 0 (ruled 2026-12-30) | A step of its own, before F4 (it changes archives, and the fixtures can't be regenerated in the window); proposed place: with F3, whose golden archives change anyway |
+| **From FD:** `AerosolOptical.pf_mom`'s plain-array overload | F5 step 5a |
+| **From FD:** test gaps: `PCARt` with a changed number of layers; nothing fails if the atmosphere isn't read at the start of a calculation; removing only the atmosphere from the state drops the ground's derivatives | FB's tests, or the first step that touches the code |
+| **From FD:** the geometry type for the RT drivers (review pass 1's decision 7) and the b2 sign fix, for James McDuffie | Maintainer |
 | A `jpl_master` push from the maintainer | Merged into `develop_2_0` as its own step when it comes (§1) |
 
 **Reminders** (things to push or pull elsewhere, kept as geocal's §12 is; §13.7): **geocal's rules library
@@ -323,6 +328,8 @@ maintained until then, gets its last commit pointing to framework (§0, Q25; end
 | Value types off `GenericObject` (2026-12-15) | **No framework type moves in 2.0.** geocal moves three (`Time`, `ImageCoordinate`, `FrameCoordinate`: its C7) and the rules library gets the support for it; framework's gain would be small (its `GenericObject` is one virtual destructor, about a pointer an object, not measured; the bulk data is in Blitz arrays) against a stand-in, golden files, a C++ break and a Lua check for each type. What framework does take at F5 is the rest of that support: the marks, the copy rule and the sweep script (`geocal_c7_value_types_read_2026-12-15.md`). **`ArrayAdWithUnit` at the Python boundary is not a value, as `ArrayAd`** (both `is_not_value_type`: its copy shares, `ArrayWithUnit`'s is deep and needs nothing), **and their arrays are read only from Python** (the maintainer's suggestion; the rules library's views are read only unless the getter returns a non-const reference, so `value` and `jacobian` are bound from the const getters). Left for F5: step 0 surveys the 26 functions that return an `ArrayAdWithUnit` by value for the ones that hand out a member or a cache, and then whether such a result is copied when its Blitz block is shared (as the rules library does for a bare array); step 5a (DR31) looks at the writes that don't go through numpy (`ArrayAd.__setitem__`, `ArrayAdWithUnit`'s `value` setter) |
 | From the sync with geocal (2026-12-18; handoff questions 61 to 65, §13.12) | **`__repr__` at F5:** the whole print for the value types and small classes, the first line of the print for the rest, settled at F5 step 0's rehearsal. **Deprecated Python names: no general alias rule**; only framework's own warning class, an error in framework's own test run, for the deprecations that exist. **OSS: a `rf.have_oss` flag** (F5 step 5a); whether the OSS classes are always compiled and bound is decided at F5 step 0, with which build makes the API snapshot. **Installed headers get a `refractor/` prefix**: the package exports `include`, downstream writes `#include "refractor/x.h"` (F1 step 9a). **`lib/fmodel_create.py` is deleted** with F1 step 2b's items |
 | Commits | For this plan's work: commit as the work goes, several commits per phase as needed, never push. **Stop at the end of each phase for review.** **The backports to `maintain_1.12` (T28) are committed on that branch too** (2026-12-19), never pushed. Everything else in the repository stays stage-only (`AGENTS.md`) |
+| Phase FD accepted (2026-12-30) | With five rulings. **Solar and thermal emission together** in one RT: documented, not refused (bug 27, Q38). **Bugs 320 to 323 and 326** stay out of `maintain_1.12` (not checked whether it has them). **An empty `ArrayAd()`** counts as having 0 variables instead of 1: later, a step of its own (it changes archives; open table). **`AerosolOptical.pf_mom` with plain-array fractions** stays until F5. **The geometry type for the RT drivers and the VLIDORT b2 sign fix:** the maintainer raises both with James McDuffie |
+| Reviews (2026-12-30) | **No review added:** passes 2 and 3, FB and FR cover the rest. Three lines instead: the long tests and the Lua build's tests at phase ends (§4), F2's hand-written replacements in review pass 2's reading |
 | Models for the reviews (2026-12-27) | **Fable** for the readers, the design reviewers and the reviewer of the tests in review passes 1, 2 and 3 and Phase FR; **Opus** for the verifiers; a cheaper model for reruns (§5, review pass 1) |
 
 Phases here are named F-something so they can't be confused with the skeleton's S/R/F/T/E steps or geocal's
@@ -602,6 +609,10 @@ arrive in F0 steps 5 and 6, and FT has only the test counts, coverage and the sa
 findings, API snapshot, golden comparison, and the timing and numerical baselines of F0 step 8) and add known bugs as strict `xfail` tests; write down the intended
 behavior changes; at the end the API snapshot and golden comparison differ only by those, each recorded in
 `RELEASE_NOTES_2.0.md`; `script/check_all.sh` over the configured builds; a phase doesn't lower C++ coverage.
+**At the end of every phase, and whenever stored expected values are renewed, the long tests as well** (the maintainer, 2026-12-30):
+`L2_FP_REALLY_LONG_CHECK=1` with the full ABSCO tables, about half an hour. Review pass 1 left two of their expected files out of date and
+nothing said so until Phase FD's end. **And the Lua build's tests, not only its compiling, at the end of any phase that touches `lib/Lua`, a Lua
+registration or a class Lua uses** (the same day): in Phase FD it compiled, but the shared configuration no longer worked.
 Also at the end, by hand (§0, tenth round): the sanitizer build with all tests and the clang build. Where a
 step below says "ASan clean" or "under AddressSanitizer", it means that phase-end run, plus a run whenever a
 step touches pointer handling in the bindings.
@@ -3358,7 +3369,8 @@ Details of the design are in §6. Steps:
 
 ### Review pass 2
 
-The binding files, the rules library, the Python package and the build, as the skeleton's second review.
+The binding files, the rules library, the Python package and the build, as the skeleton's second review. **And F2's hand-written
+replacements of Boost code** (the maintainer, 2026-12-30): time and dates, number parsing, file names, the spherical distance; F2 lists them in its record.
 Run as review pass 1 says ("How a review pass is run": the models named there, design reviewers, here for the Python API as a user
 meets it; a reviewer for the tests as tests; verifiers). Two things geocal's bindings reviewer found by
 reading that no sweep had: a reference to a non-copyable class returned with the default policy (an abort),
@@ -5543,4 +5555,3 @@ Added 2026-12-08 (maintainer). Work on this plan finds bugs and settles old ques
 
 A session running the plan keeps a list of what the rifle session should do with the issues in
 `claude_notes/github_issue_actions.md` (issue number, action, reason, commit); the rifle session marks each done.
-
