@@ -64,11 +64,11 @@ void GroundCoxmunkPlusLambertian::update_sub_state(
 
 ArrayAd<double, 1>
 GroundCoxmunkPlusLambertian::surface_parameter(const double wn,
-                                               const int spec_index) const
+                                               const int sensor_index) const
 {
-  ArrayAd<double, 1> spars = coxmunk_->surface_parameter(wn, spec_index);
+  ArrayAd<double, 1> spars = coxmunk_->surface_parameter(wn, sensor_index);
   AutoDerivative<double> lamb_param =
-      lambertian_->surface_parameter(wn, spec_index)(0);
+      lambertian_->surface_parameter(wn, sensor_index)(0);
   // The Cox-Munk part has no derivatives if the windspeed isn't retrieved
   if(spars.is_constant() && !lamb_param.is_constant())
     spars.resize_number_variable(lamb_param.number_variable());

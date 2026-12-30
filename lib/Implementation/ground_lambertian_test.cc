@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(albedo)
 }
 
 // Origin: plan FT9 step 4f, bug list row 137
-BOOST_AUTO_TEST_CASE(bad_spec_index)
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
 {
   // The index is checked before the reference point is read
   CHECK_THROW_EXCEPTION_CONTAINS(

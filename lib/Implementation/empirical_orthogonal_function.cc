@@ -11,7 +11,7 @@ void EmpiricalOrthogonalFunction::serialize(
 {
   ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayInstrumentCorrection) &
       FP_NVP(band_name) & FP_NVP(hdf_group) & FP_NVP_(order) &
-      FP_NVP_(sounding_number) & FP_NVP_(spec_index) &
+      FP_NVP_(sounding_number) & FP_NVP2("spec_index", sensor_index_) &
       FP_NVP_(eof_depend_on_sounding_number) & FP_NVP_(eof_scale_uncertainty) &
       FP_NVP_(scale_to_stddev) & FP_NVP_(eof);
 }
@@ -54,7 +54,7 @@ REGISTER_LUA_END()
 /// \param Coeff - Initial value of scale factor
 /// \param Disp - Dispersion.
 /// \param Hdf_static_input - File to read data from.
-/// \param Spec_index - Spectral index number to for
+/// \param Sensor_index - Spectral index number to for
 /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
 ///     OCO). The EOF might be indexed by sounding number, or it might
 ///     not. If it isn't
@@ -65,7 +65,7 @@ REGISTER_LUA_END()
 ///
 /// This read the empirical orthogonal function (EOF) from an HDF
 /// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
-/// (spec_index + 1),
+/// (sensor_index + 1),
 /// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
 ///
 /// This table has two columns, the first is the wavenumber and the
@@ -79,16 +79,16 @@ REGISTER_LUA_END()
 
 EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
     double Coeff, const SampleGrid& Disp, const HdfFile& Hdf_static_input,
-    int Spec_index, int Sounding_number, int Order,
+    int Sensor_index, int Sounding_number, int Order,
     const std::string& Band_name, const std::string& Hdf_group)
   : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
-    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    sounding_number_(Sounding_number), sensor_index_(Sensor_index),
     scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
   std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
-                        "_waveform_" + std::to_string(Spec_index + 1);
+                        "_waveform_" + std::to_string(Sensor_index + 1);
   ArrayWithUnit<double, 2> table;
 
   if(!Hdf_static_input.has_object(fldname)) {
@@ -150,7 +150,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 ///
 /// \param Coeff - Initial value of scale factor
 /// \param Hdf_static_input - File to read data from.
-/// \param Spec_index - Spectral index number to for
+/// \param Sensor_index - Spectral index number to for
 /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
 ///     OCO). The EOF might be indexed by sounding number, or it might
 ///     not. If it isn't
@@ -161,7 +161,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 ///
 /// This read the empirical orthogonal function (EOF) from an HDF
 /// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
-/// (spec_index + 1),
+/// (sensor_index + 1),
 /// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
 ///
 /// This table has one columns, giving the eof at each pixel. Or, the
@@ -174,17 +174,17 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 //-----------------------------------------------------------------------
 
 EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
-    double Coeff, const HdfFile& Hdf_static_input, int Spec_index,
+    double Coeff, const HdfFile& Hdf_static_input, int Sensor_index,
     int Sounding_number, int Order, const std::string& Band_name,
     const std::string& Hdf_group)
   : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
-    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    sounding_number_(Sounding_number), sensor_index_(Sensor_index),
     scale_to_stddev_(-1)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
   std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
-                        "_waveform_" + std::to_string(Spec_index + 1);
+                        "_waveform_" + std::to_string(Sensor_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();
@@ -227,7 +227,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 /// \param Hdf_static_input - File to read data from.
 /// \param Uncertainty - The uncertainty to scale EOF by. This
 ///    contains units.
-/// \param Spec_index - Spectral index number to for
+/// \param Sensor_index - Spectral index number to for
 /// \param Sounding_number - The footprint index (e.g., 0 to 7 for
 ///     OCO). The EOF might be indexed by sounding number, or it might
 ///     not. If it isn't
@@ -240,7 +240,7 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 ///
 /// This read the empirical orthogonal function (EOF) from an HDF
 /// file. We read the field Hdf_group + "/EOF" + order + "_waveform" +
-/// (spec_index + 1),
+/// (sensor_index + 1),
 /// e.g. "Instrument/EmpiricalOrthogonalFunction/EOF_1_waveform_1".
 /// This is then multiplied by the supplied Uncertainty, and then
 /// scaled so the standard deviation is Scale_to_stddev.
@@ -252,17 +252,17 @@ EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
 
 EmpiricalOrthogonalFunction::EmpiricalOrthogonalFunction(
     double Coeff, const HdfFile& Hdf_static_input,
-    const ArrayWithUnit<double, 1>& Uncertainty, int Spec_index,
+    const ArrayWithUnit<double, 1>& Uncertainty, int Sensor_index,
     int Sounding_number, int Order, const std::string& Band_name,
     const std::string& Hdf_group, double Scale_to_stddev)
   : band_name(Band_name), hdf_group(Hdf_group), order_(Order),
-    sounding_number_(Sounding_number), spec_index_(Spec_index),
+    sounding_number_(Sounding_number), sensor_index_(Sensor_index),
     eof_scale_uncertainty_(true), scale_to_stddev_(Scale_to_stddev)
 {
   SubStateVectorArray<InstrumentCorrection>::init(Coeff);
   using namespace H5;
   std::string fldname = hdf_group + "/EOF_" + std::to_string(Order) +
-                        "_waveform_" + std::to_string(Spec_index + 1);
+                        "_waveform_" + std::to_string(Sensor_index + 1);
   // Determine if we have a sounding number index.
   DataSet d = Hdf_static_input.h5_file().openDataSet(fldname);
   DataSpace ds = d.getSpace();

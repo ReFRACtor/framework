@@ -26,11 +26,11 @@ public:
   //-----------------------------------------------------------------------
 
   SpectralDomain spectral_domain(
-      int spec_index, [[maybe_unused]] const SpectralDomain& Lowres_grid,
+      int sensor_index, [[maybe_unused]] const SpectralDomain& Lowres_grid,
       [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
   {
-    range_check(spec_index, 0, number_spectrometer());
-    return spec_domain[static_cast<std::size_t>(spec_index)];
+    range_check(sensor_index, 0, number_spectrometer());
+    return spec_domain[static_cast<std::size_t>(sensor_index)];
   }
   void print(std::ostream& Os) const override;
 private:

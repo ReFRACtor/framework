@@ -14,7 +14,7 @@ from test_support import *
 
 # A 2.06 micron (SC-band) wavenumber with appreciable 290 K emission
 WN = 4810.0
-SPEC_INDEX = 2
+SENSOR_INDEX = 2
 
 
 @pytest.fixture(scope="function")
@@ -43,14 +43,14 @@ def state_index(sv, prefix):
 
 
 def check_jacobian_fd(rt, sv, x0, indexes, rtol=5e-3):
-    r = rt.stokes_and_jacobian_single_wn(WN, SPEC_INDEX, None)
+    r = rt.stokes_and_jacobian_single_wn(WN, SENSOR_INDEX, None)
     assert r.value[0] > 0
     for i in indexes:
         eps = 1e-4 * max(1.0, abs(x0[i]))
         x = x0.copy()
         x[i] += eps
         sv.update_state(x)
-        rp = rt.stokes_single_wn(WN, SPEC_INDEX, None)
+        rp = rt.stokes_single_wn(WN, SENSOR_INDEX, None)
         sv.update_state(x0)
         fd = (rp[0] - r.value[0]) / eps
         assert r.jacobian[0, i] == pytest.approx(fd, rel=rtol), sv.state_vector_name[i]
@@ -62,7 +62,7 @@ def thermal_state_indexes(sv):
             state_index(sv, "Surface Pressure"),
             state_index(sv, "Temperature Offset"),
             state_index(sv, "Ground Lambertian SC-Band Albedo Parm 1"),
-            state_index(sv, f"Surface Temperature for sensor index {SPEC_INDEX}")]
+            state_index(sv, f"Surface Temperature for sensor index {SENSOR_INDEX}")]
 
 
 @require_serialize
@@ -76,7 +76,7 @@ def test_lidort_thermal_jacobian(thermal_setup):
 def test_lidort_thermal_downwelling_jacobian(thermal_setup):
     sv, x0, tatm, stokes, (sza, zen, azm) = thermal_setup
     rt = rf.LidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, False, True)
-    up = rt.stokes_single_wn(WN, SPEC_INDEX, None)[0]
+    up = rt.stokes_single_wn(WN, SENSOR_INDEX, None)[0]
     rt.rt_driver.set_downwelling(True)
     # Surface temperature only reaches a BOA up-looking observer through
     # scattering, so it is not checked here
@@ -90,7 +90,7 @@ def test_vlidort_lidort_thermal_consistency(thermal_setup):
     lrt = rf.LidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, False, True)
     vrt = rf.VlidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, 1, False, True)
     idx = thermal_state_indexes(sv)
-    rl = lrt.stokes_and_jacobian_single_wn(WN, SPEC_INDEX, None)
+    rl = lrt.stokes_and_jacobian_single_wn(WN, SENSOR_INDEX, None)
     rv = check_jacobian_fd(vrt, sv, x0, idx)
     assert rv.value[0] == pytest.approx(rl.value[0], rel=1e-6)
     np.testing.assert_allclose(rv.jacobian[0, idx], rl.jacobian[0, idx], rtol=1e-5)
@@ -136,14 +136,14 @@ def pca_rt(thermal_setup, num_eofs):
 def test_pca_thermal_jacobian_full_bins(thermal_setup):
     sv, x0, *_ = thermal_setup
     sd, rt = pca_rt(thermal_setup, 40)
-    r = rt.reflectance(sd, SPEC_INDEX).spectral_range.data_ad
+    r = rt.reflectance(sd, SENSOR_INDEX).spectral_range.data_ad
     assert np.all(r.value > 0)
     for i in thermal_state_indexes(sv):
         eps = 1e-4 * max(1.0, abs(x0[i]))
         x = x0.copy()
         x[i] += eps
         sv.update_state(x)
-        rp = rt.reflectance(sd, SPEC_INDEX, True).spectral_range.data.copy()
+        rp = rt.reflectance(sd, SENSOR_INDEX, True).spectral_range.data.copy()
         sv.update_state(x0)
         fd = (rp - r.value) / eps
         np.testing.assert_allclose(r.jacobian[:, i], fd, atol=5e-3 * np.abs(fd).max(),
@@ -160,11 +160,11 @@ def test_pca_thermal_jacobian_full_bins(thermal_setup):
 def test_pca_thermal_jacobian(thermal_setup):
     sv, x0, *_ = thermal_setup
     sd, rt = pca_rt(thermal_setup, 2)
-    r = rt.stokes_and_jacobian(sd, SPEC_INDEX)
+    r = rt.stokes_and_jacobian(sd, SENSOR_INDEX)
     expected = np.empty((sd.rows, len(x0)))
     for k, wn in enumerate(sd.data):
-        two = rt.twostream.stokes_and_jacobian_single_wn(wn, SPEC_INDEX, None)
-        first = rt.first_order.stokes_and_jacobian_single_wn(wn, SPEC_INDEX, None)
+        two = rt.twostream.stokes_and_jacobian_single_wn(wn, SENSOR_INDEX, None)
+        first = rt.first_order.stokes_and_jacobian_single_wn(wn, SENSOR_INDEX, None)
         factor = (r.value[k, 0] - first.value[0]) / two.value[0]
         expected[k] = factor * two.jacobian[0] + first.jacobian[0]
     for i in thermal_state_indexes(sv):
@@ -196,6 +196,6 @@ def test_reflectance_units(thermal_setup, kind, solar, thermal):
     assert rt.reflectance_units.conversion_to_si == pytest.approx(expected.conversion_to_si)
     if kind in ("lidort", "twostream"):
         sd = rf.SpectralDomain(np.array([WN]), rf.Unit("cm^-1"))
-        u = rt.reflectance(sd, SPEC_INDEX, True).spectral_range.units
+        u = rt.reflectance(sd, SENSOR_INDEX, True).spectral_range.units
         assert u.is_commensurate(expected)
         assert u.conversion_to_si == pytest.approx(expected.conversion_to_si)

@@ -16,9 +16,9 @@ class Level1bAverage : public Level1b {
 public:
   explicit Level1bAverage(const std::vector<boost::shared_ptr<Level1b>>& Data);
   int number_spectrometer() const override;
-  DoubleWithUnit relative_velocity(int Spec_index) const override;
-  Time time(int Spec_index) const override;
-  SpectralDomain sample_grid(int Spec_index) const override;
+  DoubleWithUnit relative_velocity(int Sensor_index) const override;
+  Time time(int Sensor_index) const override;
+  SpectralDomain sample_grid(int Sensor_index) const override;
 
   DoubleWithUnit latitude(int i) const override;
   DoubleWithUnit longitude(int i) const override;
@@ -30,7 +30,7 @@ public:
   DoubleWithUnit altitude(int i) const override;
 
   void print(std::ostream& Os) const override;
-  SpectralRange radiance(int Spec_index) const override;
+  SpectralRange radiance(int Sensor_index) const override;
 private:
   DoubleWithUnit average_angle(DoubleWithUnit (Level1b::*Angle)(int) const,
                                int i) const;

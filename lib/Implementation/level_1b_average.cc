@@ -66,23 +66,23 @@ int Level1bAverage::number_spectrometer() const
   return l1b[0]->number_spectrometer();
 }
 
-DoubleWithUnit Level1bAverage::relative_velocity(int Spec_index) const
+DoubleWithUnit Level1bAverage::relative_velocity(int Sensor_index) const
 {
-  DoubleWithUnit sum(0, l1b[0]->relative_velocity(Spec_index).units);
+  DoubleWithUnit sum(0, l1b[0]->relative_velocity(Sensor_index).units);
   for(const boost::shared_ptr<Level1b>& f : l1b)
-    sum += f->relative_velocity(Spec_index);
+    sum += f->relative_velocity(Sensor_index);
   return sum / (static_cast<int>(l1b.size()));
 }
 
-Time Level1bAverage::time(int Spec_index) const
+Time Level1bAverage::time(int Sensor_index) const
 {
-  return l1b[0]->time(Spec_index);
+  return l1b[0]->time(Sensor_index);
 }
 
-SpectralDomain Level1bAverage::sample_grid(int Spec_index) const
+SpectralDomain Level1bAverage::sample_grid(int Sensor_index) const
 {
-  assert_field_equal(&Level1b::sample_grid, "sample_grid", Spec_index);
-  return l1b[0]->sample_grid(Spec_index);
+  assert_field_equal(&Level1b::sample_grid, "sample_grid", Sensor_index);
+  return l1b[0]->sample_grid(Sensor_index);
 }
 
 DoubleWithUnit Level1bAverage::latitude(int i) const
@@ -142,9 +142,9 @@ DoubleWithUnit Level1bAverage::altitude(int i) const
   return sum / (static_cast<int>(l1b.size()));
 }
 
-SpectralRange Level1bAverage::radiance(int Spec_index) const
+SpectralRange Level1bAverage::radiance(int Sensor_index) const
 {
-  SpectralRange t = l1b[0]->radiance(Spec_index);
+  SpectralRange t = l1b[0]->radiance(Sensor_index);
   // A copy: a Level1b may hand out its own storage (Level1bCache does),
   // which the sum below would otherwise change.
   Array<double, 1> rad(t.data().copy());
@@ -154,7 +154,7 @@ SpectralRange Level1bAverage::radiance(int Spec_index) const
   if(have_uncertainty)
     sum += sqr(t.uncertainty());
   for(int i = 1; i < static_cast<int>(l1b.size()); ++i) {
-    SpectralRange t2 = l1b[static_cast<std::size_t>(i)]->radiance(Spec_index);
+    SpectralRange t2 = l1b[static_cast<std::size_t>(i)]->radiance(Sensor_index);
     rad += t2.data() * FullPhysics::conversion(t2.units(), t.units());
     if(have_uncertainty)
       sum += sqr(t2.uncertainty() *

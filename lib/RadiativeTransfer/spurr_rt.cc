@@ -72,7 +72,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                  const bool do_thermal)
   : RadiativeTransferSingleWn(Stokes_coef, Atm), do_solar_sources(do_solar),
     do_thermal_emission(do_thermal), ground_(Atm->ground()), sza(Sza.copy()),
-    zen(Zen.copy()), azm(Azm.copy()), alt_spec_index_cache(-1),
+    zen(Zen.copy()), azm(Azm.copy()), alt_sensor_index_cache(-1),
     geo_valid(false), geo_sza(0), geo_zen(0), geo_azm(0)
 {
   if(sza.rows() != number_spectrometer() ||
@@ -102,7 +102,7 @@ SpurrRt::SpurrRt(const boost::shared_ptr<RtAtmosphere>& Atm,
                  const bool do_solar, const bool do_thermal)
   : RadiativeTransferSingleWn(Stokes_coef, Atm), do_solar_sources(do_solar),
     do_thermal_emission(do_thermal), ground_(Atm->ground()), sza(), zen(),
-    azm(), alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
+    azm(), alt_sensor_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
     geo_azm(0)
 {
   atm->add_observer(*this);
@@ -133,7 +133,7 @@ void SpurrRt::update_driver_atmosphere() const
   if(!atm_changed && rt_driver_->surface_type() == surface_type())
     return;
   rt_driver_->notify_update(*atm);
-  alt_spec_index_cache = -1;
+  alt_sensor_index_cache = -1;
   geo_valid = false;
   atm_changed = false;
 }
@@ -143,15 +143,15 @@ void SpurrRt::update_driver_atmosphere() const
 /// layers if desired.
 //-----------------------------------------------------------------------
 
-void SpurrRt::update_altitude(int spec_index) const
+void SpurrRt::update_altitude(int sensor_index) const
 {
-  if(spec_index == alt_spec_index_cache)
+  if(sensor_index == alt_sensor_index_cache)
     return;
-  alt_spec_index_cache = spec_index;
+  alt_sensor_index_cache = sensor_index;
 
   // Set layers into LIDORT inputs
   Array<double, 1> atm_alt(
-      atm->altitude(spec_index).convert(units::km).value.value());
+      atm->altitude(sensor_index).convert(units::km).value.value());
 
   rt_driver_->setup_height_grid(atm_alt);
   if(dump_data)
@@ -196,31 +196,31 @@ void SpurrRt::update_geometry(double Sza, double Zen, double Azm) const
 
 // See base class for description of this
 Array<double, 1> SpurrRt::stokes_single_wn(
-    double Wn, int Spec_index,
+    double Wn, int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
-  range_check(Spec_index, 0, sza.rows());
-  return stokes_geometry(Wn, Spec_index, sza(Spec_index), zen(Spec_index),
-                         azm(Spec_index), Opt_prop);
+  range_check(Sensor_index, 0, sza.rows());
+  return stokes_geometry(Wn, Sensor_index, sza(Sensor_index), zen(Sensor_index),
+                         azm(Sensor_index), Opt_prop);
 }
 
 // See header for description of this
 Array<double, 1> SpurrRt::stokes_single_wn_with_geometry(
-    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    double Wn, int Sensor_index, double Sza, double Zen, double Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_geometry(Sza, Zen, Azm);
-  return stokes_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
+  return stokes_geometry(Wn, Sensor_index, Sza, Zen, Azm, Opt_prop);
 }
 
 // See header for description of this
 SpurrRt::OpticalInput SpurrRt::optical_input(
-    double Wn, int Spec_index,
+    double Wn, int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   const boost::shared_ptr<OpticalProperties> opt_prop =
-      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Spec_index);
+      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Sensor_index);
   OpticalInput res;
   res.od.reference(opt_prop->total_optical_depth());
   res.ssa.reference(opt_prop->total_single_scattering_albedo());
@@ -230,16 +230,16 @@ SpurrRt::OpticalInput SpurrRt::optical_input(
   res.intermediate_jacobian.reference(opt_prop->intermediate_jacobian());
 
   update_driver_atmosphere();
-  update_altitude(Spec_index);
+  update_altitude(Sensor_index);
   return res;
 }
 
 // See header for description of this
-void SpurrRt::run_driver(double Wn, int Spec_index, OpticalInput& In,
+void SpurrRt::run_driver(double Wn, int Sensor_index, OpticalInput& In,
                          bool With_jacobian) const
 {
   const ArrayAd<double, 1> surface_parameters(
-      atm->ground()->surface_parameter(Wn, Spec_index));
+      atm->ground()->surface_parameter(Wn, Sensor_index));
   In.surface.reference(rt_driver_->brdf_driver()->setup_brdf_inputs(
       surface_type(), surface_parameters));
   In.surface_jacobian = With_jacobian && !surface_parameters.is_constant();
@@ -270,10 +270,10 @@ void SpurrRt::run_driver(double Wn, int Spec_index, OpticalInput& In,
 }
 
 Array<double, 1> SpurrRt::stokes_geometry(
-    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    double Wn, int Sensor_index, double Sza, double Zen, double Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
-  OpticalInput in = optical_input(Wn, Spec_index, Opt_prop);
+  OpticalInput in = optical_input(Wn, Sensor_index, Opt_prop);
 
   // Update geometry if necessary
   update_geometry(Sza, Zen, Azm);
@@ -281,11 +281,11 @@ Array<double, 1> SpurrRt::stokes_geometry(
   // Updae thermal emission inputs if enabled
   if(do_thermal_emission) {
     rt_driver_->setup_thermal_inputs(
-        atm->surface_blackbody(Wn, Spec_index).value(),
-        atm->atmosphere_blackbody(Wn, Spec_index).value());
+        atm->surface_blackbody(Wn, Sensor_index).value(),
+        atm->atmosphere_blackbody(Wn, Sensor_index).value());
   }
 
-  run_driver(Wn, Spec_index, in, false);
+  run_driver(Wn, Sensor_index, in, false);
 
   // Copy values from RT driver
   // Number of stokes returned from driver may be less than configuration of RT module
@@ -309,30 +309,31 @@ Array<double, 1> SpurrRt::stokes_geometry(
 
 // See base class for description of this
 ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn(
-    double Wn, int Spec_index,
+    double Wn, int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_default_geometry();
-  range_check(Spec_index, 0, sza.rows());
-  return stokes_and_jacobian_geometry(Wn, Spec_index, sza(Spec_index),
-                                      zen(Spec_index), azm(Spec_index),
+  range_check(Sensor_index, 0, sza.rows());
+  return stokes_and_jacobian_geometry(Wn, Sensor_index, sza(Sensor_index),
+                                      zen(Sensor_index), azm(Sensor_index),
                                       Opt_prop);
 }
 
 // See header for description of this
 ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_single_wn_with_geometry(
-    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    double Wn, int Sensor_index, double Sza, double Zen, double Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   check_geometry(Sza, Zen, Azm);
-  return stokes_and_jacobian_geometry(Wn, Spec_index, Sza, Zen, Azm, Opt_prop);
+  return stokes_and_jacobian_geometry(Wn, Sensor_index, Sza, Zen, Azm,
+                                      Opt_prop);
 }
 
 ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
-    double Wn, int Spec_index, double Sza, double Zen, double Azm,
+    double Wn, int Sensor_index, double Sza, double Zen, double Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
-  OpticalInput in = optical_input(Wn, Spec_index, Opt_prop);
+  OpticalInput in = optical_input(Wn, Sensor_index, Opt_prop);
 
   // Update geometry if necessary
   update_geometry(Sza, Zen, Azm);
@@ -341,12 +342,12 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
   AutoDerivative<double> surface_bb;
   ArrayAd<double, 1> atmos_bb;
   if(do_thermal_emission) {
-    surface_bb = atm->surface_blackbody(Wn, Spec_index);
-    atmos_bb = atm->atmosphere_blackbody(Wn, Spec_index);
+    surface_bb = atm->surface_blackbody(Wn, Sensor_index);
+    atmos_bb = atm->atmosphere_blackbody(Wn, Sensor_index);
     rt_driver_->setup_thermal_inputs(surface_bb.value(), atmos_bb.value());
   }
 
-  run_driver(Wn, Spec_index, in, true);
+  run_driver(Wn, Sensor_index, in, true);
 
   // Copy values from LIDORT
   Array<double, 1> rad_driver(rt_driver_->get_intensity());
@@ -478,16 +479,16 @@ void SpurrRt::update_multi_view_geometry(const Array<double, 1>& Sza,
 
 // See header for description of this
 Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
-    double Wn, int Spec_index, const Array<double, 1>& Sza,
+    double Wn, int Sensor_index, const Array<double, 1>& Sza,
     const Array<double, 1>& Zen, const Array<double, 1>& Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   if(do_thermal_emission)
     throw Exception("Multi-view calls do not include thermal emission");
-  OpticalInput in = optical_input(Wn, Spec_index, Opt_prop);
+  OpticalInput in = optical_input(Wn, Sensor_index, Opt_prop);
   update_multi_view_geometry(Sza, Zen, Azm);
 
-  run_driver(Wn, Spec_index, in, false);
+  run_driver(Wn, Sensor_index, in, false);
 
   Array<double, 2> stokes_in(rt_driver_->get_multi_view_intensity());
   Array<double, 2> stokes_out(stokes_in.rows(), number_stokes());
@@ -500,16 +501,16 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
 
 // See header for description of this
 ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn(
-    double Wn, int Spec_index, const Array<double, 1>& Sza,
+    double Wn, int Sensor_index, const Array<double, 1>& Sza,
     const Array<double, 1>& Zen, const Array<double, 1>& Azm,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   if(do_thermal_emission)
     throw Exception("Multi-view calls do not include thermal emission");
-  OpticalInput in = optical_input(Wn, Spec_index, Opt_prop);
+  OpticalInput in = optical_input(Wn, Sensor_index, Opt_prop);
   update_multi_view_geometry(Sza, Zen, Azm);
 
-  run_driver(Wn, Spec_index, in, true);
+  run_driver(Wn, Sensor_index, in, true);
 
   Array<double, 2> rad_driver(rt_driver_->get_multi_view_intensity());
   Array<double, 4> jac_atm;

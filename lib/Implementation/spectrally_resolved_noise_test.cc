@@ -17,10 +17,10 @@ class FixedNoiseModel : public NoiseModel {
 public:
   explicit FixedNoiseModel(const std::vector<Array<double, 1>>& U) : u(U) {}
   Array<double, 1>
-  uncertainty(int Spec_index,
+  uncertainty(int Sensor_index,
               [[maybe_unused]] const Array<double, 1>& Radiance) const override
   {
-    return u[static_cast<std::size_t>(Spec_index)];
+    return u[static_cast<std::size_t>(Sensor_index)];
   }
   void print(std::ostream& Os) const override { Os << "FixedNoiseModel"; }
   std::vector<Array<double, 1>> u;
@@ -30,7 +30,7 @@ public:
 // radiance.
 class SqrtNoiseModel : public NoiseModel {
 public:
-  Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
+  Array<double, 1> uncertainty([[maybe_unused]] int Sensor_index,
                                const Array<double, 1>& Radiance) const override
   {
     Array<double, 1> res(sqrt(Radiance));

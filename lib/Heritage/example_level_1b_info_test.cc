@@ -17,13 +17,13 @@ BOOST_AUTO_TEST_CASE(level1b_list)
       static_cast<float>(-29.802), static_cast<float>(-47.2022),
       static_cast<float>(29.7131), static_cast<float>(33.6253),
       static_cast<float>(35.1393)};
-  int spec_index = 0;
+  int sensor_index = 0;
   ExampleLevel1bInfo ex_lev1_info(test_data_dir() +
                                   "in/common/l1b_example_data.h5");
   std::vector<boost::shared_ptr<Level1b>> level1b_series =
       ex_lev1_info.level1b_list();
   for(std::size_t i = 0; i < level1b_series.size(); i++) {
-    BOOST_CHECK_CLOSE(level1b_series[i].get()->latitude(spec_index).value,
+    BOOST_CHECK_CLOSE(level1b_series[i].get()->latitude(sensor_index).value,
                       expected_lats[i], 1e-3);
   }
 }
@@ -49,16 +49,16 @@ BOOST_AUTO_TEST_CASE(close_obs_distance)
 {
   std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1bInfo example_level_1b_info(input_filename);
-  int spec_index = 0;
+  int sensor_index = 0;
   DoubleWithUnit threshold(4250, "km");
   std::vector<boost::shared_ptr<Level1b>> found_close_obs =
-      example_level_1b_info.close_obs(0.0, 0.0, threshold, spec_index);
+      example_level_1b_info.close_obs(0.0, 0.0, threshold, sensor_index);
 
   std::vector<Time> expected_times = std::vector<Time>();
   expected_times.push_back(Time::time_unix(1410276325.6450486));
 
   for(std::size_t i = 0; i < found_close_obs.size(); i++) {
-    BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(spec_index),
+    BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(sensor_index),
                       expected_times[i]);
   }
 }
@@ -67,10 +67,10 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_distance)
 {
   std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1bInfo example_level_1b_info(input_filename);
-  int spec_index = 0;
+  int sensor_index = 0;
 
   std::vector<boost::shared_ptr<Level1b>> closest_5 =
-      example_level_1b_info.closest_obs_n(0.0, 0.0, 5, spec_index);
+      example_level_1b_info.closest_obs_n(0.0, 0.0, 5, sensor_index);
 
   std::vector<Time> expected_times = std::vector<Time>();
   expected_times.push_back(Time::time_unix(1410276325.6450486));
@@ -80,7 +80,8 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_distance)
   expected_times.push_back(Time::time_unix(1422926758.23139));
 
   for(std::size_t i = 0; i < closest_5.size(); i++) {
-    BOOST_CHECK_EQUAL(closest_5[i].get()->time(spec_index), expected_times[i]);
+    BOOST_CHECK_EQUAL(closest_5[i].get()->time(sensor_index),
+                      expected_times[i]);
   }
 }
 
@@ -88,32 +89,32 @@ BOOST_AUTO_TEST_CASE(closest_obs_distance)
 {
   std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1bInfo example_level_1b_info(input_filename);
-  int spec_index = 0;
+  int sensor_index = 0;
 
   boost::shared_ptr<Level1b> closest =
-      example_level_1b_info.closest_obs(0.0, 0.0, spec_index);
+      example_level_1b_info.closest_obs(0.0, 0.0, sensor_index);
 
   Time expected_time = Time::time_unix(1410276325.6450486);
-  BOOST_CHECK_EQUAL(closest.get()->time(spec_index), expected_time);
+  BOOST_CHECK_EQUAL(closest.get()->time(sensor_index), expected_time);
 }
 
 BOOST_AUTO_TEST_CASE(close_obs_time)
 {
   std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1bInfo example_level_1b_info(input_filename);
-  int spec_index = 0;
+  int sensor_index = 0;
   Time threshold = Time::time_unix(10);
 
   std::vector<boost::shared_ptr<Level1b>> found_close_obs =
       example_level_1b_info.close_obs(
           Time::parse_time("2014-09-09T15:25:34.645049Z"), threshold,
-          spec_index);
+          sensor_index);
 
   std::vector<Time> expected_times = std::vector<Time>();
   expected_times.push_back(Time::time_unix(1410276325.6450486));
 
   for(std::size_t i = 0; i < found_close_obs.size(); i++) {
-    BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(spec_index),
+    BOOST_CHECK_EQUAL(found_close_obs[i].get()->time(sensor_index),
                       expected_times[i]);
   }
 }
@@ -122,11 +123,11 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_time)
 {
   std::string input_filename(test_data_dir() + "in/common/l1b_example_data.h5");
   ExampleLevel1bInfo example_level_1b_info(input_filename);
-  int spec_index = 0;
+  int sensor_index = 0;
 
   std::vector<boost::shared_ptr<Level1b>> closest_5 =
       example_level_1b_info.closest_obs_n(
-          Time::parse_time("2014-09-09T15:30:25.645049Z"), 5, spec_index);
+          Time::parse_time("2014-09-09T15:30:25.645049Z"), 5, sensor_index);
 
   std::vector<Time> expected_times = std::vector<Time>();
 
@@ -137,7 +138,8 @@ BOOST_AUTO_TEST_CASE(closest_obs_n_time)
   expected_times.push_back(Time::time_unix(1423009851.2847152));
 
   for(std::size_t i = 0; i < closest_5.size(); i++) {
-    BOOST_CHECK_EQUAL(closest_5[i].get()->time(spec_index), expected_times[i]);
+    BOOST_CHECK_EQUAL(closest_5[i].get()->time(sensor_index),
+                      expected_times[i]);
   }
 }
 

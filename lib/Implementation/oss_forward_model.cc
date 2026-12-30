@@ -122,15 +122,15 @@ void OssForwardModel::setup_grid()
   is_setup = true;
 }
 
-SpectralDomain OssForwardModel::spectral_domain(int Spec_index) const
+SpectralDomain OssForwardModel::spectral_domain(int Sensor_index) const
 {
-  range_check(Spec_index, 0, num_channels());
+  range_check(Sensor_index, 0, num_channels());
   if(!is_setup || channel_domains.empty())
     return SpectralDomain(center_spectral_point);
   // The channels of this sensor, which are what radiance returns
   const ArrayWithUnit<float, 1>& p =
       oss_master->fixed_outputs
-          ->sensor_spectral_point[static_cast<std::size_t>(Spec_index)];
+          ->sensor_spectral_point[static_cast<std::size_t>(Sensor_index)];
   Array<double, 1> wn(cast<double>(p.value));
   return SpectralDomain(ArrayWithUnit<double, 1>(wn, p.units));
 }

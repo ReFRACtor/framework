@@ -29,11 +29,11 @@ public:
   /// wrap this for use  by StokesCoefficientFractionOutput
   //-----------------------------------------------------------------------
 
-  double f_uncertainty(int Spec_index) const
+  double f_uncertainty(int Sensor_index) const
   {
     if(sv_cov_sub.rows() < 1)
       return 0;
-    double t = sv_cov_sub(Spec_index, Spec_index);
+    double t = sv_cov_sub(Sensor_index, Sensor_index);
     return (t < 0 ? 0 : sqrt(t));
   }
 

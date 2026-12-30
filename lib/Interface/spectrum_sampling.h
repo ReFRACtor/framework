@@ -30,7 +30,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual SpectralDomain
-  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+  spectral_domain(int sensor_index, const SpectralDomain& Lowres_grid,
                   const DoubleWithUnit& Edge_extension) const = 0;
 
   //-----------------------------------------------------------------------
@@ -40,11 +40,11 @@ public:
   //-----------------------------------------------------------------------
 
   virtual SpectralDomain
-  spectral_domain_interpolated(int Spec_index,
+  spectral_domain_interpolated(int Sensor_index,
                                const SpectralDomain& Lowres_grid,
                                const DoubleWithUnit& Edge_extension) const
   {
-    return spectral_domain(Spec_index, Lowres_grid, Edge_extension);
+    return spectral_domain(Sensor_index, Lowres_grid, Edge_extension);
   }
 
   //-----------------------------------------------------------------------
@@ -52,7 +52,7 @@ public:
   /// different at all.
   //-----------------------------------------------------------------------
 
-  virtual bool need_interpolation([[maybe_unused]] int Spec_index) const
+  virtual bool need_interpolation([[maybe_unused]] int Sensor_index) const
   {
     return false;
   }
@@ -103,7 +103,7 @@ class IdentitySpectrumSampling : public SpectrumSampling {
 public:
   explicit IdentitySpectrumSampling(int nspec) : SpectrumSampling(nspec) {}
   SpectralDomain spectral_domain(
-      [[maybe_unused]] int spec_index, const SpectralDomain& Lowres_grid,
+      [[maybe_unused]] int sensor_index, const SpectralDomain& Lowres_grid,
       [[maybe_unused]] const DoubleWithUnit& Edge_extension) const override
   {
     return Lowres_grid;

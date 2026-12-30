@@ -24,12 +24,12 @@ public:
   virtual Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
-    int Spec_index, bool Skip_jacobian = false) const;
+    int Sensor_index, bool Skip_jacobian = false) const;
   virtual void notify_update(const Ils& D);
   virtual void notify_update(const InstrumentCorrection& C);
-  boost::shared_ptr<Ils> ils(int Spec_index) const;
+  boost::shared_ptr<Ils> ils(int Sensor_index) const;
   const std::vector<boost::shared_ptr<InstrumentCorrection> >&
-  instrument_correction(int Spec_index) const;
+  instrument_correction(int Sensor_index) const;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
   %pickle_serialization();
 };

@@ -56,7 +56,7 @@ public:
   std::string print_parent() const;
   %python_attribute_abstract(spurr_brdf_type, SpurrBrdfType);
   virtual ArrayAd<double, 1> surface_parameter
-    (const double wn, const int spec_index) const = 0;
+    (const double wn, const int sensor_index) const = 0;
   virtual void print(std::ostream& Os) const;
   %pickle_serialization();
 };

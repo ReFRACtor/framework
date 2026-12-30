@@ -129,9 +129,9 @@ BOOST_AUTO_TEST_CASE(jacobian)
   Array<double, 1> sv0(sv.state().copy());
   // Pick an band where we have some CO2, so varying the VMR of CO2 affects
   // the results.
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
-  ArrayAd<double, 2> od = a.optical_depth_each_layer(wn, spec_index);
+  ArrayAd<double, 2> od = a.optical_depth_each_layer(wn, sensor_index);
   Array<double, 2> od0(od.shape());
   od0 = od.value();
   Array<double, 3> jac = od.jacobian().copy();
@@ -141,7 +141,7 @@ BOOST_AUTO_TEST_CASE(jacobian)
     sv.update_state(svn);
     Array<double, 2> jacfd(od0.shape());
     jacfd =
-        (a.optical_depth_each_layer_nder(wn, spec_index) - od0) / epsilon(i);
+        (a.optical_depth_each_layer_nder(wn, sensor_index) - od0) / epsilon(i);
     if(false) { // Can turn this off to dump values,
                 // if needed for debugging
       double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
@@ -304,10 +304,10 @@ BOOST_AUTO_TEST_CASE(serialization)
       ar->gas_column_thickness_layer(0, "O2").value.value());
   // Pick an band where we have some CO2, so varying the VMR of CO2 affects
   // the results.
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
-  ArrayAd<double, 2> od_1 = a.optical_depth_each_layer(wn, spec_index);
-  ArrayAd<double, 2> od_2 = ar->optical_depth_each_layer(wn, spec_index);
+  ArrayAd<double, 2> od_1 = a.optical_depth_each_layer(wn, sensor_index);
+  ArrayAd<double, 2> od_2 = ar->optical_depth_each_layer(wn, sensor_index);
   BOOST_CHECK_MATRIX_CLOSE(od_1.jacobian(), od_2.jacobian());
 }
 // Origin: review pass 1, A9

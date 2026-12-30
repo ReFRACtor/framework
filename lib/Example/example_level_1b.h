@@ -85,7 +85,7 @@ public:
 
   void print(std::ostream& Os) const override { Os << "ExampleL1b"; };
 
-  SpectralRange radiance(int Spec_index) const override;
+  SpectralRange radiance(int Sensor_index) const override;
 
   const boost::shared_ptr<HdfFile>& input() const { return input_; }
 

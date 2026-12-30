@@ -80,10 +80,10 @@ namespace {
 // derivative with respect to the CO2 is checked.
 struct SpectralPoint {
   double wn;
-  int spec_index;
+  int sensor_index;
 };
-const SpectralPoint a_band = {.wn = 13000.0, .spec_index = 0};
-const SpectralPoint strong_co2 = {.wn = 4820.0, .spec_index = 2};
+const SpectralPoint a_band = {.wn = 13000.0, .sensor_index = 0};
+const SpectralPoint strong_co2 = {.wn = 4820.0, .sensor_index = 2};
 
 //-----------------------------------------------------------------------
 // One function per interface: the value, with its Jacobian, as a rank 1
@@ -108,7 +108,7 @@ ArrayAd<double, 1> ad_altitude(const Altitude& A, const Pressure& P)
 }
 ArrayAd<double, 1> ad_absorber(const Absorber& A, const SpectralPoint& P)
 {
-  return flatten(A.optical_depth_each_layer(P.wn, P.spec_index));
+  return flatten(A.optical_depth_each_layer(P.wn, P.sensor_index));
 }
 ArrayAd<double, 1> ad_aerosol_extinction(const Aerosol& A,
                                          const SpectralPoint& P)
@@ -131,31 +131,31 @@ ArrayAd<double, 1> ad_aerosol_ext(const AerosolExtinctionImpBase& A)
 }
 ArrayAd<double, 1> ad_rayleigh(const Rayleigh& R, const SpectralPoint& P)
 {
-  return R.optical_depth_each_layer(P.wn, P.spec_index);
+  return R.optical_depth_each_layer(P.wn, P.sensor_index);
 }
 ArrayAd<double, 1> ad_ground(const Ground& G, const SpectralPoint& P)
 {
-  return G.surface_parameter(P.wn, P.spec_index);
+  return G.surface_parameter(P.wn, P.sensor_index);
 }
 ArrayAd<double, 1> ad_atm_od(const AtmosphereStandard& A,
                              const SpectralPoint& P)
 {
-  return A.optical_depth_wrt_state_vector(P.wn, P.spec_index);
+  return A.optical_depth_wrt_state_vector(P.wn, P.sensor_index);
 }
 ArrayAd<double, 1> ad_atm_ssa(const AtmosphereStandard& A,
                               const SpectralPoint& P)
 {
-  return A.single_scattering_albedo_wrt_state_vector(P.wn, P.spec_index);
+  return A.single_scattering_albedo_wrt_state_vector(P.wn, P.sensor_index);
 }
 ArrayAd<double, 1> ad_rt(const RadiativeTransferSingleWn& R,
                          const SpectralPoint& P)
 {
-  return R.stokes_and_jacobian_single_wn(P.wn, P.spec_index);
+  return R.stokes_and_jacobian_single_wn(P.wn, P.sensor_index);
 }
 Array<double, 1> rt_value(const RadiativeTransferSingleWn& R,
                           const SpectralPoint& P)
 {
-  return R.stokes_single_wn(P.wn, P.spec_index);
+  return R.stokes_single_wn(P.wn, P.sensor_index);
 }
 ArrayAd<double, 1> ad_sample_grid(const SampleGrid& S)
 {

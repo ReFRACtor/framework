@@ -21,11 +21,12 @@ public:
                  const blitz::Array<double, 1>& Perturbation);
   virtual boost::shared_ptr<StateVector> state_vector() const { return statev; }
   void print(std::ostream& Os) const override { Os << "FdForwardModel"; }
-  Spectrum radiance(int Spec_index, bool Skip_jacobian = false) const override;
+  Spectrum radiance(int Sensor_index,
+                    bool Skip_jacobian = false) const override;
   int num_channels() const override { return real_fm->num_channels(); }
-  SpectralDomain spectral_domain(int Spec_index) const override
+  SpectralDomain spectral_domain(int Sensor_index) const override
   {
-    return real_fm->spectral_domain(Spec_index);
+    return real_fm->spectral_domain(Sensor_index);
   }
   void setup_grid() override { real_fm->setup_grid(); }
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override

@@ -503,12 +503,12 @@ class MusesSpectralWindowLike(rf.SpectralWindow):
     def desc(self):
         return "MusesSpectralWindowLike"
 
-    def grid_indexes(self, grid, spec_index):
+    def grid_indexes(self, grid, sensor_index):
         if self.full_band:
             return list(range(grid.data.shape[0]))
         if self.include_bad_sample:
-            return self._spec_win_with_bad_sample.grid_indexes(grid, spec_index)
-        return self._spec_win.grid_indexes(grid, spec_index)
+            return self._spec_win_with_bad_sample.grid_indexes(grid, sensor_index)
+        return self._spec_win.grid_indexes(grid, sensor_index)
 
 
 def _make_muses_spectral_window_class():
@@ -1260,8 +1260,8 @@ def test_absorber_xsec_subclass_with_dummy_table_is_called_from_atmosphere(lambe
             rf.AbsorberXSec.__init__(self, absorber_vmr, pressure, temperature, altitude, tables_)
             self.calls = []
 
-        def optical_depth_each_layer(self, wn, spec_index):
-            self.calls.append((wn, spec_index))
+        def optical_depth_each_layer(self, wn, sensor_index):
+            self.calls.append((wn, sensor_index))
             return rf.ArrayAd_double_2(np.full((nlay, 1), 0.01))
 
         def desc(self):
@@ -1461,7 +1461,7 @@ def test_v_overrides_are_what_the_property_returns_and_cpp_calls():
         def _v_spectral_bound(self):
             return _swin().spectral_bound
 
-        def grid_indexes(self, grid, spec_index):
+        def grid_indexes(self, grid, sensor_index):
             return [0]
 
     s = Sw()

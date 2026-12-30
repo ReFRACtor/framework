@@ -217,17 +217,17 @@ void AtmosphereStandard::notify_update([[maybe_unused]] const Aerosol& A)
 /// cache calls this first.
 //-----------------------------------------------------------------------
 
-void AtmosphereStandard::check_cache_sensor(int spec_index) const
+void AtmosphereStandard::check_cache_sensor(int sensor_index) const
 {
-  if(spec_index != spec_index_tau_cache) {
+  if(sensor_index != sensor_index_tau_cache) {
     invalidate_local_cache();
-    spec_index_tau_cache = spec_index;
+    sensor_index_tau_cache = sensor_index;
   }
 }
 
-bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
+bool AtmosphereStandard::fill_cache(double wn, int sensor_index) const
 {
-  check_cache_sensor(spec_index);
+  check_cache_sensor(sensor_index);
 
   n_cache_calls += 1;
 
@@ -247,7 +247,7 @@ bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
     FunctionTimer ft(timer.function_timer());
 
     opt_prop.reset(new OpticalProperties());
-    opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), spec_index,
+    opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), sensor_index,
                          absorber, rayleigh, aerosol, sv_jac_size);
 
     opt_prop_cache.insert(
@@ -272,7 +272,7 @@ void AtmosphereStandard::invalidate_local_cache() const
                    << n_cache_miss << " cache misses.\n";
   }
 
-  spec_index_tau_cache = -1;
+  sensor_index_tau_cache = -1;
 
   opt_prop_cache.clear();
   n_cache_calls = 0;
@@ -285,15 +285,15 @@ void AtmosphereStandard::invalidate_local_cache() const
 
 //
 // See bass class for description
-ArrayAdWithUnit<double, 1> AtmosphereStandard::altitude(int spec_index) const
+ArrayAdWithUnit<double, 1> AtmosphereStandard::altitude(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   ArrayAdWithUnit<double, 1> p = pressure->pressure_grid();
   Array<AutoDerivative<double>, 1> res(p.rows());
-  Unit u = alt[static_cast<std::size_t>(spec_index)]->altitude(p(0)).units;
+  Unit u = alt[static_cast<std::size_t>(sensor_index)]->altitude(p(0)).units;
 
   for(int i = 0; i < res.rows(); ++i) {
-    res(i) = alt[static_cast<std::size_t>(spec_index)]
+    res(i) = alt[static_cast<std::size_t>(sensor_index)]
                  ->altitude(p(i))
                  .convert(u)
                  .value;
@@ -303,11 +303,11 @@ ArrayAdWithUnit<double, 1> AtmosphereStandard::altitude(int spec_index) const
 }
 
 ArrayAd<double, 1>
-AtmosphereStandard::optical_depth_wrt_rt(double wn, int spec_index) const
+AtmosphereStandard::optical_depth_wrt_rt(double wn, int sensor_index) const
 {
-  check_cache_sensor(spec_index);
+  check_cache_sensor(sensor_index);
   if(!can_cache_channel || !total_od_cache->is_valid(wn)) {
-    fill_cache(wn, spec_index);
+    fill_cache(wn, sensor_index);
 
     total_od_cache->insert(wn, opt_prop->total_optical_depth());
   }
@@ -352,46 +352,46 @@ ArrayAd<double, 3> AtmosphereStandard::wrt_state_vector(
 
 ArrayAd<double, 1>
 AtmosphereStandard::optical_depth_wrt_state_vector(double wn,
-                                                   int spec_index) const
+                                                   int sensor_index) const
 {
-  return wrt_state_vector(optical_depth_wrt_rt(wn, spec_index),
-                          intermediate_jacobian(wn, spec_index));
+  return wrt_state_vector(optical_depth_wrt_rt(wn, sensor_index),
+                          intermediate_jacobian(wn, sensor_index));
 }
 
 ArrayAd<double, 1>
 AtmosphereStandard::single_scattering_albedo_wrt_state_vector(
-    double wn, int spec_index) const
+    double wn, int sensor_index) const
 {
-  return wrt_state_vector(single_scattering_albedo_wrt_rt(wn, spec_index),
-                          intermediate_jacobian(wn, spec_index));
+  return wrt_state_vector(single_scattering_albedo_wrt_rt(wn, sensor_index),
+                          intermediate_jacobian(wn, sensor_index));
 }
 
 ArrayAd<double, 3> AtmosphereStandard::phase_function_moments_wrt_state_vector(
-    double wn, int spec_index, int nummom, int numscat) const
+    double wn, int sensor_index, int nummom, int numscat) const
 {
   return wrt_state_vector(
-      phase_function_moments_wrt_rt(wn, spec_index, nummom, numscat),
-      intermediate_jacobian(wn, spec_index));
+      phase_function_moments_wrt_rt(wn, sensor_index, nummom, numscat),
+      intermediate_jacobian(wn, sensor_index));
 }
 
-Array<double, 3> AtmosphereStandard::intermediate_jacobian(double wn,
-                                                           int spec_index) const
+Array<double, 3>
+AtmosphereStandard::intermediate_jacobian(double wn, int sensor_index) const
 {
-  return optical_properties(wn, spec_index)->intermediate_jacobian();
+  return optical_properties(wn, sensor_index)->intermediate_jacobian();
 }
 
 AutoDerivative<double>
-AtmosphereStandard::column_optical_depth(double wn, int spec_index,
+AtmosphereStandard::column_optical_depth(double wn, int sensor_index,
                                          const std::string& Gas_name) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   int gas_index = absorber->gas_index(Gas_name);
   if(gas_index < 0) {
     Exception e;
     e << "Gas named " << Gas_name << " is not in the absorber";
     throw e;
   }
-  check_cache_sensor(spec_index);
+  check_cache_sensor(sensor_index);
 
   if(!can_cache_channel || !column_od_cache->is_valid(wn)) {
     firstIndex i1;
@@ -402,7 +402,7 @@ AtmosphereStandard::column_optical_depth(double wn, int spec_index,
     // It is easier to go back to the absorber object to compute the jacobians correctly since
     // the jacobians in opt_prop are wrt to total gas optical depth
     ArrayAd<double, 2> taug_i =
-        absorber->optical_depth_each_layer(wn, spec_index);
+        absorber->optical_depth_each_layer(wn, sensor_index);
     ArrayAd<double, 1> totaltaug(taug_i.cols(), taug_i.number_variable());
 
     totaltaug.value() = sum(taug_i.value()(i2, i1), i2);
@@ -423,9 +423,8 @@ AtmosphereStandard::column_optical_depth(double wn, int spec_index,
 /// The atmospheric thermal blackbody values per level.
 //-----------------------------------------------------------------------
 
-ArrayAd<double, 1>
-AtmosphereStandard::atmosphere_blackbody(double wn,
-                                         [[maybe_unused]] int spec_index) const
+ArrayAd<double, 1> AtmosphereStandard::atmosphere_blackbody(
+    double wn, [[maybe_unused]] int sensor_index) const
 {
   ArrayAdWithUnit<double, 1> temp_grid =
       temperature->temperature_grid(*pressure);
@@ -446,7 +445,7 @@ AtmosphereStandard::atmosphere_blackbody(double wn,
 //-----------------------------------------------------------------------
 
 AutoDerivative<double>
-AtmosphereStandard::surface_blackbody(double wn, int spec_index) const
+AtmosphereStandard::surface_blackbody(double wn, int sensor_index) const
 {
   if(!surface_temp) {
     Exception error;
@@ -455,11 +454,11 @@ AtmosphereStandard::surface_blackbody(double wn, int spec_index) const
     throw error;
   }
 
-  double surf_temp_K = surface_temp->surface_temperature(spec_index)
+  double surf_temp_K = surface_temp->surface_temperature(sensor_index)
                            .convert(Unit("K"))
                            .value.value();
   Array<double, 1> surf_temp_grad =
-      surface_temp->surface_temperature(spec_index).value.gradient();
+      surface_temp->surface_temperature(sensor_index).value.gradient();
   return planck(wn, surf_temp_K, surf_temp_grad);
 }
 

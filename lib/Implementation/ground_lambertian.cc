@@ -109,10 +109,11 @@ GroundLambertian::GroundLambertian(
 }
 
 ArrayAd<double, 1>
-GroundLambertian::surface_parameter(const double wn, const int spec_index) const
+GroundLambertian::surface_parameter(const double wn,
+                                    const int sensor_index) const
 {
   AutoDerivative<double> wn_albedo =
-      albedo(DoubleWithUnit(wn, units::inv_cm), spec_index);
+      albedo(DoubleWithUnit(wn, units::inv_cm), sensor_index);
   ArrayAd<double, 1> spars(1, wn_albedo.number_variable());
   spars(0) = wn_albedo;
   return spars;
@@ -120,40 +121,40 @@ GroundLambertian::surface_parameter(const double wn, const int spec_index) const
 
 const AutoDerivative<double>
 GroundLambertian::albedo(const DoubleWithUnit Wave_point,
-                         const int spec_index) const
+                         const int sensor_index) const
 {
   // Check the index before reading the reference point with it
-  range_check(spec_index, 0, reference_points.rows());
+  range_check(sensor_index, 0, reference_points.rows());
   // Evaluate in terms of wavenumber
   AutoDerivative<double> wn(Wave_point.convert_wave(polynomial_unit_).value);
   double ref_wn =
-      reference_points(spec_index).convert_wave(polynomial_unit_).value;
+      reference_points(sensor_index).convert_wave(polynomial_unit_).value;
   // Calculation of albedo from state vector value
-  Poly1d surface_poly(albedo_coefficients(spec_index), false);
+  Poly1d surface_poly(albedo_coefficients(sensor_index), false);
   return surface_poly(wn - ref_wn);
 }
 
 const ArrayAd<double, 1>
-GroundLambertian::albedo_coefficients(const int spec_index) const
+GroundLambertian::albedo_coefficients(const int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  int offset = number_params() * spec_index;
+  int offset = number_params() * sensor_index;
   ArrayAd<double, 1> mapped_coeffs = mapping->mapped_state(coeff);
   return mapped_coeffs(Range(offset, offset + number_params() - 1));
 }
 
 const blitz::Array<double, 2>
-GroundLambertian::albedo_covariance(const int spec_index) const
+GroundLambertian::albedo_covariance(const int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
   // Empty if the ground isn't retrieved
   Array<double, 2> mapped_cov(mapped_state_covariance());
   if(mapped_cov.rows() == 0)
     return mapped_cov;
   int num_params = number_params();
-  int offset = num_params * spec_index;
+  int offset = num_params * sensor_index;
   Range r(offset, offset + num_params - 1);
   return Array<double, 2>(mapped_cov(r, r).copy());
 }

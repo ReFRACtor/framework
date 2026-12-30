@@ -49,7 +49,7 @@ public:
     return ground_clear_->spurr_brdf_type();
   }
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
   void print(std::ostream& Os) const override;
 private:
   boost::shared_ptr<Ground> ground_clear_;

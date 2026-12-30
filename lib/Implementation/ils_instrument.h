@@ -26,17 +26,17 @@ public:
   }
   Spectrum apply_instrument_model(const Spectrum& High_resolution_spectrum,
                                   const std::vector<int>& Pixel_list,
-                                  int Spec_index,
+                                  int Sensor_index,
                                   bool Skip_jacobian = false) const override;
-  SpectralDomain pixel_spectral_domain(int Spec_index) const override
+  SpectralDomain pixel_spectral_domain(int Sensor_index) const override
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid();
+    range_check(Sensor_index, 0, number_spectrometer());
+    return ils_[static_cast<std::size_t>(Sensor_index)]->pixel_grid();
   }
-  DoubleWithUnit high_res_extension(int Spec_index) const override
+  DoubleWithUnit high_res_extension(int Sensor_index) const override
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return ils_[static_cast<std::size_t>(Spec_index)]->high_res_extension();
+    range_check(Sensor_index, 0, number_spectrometer());
+    return ils_[static_cast<std::size_t>(Sensor_index)]->high_res_extension();
   }
   void print(std::ostream& Os) const override;
   void notify_update([[maybe_unused]] const Ils& D) override
@@ -51,20 +51,20 @@ public:
   //-----------------------------------------------------------------------
   /// Underlying Ils.
   //-----------------------------------------------------------------------
-  boost::shared_ptr<Ils> ils(int Spec_index) const
+  boost::shared_ptr<Ils> ils(int Sensor_index) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return ils_[static_cast<std::size_t>(Spec_index)];
+    range_check(Sensor_index, 0, number_spectrometer());
+    return ils_[static_cast<std::size_t>(Sensor_index)];
   }
 
   //-----------------------------------------------------------------------
   /// Underlying InstrumentCorrection.
   //-----------------------------------------------------------------------
   const std::vector<boost::shared_ptr<InstrumentCorrection>>&
-  instrument_correction(int Spec_index) const
+  instrument_correction(int Sensor_index) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return inst_corr[static_cast<std::size_t>(Spec_index)];
+    range_check(Sensor_index, 0, number_spectrometer());
+    return inst_corr[static_cast<std::size_t>(Sensor_index)];
   }
   virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const;
 private:

@@ -28,7 +28,7 @@ public:
           where(Bad_sample_mask(i, Range::all()), true, false);
   }
   blitz::Array<double, 1>
-  uncertainty(int Spec_index,
+  uncertainty(int Sensor_index,
               const blitz::Array<double, 1>& Radiance) const override;
 
   void print(std::ostream& Os) const override;

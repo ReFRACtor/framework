@@ -41,12 +41,13 @@ RayleighImpBase::RayleighImpBase(
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1>
-RayleighImpBase::optical_depth_each_layer(double wn, int spec_index) const
+RayleighImpBase::optical_depth_each_layer(double wn, int sensor_index) const
 {
-  range_check(spec_index, 0, static_cast<int>(alt.size()));
+  range_check(sensor_index, 0, static_cast<int>(alt.size()));
   fill_cache();
 
-  ArrayAd<double, 1> res(part_independent_wn(spec_index, Range::all()).copy());
+  ArrayAd<double, 1> res(
+      part_independent_wn(sensor_index, Range::all()).copy());
   double rayleigh_cross_section =
       cross_section(DoubleWithUnit(wn, units::inv_cm))
           .convert(Unit("m^2"))

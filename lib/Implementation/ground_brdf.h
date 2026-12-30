@@ -32,7 +32,7 @@ public:
                  boost::make_shared<StateMappingLinear>());
 
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
 
   virtual int number_spectrometer() const
   {
@@ -41,22 +41,24 @@ public:
 
   virtual int number_weight_parameters() const { return num_weight_params; }
 
-  virtual const AutoDerivative<double> weight(double wn, int spec_index) const;
-  virtual const AutoDerivative<double> weight_intercept(int spec_index) const;
-  virtual const AutoDerivative<double> weight_slope(int spec_index) const;
+  virtual const AutoDerivative<double> weight(double wn,
+                                              int sensor_index) const;
+  virtual const AutoDerivative<double> weight_intercept(int sensor_index) const;
+  virtual const AutoDerivative<double> weight_slope(int sensor_index) const;
   virtual const ArrayAd<double, 1>
-  weight_parameters(const int spec_index) const;
+  weight_parameters(const int sensor_index) const;
 
   // Rahman parameters
-  virtual const AutoDerivative<double> rahman_factor(int spec_index) const;
-  virtual const AutoDerivative<double> hotspot_parameter(int spec_index) const;
+  virtual const AutoDerivative<double> rahman_factor(int sensor_index) const;
   virtual const AutoDerivative<double>
-  asymmetry_parameter(int spec_index) const;
+  hotspot_parameter(int sensor_index) const;
   virtual const AutoDerivative<double>
-  anisotropy_parameter(int spec_index) const;
-  virtual const AutoDerivative<double> breon_factor(int spec_index) const;
+  asymmetry_parameter(int sensor_index) const;
+  virtual const AutoDerivative<double>
+  anisotropy_parameter(int sensor_index) const;
+  virtual const AutoDerivative<double> breon_factor(int sensor_index) const;
 
-  const blitz::Array<double, 2> brdf_covariance(int spec_index) const;
+  const blitz::Array<double, 2> brdf_covariance(int sensor_index) const;
 
   /// Returns hard coded value of 1.5 since that is the value hardcoded into LIDORT
   virtual double refractive_index([[maybe_unused]] int Spec_idx) const
@@ -65,20 +67,20 @@ public:
   }
 
   // Uses LIDORT to compute the black sky albedo from the parameters
-  virtual double black_sky_albedo(int Spec_index, double Sza) = 0;
+  virtual double black_sky_albedo(int Sensor_index, double Sza) = 0;
 
   // Computes kernel value using parameters and specified geometry
-  virtual double kernel_value(int Spec_index, double Sza, double Vza,
+  virtual double kernel_value(int Sensor_index, double Sza, double Vza,
                               double Azm) = 0;
 
   /// String describing which type of Breon surface type, also makes this class abstract
   virtual const std::string breon_type() const = 0;
 
   /// Center wavelength that spectrally dependent parameter is referenced to
-  virtual DoubleWithUnit reference_point(int spec_index) const
+  virtual DoubleWithUnit reference_point(int sensor_index) const
   {
-    range_check(spec_index, 0, reference_points.rows());
-    return reference_points(spec_index);
+    range_check(sensor_index, 0, reference_points.rows());
+    return reference_points(sensor_index);
   }
 
   std::string sub_state_identifier() const override { return "ground/brdf"; }
@@ -104,8 +106,8 @@ protected:
   std::vector<std::string> desc_band_names;
 
   // Helper function for routines that call fortran codes
-  blitz::Array<double, 1> black_sky_params(int Spec_index);
-  blitz::Array<double, 1> kernel_value_params(int Spec_index);
+  blitz::Array<double, 1> black_sky_params(int Sensor_index);
+  blitz::Array<double, 1> kernel_value_params(int Sensor_index);
 
   int num_weight_params = 0;
   int num_coeff = 0;
@@ -129,11 +131,11 @@ public:
   {
     return SpurrBrdfType::BREONVEG;
   }
-  double black_sky_albedo(int Spec_index, double Sza) override;
+  double black_sky_albedo(int Sensor_index, double Sza) override;
 
   static double kernel_value_at_params(const blitz::Array<double, 1>& params,
                                        double Sza, double Vza, double Azm);
-  double kernel_value(int Spec_index, double Sza, double Vza,
+  double kernel_value(int Sensor_index, double Sza, double Vza,
                       double Azm) override;
 
   const std::string breon_type() const override { return "Vegetative"; }
@@ -165,11 +167,11 @@ public:
   {
     return SpurrBrdfType::BREONSOIL;
   }
-  double black_sky_albedo(int Spec_index, double Sza) override;
+  double black_sky_albedo(int Sensor_index, double Sza) override;
 
   static double kernel_value_at_params(const blitz::Array<double, 1>& params,
                                        double Sza, double Vza, double Azm);
-  double kernel_value(int Spec_index, double Sza, double Vza,
+  double kernel_value(int Sensor_index, double Sza, double Vza,
                       double Azm) override;
 
   const std::string breon_type() const override { return "Soil"; }

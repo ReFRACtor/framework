@@ -206,12 +206,12 @@ void LsiRt::print(std::ostream& Os, bool Short_form) const
 
 // See base class for description
 blitz::Array<double, 2> LsiRt::stokes(const SpectralDomain& Spec_domain,
-                                      int Spec_index) const
+                                      int Sensor_index) const
 
 {
   FunctionTimer ft(timer.function_timer(true));
-  Logger::info() << "RT for band " << Spec_index + 1 << "\n";
-  calc_correction(Spec_domain, Spec_index, false, false);
+  Logger::info() << "RT for band " << Sensor_index + 1 << "\n";
+  calc_correction(Spec_domain, Sensor_index, false, false);
   for(int i = 0; i < Spec_domain.data().rows(); ++i) {
     Array<AutoDerivative<double>, 1> err_est;
     if(gas_opd.value()(i) > log_threshold)
@@ -232,11 +232,11 @@ blitz::Array<double, 2> LsiRt::stokes(const SpectralDomain& Spec_domain,
 
 // See base class for description
 ArrayAd<double, 2> LsiRt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                              int Spec_index) const
+                                              int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
-  Logger::info() << "RT + Jac for band " << Spec_index + 1 << "\n";
-  calc_correction(Spec_domain, Spec_index, true, false);
+  Logger::info() << "RT + Jac for band " << Sensor_index + 1 << "\n";
+  calc_correction(Spec_domain, Sensor_index, true, false);
   for(int i = 0; i < Spec_domain.data().rows(); ++i) {
     Array<AutoDerivative<double>, 1> err_est;
     if(gas_opd.value()(i) > log_threshold)
@@ -264,11 +264,12 @@ ArrayAd<double, 2> LsiRt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 2> LsiRt::correction_only(const SpectralDomain& Spec_domain,
-                                          int Spec_index) const
+                                          int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
-  Logger::info() << "LSI corrrection only for band " << Spec_index + 1 << "\n";
-  calc_correction(Spec_domain, Spec_index, false, true);
+  Logger::info() << "LSI corrrection only for band " << Sensor_index + 1
+                 << "\n";
+  calc_correction(Spec_domain, Sensor_index, false, true);
   ArrayAd<double, 2> res;
   bool first = true;
   for(int i = 0; i < Spec_domain.data().rows(); ++i) {
@@ -304,7 +305,7 @@ ArrayAd<double, 2> LsiRt::correction_only(const SpectralDomain& Spec_domain,
 /// since this is much quicker.
 ///
 /// \param Spec_domain The list of wavenumbers/wavelengths to process.
-/// \param Spec_index The spectral index we are processing.
+/// \param Sensor_index The spectral index we are processing.
 /// \param Calc_jacobian If true we calculate we fill in
 ///    stokes_and_jac, otherwise we do stokes_only.
 /// \param Skip_stokes_calc If true we don't fill in either
@@ -312,7 +313,7 @@ ArrayAd<double, 2> LsiRt::correction_only(const SpectralDomain& Spec_domain,
 ///    corrections.  This is useful for testing
 //-----------------------------------------------------------------------
 
-void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
+void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Sensor_index,
                             bool Calc_jacobian, bool Skip_stokes_calc) const
 {
   Range ra(Range::all());
@@ -339,7 +340,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
   }
 
   const std::vector<double>& odb =
-      optical_depth_boundary[static_cast<std::size_t>(Spec_index)];
+      optical_depth_boundary[static_cast<std::size_t>(Sensor_index)];
 
   //-----------------------------------------------------------------------
   // Go through all the wave numbers and collect the atmosphere
@@ -386,7 +387,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
   // Then initialize this to all 0s.
 
   const boost::shared_ptr<OpticalProperties> opt_prop_0 =
-      atm->optical_properties(wn(0), Spec_index);
+      atm->optical_properties(wn(0), Sensor_index);
 
   int num_gas = opt_prop_0->number_gas_particles();
   int num_aerosol = opt_prop_0->number_aerosol_particles();
@@ -426,9 +427,9 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
   for(int i = 0; i < wn.rows(); ++i) {
     // We want to move this to metadata
     AutoDerivative<double> maingas_opd = atm->column_optical_depth(
-        wn(i), Spec_index, main_gas[static_cast<std::size_t>(Spec_index)]);
+        wn(i), Sensor_index, main_gas[static_cast<std::size_t>(Sensor_index)]);
     AutoDerivative<double> wv_opd =
-        atm->column_optical_depth(wn(i), Spec_index, "H2O");
+        atm->column_optical_depth(wn(i), Sensor_index, "H2O");
     gas_opd(i) = maingas_opd + wv_opd;
     // Algorithm can't actually handle gas_opd == 0. We get this
     // sometimes if we go past the end of the ABSCO tables, so just
@@ -438,7 +439,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
     wv_index(i) = (wv_opd / gas_opd(i) >= wv_threshold ? 0 : 1);
 
     const boost::shared_ptr<OpticalProperties> opt_prop_wn =
-        atm->optical_properties(wn(i), Spec_index);
+        atm->optical_properties(wn(i), Sensor_index);
 
     ArrayAd<double, 2> atmv(OpticalPropertiesLsi::pack(opt_prop_wn));
 
@@ -455,9 +456,10 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
     if(!Skip_stokes_calc) {
       if(Calc_jacobian)
         stokes_and_jac(i, ra) =
-            low_stream_rt->stokes_and_jacobian_single_wn(wn(i), Spec_index);
+            low_stream_rt->stokes_and_jacobian_single_wn(wn(i), Sensor_index);
       else
-        stokes_only(i, ra) = low_stream_rt->stokes_single_wn(wn(i), Spec_index);
+        stokes_only(i, ra) =
+            low_stream_rt->stokes_single_wn(wn(i), Sensor_index);
     }
 
     // Update progress meter in log file, if we are using it.
@@ -513,12 +515,12 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
         // And use to get high and low stream values.
         Array<AutoDerivative<double>, 1> low =
             low_stream_rt
-                ->stokes_and_jacobian_single_wn(wn_mid_closest, Spec_index,
+                ->stokes_and_jacobian_single_wn(wn_mid_closest, Sensor_index,
                                                 lsi_avg_props)
                 .to_array();
         Array<AutoDerivative<double>, 1> high =
             high_stream_rt
-                ->stokes_and_jacobian_single_wn(wn_mid_closest, Spec_index,
+                ->stokes_and_jacobian_single_wn(wn_mid_closest, Sensor_index,
                                                 lsi_avg_props)
                 .to_array();
         // Use high and low to calculate correction.

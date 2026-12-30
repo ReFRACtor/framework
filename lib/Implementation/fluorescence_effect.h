@@ -19,7 +19,7 @@ public:
   FluorescenceEffect(const blitz::Array<double, 1>& Coeff,
                      const boost::shared_ptr<AtmosphereStandard>& Atm,
                      const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
-                     const DoubleWithUnit& Lza, const int Spec_index,
+                     const DoubleWithUnit& Lza, const int Sensor_index,
                      const DoubleWithUnit& Reference,
                      const Unit& Retrieval_unit,
                      const boost::shared_ptr<StateMapping> Mapping =
@@ -87,7 +87,7 @@ private:
   DoubleWithUnit lza;
   DoubleWithUnit reference;
   Unit retrieval_unit;
-  int spec_index = 0;
+  int sensor_index = 0;
 
   // Fluorescence contribution
   mutable ArrayAd<double, 1> f_contrib_ad;

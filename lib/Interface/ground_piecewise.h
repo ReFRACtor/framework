@@ -24,7 +24,7 @@ public:
   virtual const ArrayWithUnit<double, 1>& spectral_points() const;
 
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
 
   virtual const AutoDerivative<double>
   value_at_point(const DoubleWithUnit wave_point) const;

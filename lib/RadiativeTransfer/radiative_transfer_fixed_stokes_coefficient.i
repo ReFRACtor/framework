@@ -22,12 +22,12 @@ public:
   %python_attribute_abstract(number_stokes, int)
   %python_attribute(number_spectrometer, virtual int)
   virtual blitz::Array<double, 2> stokes(const FullPhysics::SpectralDomain& Spec_domain,
-					 int Spec_index) const = 0;
+					 int Sensor_index) const = 0;
   virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const FullPhysics::SpectralDomain& Spec_domain, int Spec_index) const = 0;
+  (const FullPhysics::SpectralDomain& Spec_domain, int Sensor_index) const = 0;
   %python_attribute(reflectance_units, virtual Unit)
   virtual Spectrum reflectance
-  (const SpectralDomain& Spec_domain, int Spec_index, 
+  (const SpectralDomain& Spec_domain, int Sensor_index, 
    bool Skip_jacobian = false) const;
   virtual void add_observer(Observer<std::vector<boost::shared_ptr<FullPhysics::NamedSpectrum> > > & Obs); 
   virtual void remove_observer(Observer<std::vector<boost::shared_ptr<FullPhysics::NamedSpectrum> > >& Obs); 

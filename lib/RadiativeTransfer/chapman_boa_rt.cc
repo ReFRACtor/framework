@@ -89,7 +89,7 @@ ChapmanBoaRT::ChapmanBoaRT(const boost::shared_ptr<AtmosphereStandard>& Atm,
   init_cache(spec_bound.number_spectrometer());
 }
 
-void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Spec_index)
+void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Sensor_index)
 {
   double rearth = OldConstant::wgs84_a.convert(units::km).value;
   double rfindex_param = 0.000288;
@@ -101,7 +101,7 @@ void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Spec_index)
 
   // Atmospheric values
   Array<AutoDerivative<double>, 1> height_grid(
-      C.atm->altitude(Spec_index).convert(units::km).value.to_array());
+      C.atm->altitude(Sensor_index).convert(units::km).value.to_array());
   Array<AutoDerivative<double>, 1> press_grid(C.atm->pressure_ptr()
                                                   ->pressure_grid()
                                                   .convert(units::Pa)
@@ -129,11 +129,11 @@ void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Spec_index)
   // Calculate reference wavelengths, if we can..
   double ref_wavelength = -1;
   if(C.spec_bound.number_spectrometer() > 0)
-    ref_wavelength = C.spec_bound.center(Spec_index, units::micron).value;
+    ref_wavelength = C.spec_bound.center(Sensor_index, units::micron).value;
 
   Logger::debug() << "Generating Chapman Factors\n";
   boost::shared_ptr<AtmRefractiveIndex> refr_index;
-  Logger::debug() << "Band " << (Spec_index + 1) << " using ";
+  Logger::debug() << "Band " << (Sensor_index + 1) << " using ";
   if(can_use_oco_refr && C.spec_bound.number_spectrometer() > 0 &&
      OcoRefractiveIndex::wavelength_in_bounds(ref_wavelength)) {
     Logger::debug() << "OCO";
@@ -146,43 +146,45 @@ void ChapmanBoaRTCache::fill_cache(const ChapmanBoaRT& C, int Spec_index)
   }
   Logger::debug() << " refractive index class.\n";
 
-  chapman_boa = boost::make_shared<ChapmanBOA>(rearth, C.sza(Spec_index),
+  chapman_boa = boost::make_shared<ChapmanBOA>(rearth, C.sza(Sensor_index),
                                                height_grid, refr_index);
 }
 
 Spectrum ChapmanBoaRT::reflectance(const SpectralDomain& Spec_domain,
-                                   int Spec_index, bool Skip_jacobian) const
+                                   int Sensor_index, bool Skip_jacobian) const
 {
   ArrayAd<double, 1> res;
   if(Skip_jacobian)
     res.reference(
-        ArrayAd<double, 1>(stokes(Spec_domain, Spec_index)(Range::all(), 0)));
+        ArrayAd<double, 1>(stokes(Spec_domain, Sensor_index)(Range::all(), 0)));
   else
     res.reference(
-        stokes_and_jacobian(Spec_domain, Spec_index)(Range::all(), 0));
+        stokes_and_jacobian(Spec_domain, Sensor_index)(Range::all(), 0));
   return Spectrum(Spec_domain, SpectralRange(res, units::dimensionless));
 }
 
 blitz::Array<double, 2> ChapmanBoaRT::stokes(const SpectralDomain& Spec_domain,
-                                             int Spec_index) const
+                                             int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
   /// \todo : Make this faster to where it doesn't compute jacobians, right now it just
   /// fails to return the jacobian part and it is computed unncecessarily
 
   // Compute chapman factors if needed
-  cache[static_cast<std::size_t>(Spec_index)]->fill_cache_if_needed(*this,
-                                                                    Spec_index);
+  cache[static_cast<std::size_t>(Sensor_index)]->fill_cache_if_needed(
+      *this, Sensor_index);
 
   Array<double, 1> wn(Spec_domain.wavenumber());
   Array<double, 2> trans(wn.extent(firstDim), number_stokes());
   boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
 
   for(int i = 0; i < wn.rows(); ++i) {
-    trans(i, 0) = value(
-        cache[static_cast<std::size_t>(Spec_index)]->chapman_boa->transmittance(
-            atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(),
-            0));
+    trans(i, 0) =
+        value(cache[static_cast<std::size_t>(Sensor_index)]
+                  ->chapman_boa->transmittance(
+                      atm->optical_depth_wrt_state_vector(wn(i), Sensor_index)
+                          .to_array(),
+                      0));
     if(disp)
       *disp += 1;
   }
@@ -192,13 +194,13 @@ blitz::Array<double, 2> ChapmanBoaRT::stokes(const SpectralDomain& Spec_domain,
 
 ArrayAd<double, 2>
 ChapmanBoaRT::stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                  int Spec_index) const
+                                  int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
 
   // Compute chapman factors if needed
-  cache[static_cast<std::size_t>(Spec_index)]->fill_cache_if_needed(*this,
-                                                                    Spec_index);
+  cache[static_cast<std::size_t>(Sensor_index)]->fill_cache_if_needed(
+      *this, Sensor_index);
 
   Array<double, 1> wn(Spec_domain.wavenumber());
   ArrayAd<double, 2> trans_jac(wn.extent(firstDim), number_stokes(), 1);
@@ -206,9 +208,11 @@ ChapmanBoaRT::stokes_and_jacobian(const SpectralDomain& Spec_domain,
 
   for(int i = 0; i < wn.extent(firstDim); ++i) {
     AutoDerivative<double> trans_wn =
-        cache[static_cast<std::size_t>(Spec_index)]->chapman_boa->transmittance(
-            atm->optical_depth_wrt_state_vector(wn(i), Spec_index).to_array(),
-            0);
+        cache[static_cast<std::size_t>(Sensor_index)]
+            ->chapman_boa->transmittance(
+                atm->optical_depth_wrt_state_vector(wn(i), Sensor_index)
+                    .to_array(),
+                0);
     trans_jac.resize_number_variable(trans_wn.number_variable());
     trans_jac(i, 0) = trans_wn;
     if(disp)

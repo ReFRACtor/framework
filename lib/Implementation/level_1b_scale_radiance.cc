@@ -22,11 +22,11 @@ REGISTER_LUA_END()
 // clang-format on
 #endif
 
-SpectralRange Level1bScaleRadiance::radiance(int Spec_index) const
+SpectralRange Level1bScaleRadiance::radiance(int Sensor_index) const
 {
-  range_check(Spec_index, 0, scaling.rows());
-  SpectralRange rad = l1b->radiance(Spec_index);
-  return SpectralRange(Array<double, 1>(rad.data() * scaling(Spec_index)),
+  range_check(Sensor_index, 0, scaling.rows());
+  SpectralRange rad = l1b->radiance(Sensor_index);
+  return SpectralRange(Array<double, 1>(rad.data() * scaling(Sensor_index)),
                        rad.units(), rad.uncertainty());
 }
 

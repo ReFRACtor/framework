@@ -22,12 +22,12 @@ public:
     return l1b->number_spectrometer();
   }
 
-  DoubleWithUnit relative_velocity(int Spec_index) const override
+  DoubleWithUnit relative_velocity(int Sensor_index) const override
   {
-    return l1b->relative_velocity(Spec_index);
+    return l1b->relative_velocity(Sensor_index);
   }
 
-  Time time(int Spec_index) const override { return l1b->time(Spec_index); }
+  Time time(int Sensor_index) const override { return l1b->time(Sensor_index); }
 
   DoubleWithUnit latitude(int i) const override { return l1b->latitude(i); }
 
@@ -60,12 +60,12 @@ public:
 
   DoubleWithUnit altitude(int i) const override { return l1b->altitude(i); }
 
-  SpectralDomain sample_grid(int Spec_index) const override
+  SpectralDomain sample_grid(int Sensor_index) const override
   {
-    return l1b->sample_grid(Spec_index);
+    return l1b->sample_grid(Sensor_index);
   }
 
-  SpectralRange radiance(int Spec_index) const override;
+  SpectralRange radiance(int Sensor_index) const override;
 
   void print(std::ostream& Os) const override;
 private:

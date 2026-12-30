@@ -125,11 +125,11 @@ const std::vector<std::string> lrad_quick_coxmunk_names = {
 void lrad_quick_check(LRadRt& Rt, StateVector& Sv, const Array<double, 1>& Sv0,
                       const Array<double, 1>& Epsilon,
                       const std::vector<int>& Sv_index,
-                      const Array<double, 1>& Wn, int Spec_index,
+                      const Array<double, 1>& Wn, int Sensor_index,
                       double Rel_tol, const std::string& Name)
 {
   Sv.update_state(Sv0);
-  ArrayAd<double, 2> stk = Rt.stokes_and_jacobian(Wn, Spec_index);
+  ArrayAd<double, 2> stk = Rt.stokes_and_jacobian(Wn, Sensor_index);
   check_snapshot_ad(Name, stk, 1e-10, rt_jacobian_tol);
   Array<double, 2> stk0(stk.value().copy());
   Array<double, 3> jac = stk.jacobian().copy();
@@ -138,7 +138,7 @@ void lrad_quick_check(LRadRt& Rt, StateVector& Sv, const Array<double, 1>& Sv0,
     svn(i) += Epsilon(i);
     Sv.update_state(svn);
     Array<double, 2> jacfd(stk.shape());
-    jacfd = (Rt.stokes(Wn, Spec_index) - stk0) / Epsilon(i);
+    jacfd = (Rt.stokes(Wn, Sensor_index) - stk0) / Epsilon(i);
     double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
     double scale = max(abs(jacfd));
     BOOST_TEST_MESSAGE(Name << ": element " << i << ": largest derivative "
@@ -441,7 +441,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
-  int spec_index = 2;
+  int sensor_index = 2;
   Array<double, 1> wn(1);
   wn = 4820.0;
 
@@ -455,7 +455,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
         rt_lrad_only->stokes_coefficient(), config_atmosphere,
         config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir,
         rt_lrad_only->number_stokes(), false, 4, 0.01, ps_mode));
-    ArrayAd<double, 2> stk = lrad_ps->stokes_and_jacobian(wn, spec_index);
+    ArrayAd<double, 2> stk = lrad_ps->stokes_and_jacobian(wn, sensor_index);
     Array<double, 2> stk0(stk.shape());
     stk0 = stk.value();
     Array<double, 3> jac = stk.jacobian().copy();
@@ -464,7 +464,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
       svn(i) += epsilon(i);
       sv.update_state(svn);
       Array<double, 2> jacfd(stk.shape());
-      jacfd = (lrad_ps->stokes(wn, spec_index) - stk0) / epsilon(i);
+      jacfd = (lrad_ps->stokes(wn, sensor_index) - stk0) / epsilon(i);
       double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
       if(false) { // Can turn this on to dump values,
                   // if needed for debugging
@@ -494,11 +494,11 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
-  int spec_index = 2;
+  int sensor_index = 2;
   Array<double, 1> wn(1);
   wn = 4820.0;
   ArrayAd<double, 2> stk =
-      rt_lrad_only_second->stokes_and_jacobian(wn, spec_index);
+      rt_lrad_only_second->stokes_and_jacobian(wn, sensor_index);
   Array<double, 2> stk0(stk.shape());
   stk0 = stk.value();
   Array<double, 3> jac = stk.jacobian().copy();
@@ -507,7 +507,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 2> jacfd(stk.shape());
-    jacfd = (rt_lrad_only_second->stokes(wn, spec_index) - stk0) / epsilon(i);
+    jacfd = (rt_lrad_only_second->stokes(wn, sensor_index) - stk0) / epsilon(i);
     double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
     if(false) { // Can turn this on to dump values,
                 // if needed for debugging
@@ -781,7 +781,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
 
-  int spec_index = 2;
+  int sensor_index = 2;
   Array<double, 1> wn(1);
   wn = 4820.0;
 
@@ -796,7 +796,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
         config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir,
         rt_lrad_only->number_stokes(), false, 4, 0.01, ps_mode));
 
-    ArrayAd<double, 2> stk = lrad_ps->stokes_and_jacobian(wn, spec_index);
+    ArrayAd<double, 2> stk = lrad_ps->stokes_and_jacobian(wn, sensor_index);
     Array<double, 2> stk0(stk.shape());
     stk0 = stk.value();
     Array<double, 3> jac = stk.jacobian().copy();
@@ -807,7 +807,7 @@ BOOST_AUTO_TEST_CASE(jac_first_order)
       svn(i) += epsilon(i);
       sv.update_state(svn);
       Array<double, 2> jacfd(stk.shape());
-      jacfd = (lrad_ps->stokes(wn, spec_index) - stk0) / epsilon(i);
+      jacfd = (lrad_ps->stokes(wn, sensor_index) - stk0) / epsilon(i);
       double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
       // Can turn this on to dump values,
       // if needed for debugging
@@ -835,11 +835,11 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
-  int spec_index = 2;
+  int sensor_index = 2;
   Array<double, 1> wn(1);
   wn = 4820.0;
   ArrayAd<double, 2> stk =
-      rt_lrad_only_second->stokes_and_jacobian(wn, spec_index);
+      rt_lrad_only_second->stokes_and_jacobian(wn, sensor_index);
   Array<double, 2> stk0(stk.shape());
   stk0 = stk.value();
   Array<double, 3> jac = stk.jacobian().copy();
@@ -848,7 +848,7 @@ BOOST_AUTO_TEST_CASE(jac_second_order)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 2> jacfd(stk.shape());
-    jacfd = (rt_lrad_only_second->stokes(wn, spec_index) - stk0) / epsilon(i);
+    jacfd = (rt_lrad_only_second->stokes(wn, sensor_index) - stk0) / epsilon(i);
     double diff = max(abs(jac(Range::all(), Range::all(), i) - jacfd));
     // Can turn this on to dump values,
     // if needed for debugging

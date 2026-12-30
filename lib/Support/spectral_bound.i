@@ -19,11 +19,11 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   %python_attribute(number_spectrometer, int);
-  DoubleWithUnit center(int Spec_index, const Unit& U) const;
-  DoubleWithUnit lower_bound(int Spec_index) const;
-  DoubleWithUnit upper_bound(int Spec_index) const;
-  DoubleWithUnit lower_bound(int Spec_index, const Unit& U) const;
-  DoubleWithUnit upper_bound(int Spec_index, const Unit& U) const;
+  DoubleWithUnit center(int Sensor_index, const Unit& U) const;
+  DoubleWithUnit lower_bound(int Sensor_index) const;
+  DoubleWithUnit upper_bound(int Sensor_index) const;
+  DoubleWithUnit lower_bound(int Sensor_index, const Unit& U) const;
+  DoubleWithUnit upper_bound(int Sensor_index, const Unit& U) const;
   int spectral_index(const DoubleWithUnit& W) const;
   %pickle_serialization();
 };

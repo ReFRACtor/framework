@@ -72,10 +72,10 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
 
-  int spec_index = 0;
+  int sensor_index = 0;
   Array<double, 1> wn_arr(wn_grid(13000.0, 13000.09, 0.01));
 
-  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
+  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, sensor_index);
   Array<double, 2> e0(err_est.shape());
   e0 = err_est.value();
   Array<double, 3> jac = err_est.jacobian().copy();
@@ -84,7 +84,8 @@ BOOST_AUTO_TEST_CASE(err_est_jac)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 2> jacfd(err_est.shape());
-    jacfd = (rt.correction_only(wn_arr, spec_index).value() - e0) / epsilon(i);
+    jacfd =
+        (rt.correction_only(wn_arr, sensor_index).value() - e0) / epsilon(i);
     Array<double, 2> diff(jac(Range::all(), Range::all(), i) - jacfd);
     if(false) { // Can turn this on to dump values,
                 // if needed for debugging
@@ -217,10 +218,10 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(config_initial_guess);
   sv.update_state(sv0);
-  int spec_index = 0;
+  int sensor_index = 0;
   // 11 wavenumbers 0.01 cm^-1 apart, as the long case
   Array<double, 1> wn_arr(wn_grid(13145.0, 13145.1, 0.01));
-  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, spec_index);
+  ArrayAd<double, 2> err_est = rt.correction_only(wn_arr, sensor_index);
   check_snapshot_ad("err_est", err_est, 1e-10, rt_jacobian_tol);
   Array<double, 2> e0(err_est.value().copy());
   Array<double, 3> jac = err_est.jacobian().copy();
@@ -241,7 +242,8 @@ BOOST_AUTO_TEST_CASE(err_est_jac_quick)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 2> jacfd(err_est.shape());
-    jacfd = (rt.correction_only(wn_arr, spec_index).value() - e0) / epsilon(i);
+    jacfd =
+        (rt.correction_only(wn_arr, sensor_index).value() - e0) / epsilon(i);
     Array<double, 2> diff(jac(Range::all(), Range::all(), i) - jacfd);
     BOOST_CHECK_MESSAGE(max(abs(diff)) < 3e-4, n << ": Jacobian differs from "
                                                     "the finite difference by "

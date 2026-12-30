@@ -29,10 +29,10 @@ FdForwardModel::FdForwardModel(
 
 // See base class for description.
 
-Spectrum FdForwardModel::radiance(int Spec_index, bool Skip_jacobian) const
+Spectrum FdForwardModel::radiance(int Sensor_index, bool Skip_jacobian) const
 {
   if(Skip_jacobian)
-    return real_fm->radiance(Spec_index, Skip_jacobian);
+    return real_fm->radiance(Sensor_index, Skip_jacobian);
 
   // Save initial state of statevector to set back at end of jacobian
   // looping. A copy: state() is the StateVector's storage, which
@@ -49,7 +49,7 @@ Spectrum FdForwardModel::radiance(int Spec_index, bool Skip_jacobian) const
 
   // Retrieve unperturbed radiance value
   Logger::info() << "Finite Difference FM: Unperturbed radiances\n";
-  Spectrum rad(real_fm->radiance(Spec_index, true));
+  Spectrum rad(real_fm->radiance(Sensor_index, true));
 
   // Set up result ArrayAD class
   ArrayAd<double, 1> res(rad.spectral_range().data().rows(),
@@ -99,7 +99,7 @@ Spectrum FdForwardModel::radiance(int Spec_index, bool Skip_jacobian) const
 
       // Calculate FD jacobian value
       res.jacobian()(Range::all(), sv_idx) =
-          (real_fm->radiance(Spec_index, true).spectral_range().data() -
+          (real_fm->radiance(Sensor_index, true).spectral_range().data() -
            rad.spectral_range().data()) /
           perturb(sv_idx);
 

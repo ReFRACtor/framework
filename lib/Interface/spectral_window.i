@@ -22,10 +22,10 @@ public:
   virtual std::string desc() const;
   std::string print_to_string() const;
   std::string print_parent() const;
-  SpectralDomain apply(const SpectralDomain& Grid, int Spec_index) const;
-  Spectrum apply(const Spectrum& Spec, int Spec_index) const;
+  SpectralDomain apply(const SpectralDomain& Grid, int Sensor_index) const;
+  Spectrum apply(const Spectrum& Spec, int Sensor_index) const;
   virtual std::vector<int> grid_indexes(const SpectralDomain& Grid, 
-					int Spec_index) const = 0;
+					int Sensor_index) const = 0;
   %python_attribute_abstract(number_spectrometer, int);
   %python_attribute_abstract(spectral_bound, SpectralBound);
   %pickle_serialization();

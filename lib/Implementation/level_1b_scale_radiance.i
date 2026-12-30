@@ -24,8 +24,8 @@ public:
     virtual DoubleWithUnit altitude(int i) const;
     virtual DoubleWithUnit relative_velocity(int i) const;
     virtual Time time(int i) const;
-    virtual SpectralRange radiance(int Spec_index) const;
-    virtual SpectralDomain sample_grid(int Spec_index) const;
+    virtual SpectralRange radiance(int Sensor_index) const;
+    virtual SpectralDomain sample_grid(int Sensor_index) const;
     %pickle_serialization();
 };
 }

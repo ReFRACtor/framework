@@ -36,13 +36,13 @@ public:
   virtual Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
-    int Spec_index, bool Skip_jacobian = false) const = 0;
+    int Sensor_index, bool Skip_jacobian = false) const = 0;
 
   // When implementing directors can not use %python_attribute here or else there will
   // be missing symbol problems in the director
   virtual int number_spectrometer() const = 0;
-  virtual SpectralDomain pixel_spectral_domain(int Spec_index) const = 0;
-  virtual DoubleWithUnit high_res_extension(int Spec_index) const = 0;
+  virtual SpectralDomain pixel_spectral_domain(int Sensor_index) const = 0;
+  virtual DoubleWithUnit high_res_extension(int Sensor_index) const = 0;
   %pickle_serialization();
 };
 }

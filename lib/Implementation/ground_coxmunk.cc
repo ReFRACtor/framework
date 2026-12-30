@@ -34,12 +34,12 @@ GroundCoxmunk::GroundCoxmunk(double Windspeed,
 }
 
 ArrayAd<double, 1> GroundCoxmunk::surface_parameter([[maybe_unused]] double wn,
-                                                    int spec_index) const
+                                                    int sensor_index) const
 {
   ArrayAd<double, 1> spars;
   spars.resize(4, windspeed().number_variable());
   spars(0) = windspeed();
-  spars(1) = refractive_index(spec_index);
+  spars(1) = refractive_index(sensor_index);
   spars(2) = 0;
   // 0 = no shadowing, 1 = include shadowing
   spars(3) = 0;

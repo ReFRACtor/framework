@@ -19,7 +19,7 @@ public:
                      const boost::shared_ptr<AtmosphereStandard>& Atm,
                      const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
                      const DoubleWithUnit& Sza, 
-                     const int Spec_index,
+                     const int Sensor_index,
                      const DoubleWithUnit& Reference,
                      const Unit& Retrieval_unit);
   virtual void apply_effect(Spectrum& Spec,

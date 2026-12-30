@@ -47,7 +47,7 @@ public:
   }
 
   SpectralDomain
-  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+  spectral_domain(int sensor_index, const SpectralDomain& Lowres_grid,
                   const DoubleWithUnit& Edge_extension) const override;
   void print(std::ostream& Os) const override
   {

@@ -63,11 +63,11 @@ REGISTER_LUA_END()
 //----------------------------------------------------------------
 
 AutoDerivativeWithUnit<double>
-AbsorberAbsco::integrand_independent_wn(int Spec_index, int Species_index,
+AbsorberAbsco::integrand_independent_wn(int Sensor_index, int Species_index,
                                         const DoubleWithUnit& P) const
 {
   return vmr_func(Species_index, P) * c->avogadro_constant() /
-         (gravity_func(Spec_index, P) *
+         (gravity_func(Sensor_index, P) *
           (1 + h2o_vmr_func(P) * c->molar_weight_water() /
                    c->molar_weight_dry_air()) *
           c->molar_weight_dry_air());
@@ -78,12 +78,12 @@ AbsorberAbsco::integrand_independent_wn(int Spec_index, int Species_index,
 /// wn should be in cm^-1, and P in Pascals.
 //----------------------------------------------------------------
 
-double AbsorberAbsco::integrand(double wn, double P, int Spec_index,
+double AbsorberAbsco::integrand(double wn, double P, int Sensor_index,
                                 int Species_index) const
 {
   range_check(Species_index, 0, number_species());
   DoubleWithUnit punit(P, "Pa");
-  double v1 = integrand_independent_wn(Spec_index, Species_index, punit)
+  double v1 = integrand_independent_wn(Sensor_index, Species_index, punit)
                   .convert(Unit("cm^-2 / Pa"))
                   .value.value();
   AutoDerivativeWithUnit<double> tder = temp_func(punit);
@@ -132,16 +132,16 @@ double AbsorberAbsco::integrand(double wn, double P, int Spec_index,
 //----------------------------------------------------------------
 
 double AbsorberAbsco::optical_depth_each_layer_direct_integrate(
-    double wn, int Spec_index, int Species_index, int Layer_index,
+    double wn, int Sensor_index, int Species_index, int Layer_index,
     double eps_abs, double eps_rel) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
   range_check(Species_index, 0, number_species());
   range_check(Layer_index, 0, press->number_layer());
   if(!gas_absorption[static_cast<std::size_t>(Species_index)]->have_data(wn))
     return 0.0;
   boost::function<double(double)> f;
-  f = boost::bind(&AbsorberAbsco::integrand, this, wn, _1, Spec_index,
+  f = boost::bind(&AbsorberAbsco::integrand, this, wn, _1, Sensor_index,
                   Species_index);
   ArrayAdWithUnit<double, 1> press_grid(
       press->pressure_grid().convert(units::Pa));
@@ -163,7 +163,7 @@ double AbsorberAbsco::optical_depth_each_layer_direct_integrate(
 
 blitz::Array<double, 2>
 AbsorberAbsco::optical_depth_each_layer_direct_integrate(double wn,
-                                                         int Spec_index,
+                                                         int Sensor_index,
                                                          double eps_abs,
                                                          double eps_rel) const
 {
@@ -171,7 +171,7 @@ AbsorberAbsco::optical_depth_each_layer_direct_integrate(double wn,
   for(int i = 0; i < res.rows(); ++i)
     for(int j = 0; j < res.cols(); ++j)
       res(i, j) = optical_depth_each_layer_direct_integrate(
-          wn, Spec_index, j, i, eps_abs, eps_rel);
+          wn, Sensor_index, j, i, eps_abs, eps_rel);
   return res;
 }
 
@@ -505,14 +505,14 @@ AbsorberAbsco::subset_broadener(const ArrayAd<double, 2> bvmr,
 
 //----------------------------------------------------------------
 /// Calculate tau_gas. Much of the work is cached, because it is
-/// independent of wn and spec_index, and only changes when the
+/// independent of wn and sensor_index, and only changes when the
 /// Pressure, Temperature, or Altitude changes. This version skips the
 /// calculation of derivatives
 //----------------------------------------------------------------
 
-Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
+Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   // A wavenumber that isn't finite is outside every table, which would
   // read as no absorption
   if(!std::isfinite(wn)) {
@@ -549,7 +549,7 @@ Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
         Range r = layer_range[static_cast<std::size_t>(j)];
         Array<double, 1> av(abcsub(r));
         Array<double, 1> piv(
-            integrand_independent_wn_sub.value.value()(spec_index, i, r));
+            integrand_independent_wn_sub.value.value()(sensor_index, i, r));
         taug.value()(j, i) =
             sum(av * piv * weight[static_cast<std::size_t>(j)].value);
       }
@@ -562,7 +562,7 @@ Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 
 //----------------------------------------------------------------
 /// Calculate tau_gas. Much of the work is cached, because it is
-/// independent of wn and spec_index, and only changes when the
+/// independent of wn and sensor_index, and only changes when the
 /// Pressure, Temperature, or Altitude changes. This version includes the
 /// calculation of derivatives.
 ///
@@ -577,9 +577,9 @@ Array<double, 2> AbsorberAbsco::tau_gas_nder(double wn, int spec_index) const
 /// to 1e-6). This is accepted, not a bug.
 //----------------------------------------------------------------
 
-ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
+ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   // A wavenumber that isn't finite is outside every table, which would
   // read as no absorption
   if(!std::isfinite(wn)) {
@@ -617,7 +617,7 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
         Range r = layer_range[static_cast<std::size_t>(j)];
         ArrayAd<double, 1> av(abcsub(r));
         Array<double, 1> piv(
-            integrand_independent_wn_sub.value(spec_index, i, r).value());
+            integrand_independent_wn_sub.value(sensor_index, i, r).value());
         Array<double, 1> jacv(taug.jacobian()(j, i, Range::all()));
         taug.value()(j, i) =
             sum(av.value() * piv * weight[static_cast<std::size_t>(j)].value);
@@ -638,8 +638,8 @@ ArrayAd<double, 2> AbsorberAbsco::tau_gas_der(double wn, int spec_index) const
 
         int k = 0;
         for(int m : integrand_nonzero_column[static_cast<std::size_t>(j)]) {
-          Array<double, 1> intjac(
-              integrand_jac[static_cast<std::size_t>(j)](spec_index, i, ra, k));
+          Array<double, 1> intjac(integrand_jac[static_cast<std::size_t>(j)](
+              sensor_index, i, ra, k));
           jacv(m) = sum(av.value() * intjac *
                         weight[static_cast<std::size_t>(j)].value);
           ++k;
@@ -753,18 +753,18 @@ AbsorberAbsco::AbsorberAbsco(
 }
 
 // See base class for description
-ArrayAd<double, 2> AbsorberAbsco::optical_depth_each_layer(double wn,
-                                                           int spec_index) const
+ArrayAd<double, 2>
+AbsorberAbsco::optical_depth_each_layer(double wn, int sensor_index) const
 {
   FunctionTimer ft(timer.function_timer());
-  return tau_gas_der(wn, spec_index);
+  return tau_gas_der(wn, sensor_index);
 }
 
 Array<double, 2>
-AbsorberAbsco::optical_depth_each_layer_nder(double wn, int spec_index) const
+AbsorberAbsco::optical_depth_each_layer_nder(double wn, int sensor_index) const
 {
   FunctionTimer ft(timer.function_timer());
-  return tau_gas_nder(wn, spec_index);
+  return tau_gas_nder(wn, sensor_index);
 }
 
 //-----------------------------------------------------------------------
@@ -810,9 +810,9 @@ ArrayAdWithUnit<double, 1> AbsorberAbsco::specific_humidity_layer() const
 //-----------------------------------------------------------------------
 
 ArrayAdWithUnit<double, 1>
-AbsorberAbsco::total_air_number_density_layer(int spec_index) const
+AbsorberAbsco::total_air_number_density_layer(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
   ArrayAdWithUnit<double, 1> mol_dens;
   mol_dens.units = Unit("m^-2");
@@ -821,7 +821,7 @@ AbsorberAbsco::total_air_number_density_layer(int spec_index) const
     AutoDerivativeWithUnit<double> dp = press_grid(i + 1) - press_grid(i);
     AutoDerivativeWithUnit<double> play(press_grid(i) + dp / 2);
     AutoDerivativeWithUnit<double> grav_lay =
-        alt[static_cast<std::size_t>(spec_index)]->gravity(play);
+        alt[static_cast<std::size_t>(sensor_index)]->gravity(play);
     mol_dens_t(i) =
         (dp / (c->molar_weight_dry_air() * grav_lay) * c->avogadro_constant())
             .convert(mol_dens.units)
@@ -839,11 +839,11 @@ AbsorberAbsco::total_air_number_density_layer(int spec_index) const
 //-----------------------------------------------------------------------
 
 ArrayAdWithUnit<double, 1>
-AbsorberAbsco::dry_air_number_density_layer(int spec_index) const
+AbsorberAbsco::dry_air_number_density_layer(int sensor_index) const
 {
   ArrayAdWithUnit<double, 1> spec_hum(specific_humidity_layer());
   ArrayAdWithUnit<double, 1> mol_dens(
-      total_air_number_density_layer(spec_index));
+      total_air_number_density_layer(sensor_index));
   ArrayAdWithUnit<double, 1> dry_am;
   dry_am.units = mol_dens.units;
   Array<AutoDerivative<double>, 1> dry_am_t(mol_dens.rows());
@@ -861,11 +861,11 @@ AbsorberAbsco::dry_air_number_density_layer(int spec_index) const
 //-----------------------------------------------------------------------
 
 ArrayAdWithUnit<double, 1>
-AbsorberAbsco::wet_air_number_density_layer(int spec_index) const
+AbsorberAbsco::wet_air_number_density_layer(int sensor_index) const
 {
   ArrayAdWithUnit<double, 1> spec_hum(specific_humidity_layer());
   ArrayAdWithUnit<double, 1> mol_dens(
-      total_air_number_density_layer(spec_index));
+      total_air_number_density_layer(sensor_index));
   DoubleWithUnit epsilon = c->molar_weight_water() / c->molar_weight_dry_air();
   ArrayAdWithUnit<double, 1> wet_am;
   wet_am.units = mol_dens.units;
@@ -884,10 +884,10 @@ AbsorberAbsco::wet_air_number_density_layer(int spec_index) const
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1>
-AbsorberAbsco::pressure_weighting_function_layer(int spec_index) const
+AbsorberAbsco::pressure_weighting_function_layer(int sensor_index) const
 {
   Array<AutoDerivative<double>, 1> dry_am(
-      dry_air_number_density_layer(spec_index).value.to_array());
+      dry_air_number_density_layer(sensor_index).value.to_array());
   Array<AutoDerivative<double>, 1> pwf(dry_am.rows());
   pwf = dry_am / sum(dry_am);
   return ArrayAd<double, 1>(pwf);
@@ -900,10 +900,10 @@ AbsorberAbsco::pressure_weighting_function_layer(int spec_index) const
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1>
-AbsorberAbsco::pressure_weighting_function_grid(int spec_index) const
+AbsorberAbsco::pressure_weighting_function_grid(int sensor_index) const
 {
   // Note assumption here that pressure varies linearly over layer
-  ArrayAd<double, 1> pwlay = pressure_weighting_function_layer(spec_index);
+  ArrayAd<double, 1> pwlay = pressure_weighting_function_layer(sensor_index);
   int nactive = press->number_level();
   Array<AutoDerivative<double>, 1> pwlev(nactive);
   pwlev(0) = pwlay(0) / 2;
@@ -919,11 +919,12 @@ AbsorberAbsco::pressure_weighting_function_grid(int spec_index) const
 //-----------------------------------------------------------------------
 
 ArrayAdWithUnit<double, 1>
-AbsorberAbsco::gas_column_thickness_layer(int spec_index,
+AbsorberAbsco::gas_column_thickness_layer(int sensor_index,
                                           const std::string& Gas_name) const
 {
   ArrayAdWithUnit<double, 1> press_grid(press->pressure_grid());
-  ArrayAdWithUnit<double, 1> dry_am = dry_air_number_density_layer(spec_index);
+  ArrayAdWithUnit<double, 1> dry_am =
+      dry_air_number_density_layer(sensor_index);
   ArrayAdWithUnit<double, 1> gas_thickness;
   gas_thickness.units = dry_am.units;
   Array<AutoDerivative<double>, 1> gas_thickness_t(dry_am.rows());
@@ -945,11 +946,11 @@ AbsorberAbsco::gas_column_thickness_layer(int spec_index,
 //-----------------------------------------------------------------------
 
 AutoDerivativeWithUnit<double>
-AbsorberAbsco::gas_total_column_thickness(int spec_index,
+AbsorberAbsco::gas_total_column_thickness(int sensor_index,
                                           const std::string& Gas_name) const
 {
   ArrayAdWithUnit<double, 1> gas_thickness =
-      gas_column_thickness_layer(spec_index, Gas_name);
+      gas_column_thickness_layer(sensor_index, Gas_name);
   return AutoDerivativeWithUnit<double>(sum(gas_thickness.value.to_array()),
                                         gas_thickness.units);
 }
@@ -959,7 +960,7 @@ AbsorberAbsco::gas_total_column_thickness(int spec_index,
 //-----------------------------------------------------------------------
 
 ArrayAdWithUnit<double, 2>
-AbsorberAbsco::gas_number_density_layer(int spec_index) const
+AbsorberAbsco::gas_number_density_layer(int sensor_index) const
 {
   ArrayAd<double, 2> gas_dens_lay(number_layer(), number_species(), 0);
 
@@ -967,7 +968,7 @@ AbsorberAbsco::gas_number_density_layer(int spec_index) const
   for(int gas_idx = 0; gas_idx < number_species(); gas_idx++) {
     string name = gas_name(gas_idx);
     ArrayAdWithUnit<double, 1> gas_thickness =
-        gas_column_thickness_layer(spec_index, name);
+        gas_column_thickness_layer(sensor_index, name);
 
     if(gas_dens_lay.is_constant() && !gas_thickness.is_constant()) {
       gas_dens_lay.resize_number_variable(gas_thickness.number_variable());
@@ -981,10 +982,10 @@ AbsorberAbsco::gas_number_density_layer(int spec_index) const
 }
 
 // See base class for description
-AutoDerivative<double> AbsorberAbsco::xgas(int spec_index,
+AutoDerivative<double> AbsorberAbsco::xgas(int sensor_index,
                                            const std::string& Gas_name) const
 {
-  ArrayAd<double, 1> pwf(pressure_weighting_function_grid(spec_index));
+  ArrayAd<double, 1> pwf(pressure_weighting_function_grid(sensor_index));
   ArrayAdWithUnit<double, 1> press_grid = press->pressure_grid();
   AutoDerivative<double> res;
   res = pwf(0) * absorber_vmr(Gas_name)->volume_mixing_ratio(
@@ -1032,13 +1033,14 @@ void AbsorberAbsco::print(std::ostream& Os) const
 /// diagnostic purposes.
 //----------------------------------------------------------------
 
-ArrayAdWithUnit<double, 1> AbsorberAbsco::gravity_sublayer(int Spec_index) const
+ArrayAdWithUnit<double, 1>
+AbsorberAbsco::gravity_sublayer(int Sensor_index) const
 {
   fill_tau_gas_cache();
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
   blitz::Array<AutoDerivative<double>, 1> gsub(psub.rows());
   for(int i = 0; i < gsub.rows(); ++i)
-    gsub(i) = gravity_func(Spec_index, psub(i)).convert(Unit("m/s^2")).value;
+    gsub(i) = gravity_func(Sensor_index, psub(i)).convert(Unit("m/s^2")).value;
   return ArrayAdWithUnit<double, 1>(ArrayAd<double, 1>(gsub), Unit("m/s^2"));
 }
 

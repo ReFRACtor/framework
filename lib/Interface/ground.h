@@ -45,8 +45,8 @@ public:
   /// type, see the discussion in the comments before the Ground class.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn,
-                                               const int spec_index) const = 0;
+  virtual ArrayAd<double, 1>
+  surface_parameter(const double wn, const int sensor_index) const = 0;
 
   virtual void print(std::ostream& Os) const { Os << "Ground"; }
 protected:

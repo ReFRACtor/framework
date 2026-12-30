@@ -33,11 +33,11 @@ public:
   virtual DoubleWithUnit solar_azimuth(int i) const = 0;
   virtual DoubleWithUnit altitude(int i) const = 0;
   virtual DoubleWithUnit relative_velocity(int i) const = 0;
-  virtual SpectralDomain sample_grid(int Spec_index) const = 0;  
-  virtual Time time(int Spec_index) const = 0;
-  virtual SpectralRange radiance(int Spec_index) const = 0;
+  virtual SpectralDomain sample_grid(int Sensor_index) const = 0;  
+  virtual Time time(int Sensor_index) const = 0;
+  virtual SpectralRange radiance(int Sensor_index) const = 0;
   virtual DoubleWithUnit relative_azimuth(int i) const;
-  virtual DoubleWithUnit signal(int Spec_index,
+  virtual DoubleWithUnit signal(int Sensor_index,
 	const std::vector<int>& Sample_indexes = std::vector<int>()) const;
   %pickle_serialization();
 };

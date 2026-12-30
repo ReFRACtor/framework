@@ -25,8 +25,8 @@ namespace FullPhysics {
 *******************************************************************/
 class SpectralWindow : public Printable<SpectralWindow> {
 public:
-  SpectralDomain apply(const SpectralDomain& Grid, int Spec_index) const;
-  Spectrum apply(const Spectrum& Spec, int Spec_index) const;
+  SpectralDomain apply(const SpectralDomain& Grid, int Sensor_index) const;
+  Spectrum apply(const Spectrum& Spec, int Sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// Given a list of wavenumbers, this returns the indices that fall
@@ -34,7 +34,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual std::vector<int> grid_indexes(const SpectralDomain& Grid,
-                                        int Spec_index) const = 0;
+                                        int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Number of spectrometers.

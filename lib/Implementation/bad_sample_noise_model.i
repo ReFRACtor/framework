@@ -14,7 +14,7 @@ public:
 		      Underlying_noise_model,
 		      const blitz::Array<double, 2>& Bad_sample_mask,
                       double Bad_sample_uncer);
-  virtual blitz::Array<double, 1> uncertainty(int Spec_index, const blitz::Array<double, 1>& Radiance) const;
+  virtual blitz::Array<double, 1> uncertainty(int Sensor_index, const blitz::Array<double, 1>& Radiance) const;
   %python_attribute(bad_sample_uncertainty, double);
   %python_attribute(underlying_noise_model, 
 		    const boost::shared_ptr<NoiseModel>&);

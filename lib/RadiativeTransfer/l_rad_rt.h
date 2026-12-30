@@ -49,15 +49,15 @@ public:
   //-----------------------------------------------------------------------
   void notify_update([[maybe_unused]] const RtAtmosphere& atm) override
   {
-    alt_spec_index_cache = -1;
+    alt_sensor_index_cache = -1;
     driver->surface_type(surface_type());
   }
 
   blitz::Array<double, 1> stokes_corr(
-      double Wn, int Spec_index, bool have_rt,
+      double Wn, int Sensor_index, bool have_rt,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
   ArrayAd<double, 1> stokes_and_jacobian_corr(
-      double Wn, int Spec_index, bool have_rt,
+      double Wn, int Sensor_index, bool have_rt,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   const boost::shared_ptr<LRadDriver>& l_rad_driver() const { return driver; };
@@ -82,10 +82,10 @@ protected:
 
   // Helper methods for stokes calculation methods
   ArrayAd<double, 2> get_z_matrix(
-      const double Wn, int Spec_index,
+      const double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
   void apply_jacobians(
-      double Wn, int Spec_index, ArrayAd<double, 1>& stokes,
+      double Wn, int Sensor_index, ArrayAd<double, 1>& stokes,
       const blitz::Array<double, 3>& jac_atm,
       const blitz::Array<double, 2>& jac_surf,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
@@ -107,9 +107,9 @@ protected:
   boost::shared_ptr<LRadDriver> driver;
 
   // Last index we updates the altitude for.
-  mutable int alt_spec_index_cache;
-  void update_altitude(int spec_index) const;
-  LRadRtBase() : alt_spec_index_cache(-1) {}
+  mutable int alt_sensor_index_cache;
+  void update_altitude(int sensor_index) const;
+  LRadRtBase() : alt_sensor_index_cache(-1) {}
   FP_SERIALIZABLE();
 };
 
@@ -149,11 +149,11 @@ public:
     return rt ? rt->reflectance_units() : units::inv_sr;
   }
   blitz::Array<double, 1>
-  stokes_single_wn(double Wn, int Spec_index,
+  stokes_single_wn(double Wn, int Sensor_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
                        nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
-      double Wn, int Spec_index,
+      double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
           nullptr) const override;
   const boost::shared_ptr<RadiativeTransferSingleWn>& radiative_transfer() const
@@ -200,9 +200,9 @@ public:
     return rt ? rt->reflectance_units() : units::inv_sr;
   }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const override;
+                                 int Sensor_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const override;
+                                         int Sensor_index) const override;
   const boost::shared_ptr<RadiativeTransferFixedStokesCoefficient>&
   radiative_transfer() const
   {

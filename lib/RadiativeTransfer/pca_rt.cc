@@ -93,18 +93,18 @@ void PCARt::clear_pca_objects() const
 }
 
 void PCARt::compute_bins(const SpectralDomain& Spec_domain,
-                         int Spec_index) const
+                         int Sensor_index) const
 {
 
-  boost::optional<std::string> progress_message("Optical Properties: Channel " +
-                                                std::to_string(Spec_index + 1));
+  boost::optional<std::string> progress_message(
+      "Optical Properties: Channel " + std::to_string(Sensor_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
   // Compute optical properties for the whole band
   blitz::Array<double, 1> grid_wn = Spec_domain.wavenumber();
   for(int dom_idx = 0; dom_idx < Spec_domain.data().rows(); dom_idx++) {
-    pca_opt.push_back(atm->optical_properties(grid_wn(dom_idx), Spec_index));
+    pca_opt.push_back(atm->optical_properties(grid_wn(dom_idx), Sensor_index));
 
     if(progress_bar)
       *progress_bar += 1;
@@ -299,7 +299,7 @@ Array<double, 2> PCARt::compute_bin_correction_factors(
 }
 
 // Compute stokes value for points within bin using PCA method
-void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index,
+void PCARt::compute_bin_pca_stokes(const int bin_idx, const int sensor_index,
                                    const Array<int, 1> bin_wn_indexes,
                                    const Array<double, 1>& wavenumbers,
                                    Array<double, 2>& stokes) const
@@ -319,7 +319,7 @@ void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index,
 
   // Compute per wavenumber correction factors from RT runs of binned optical properties
   Array<double, 2> bin_corrections = compute_bin_correction_factors(
-      pca_solver, bin_opt_props, bin_wn, spec_index);
+      pca_solver, bin_opt_props, bin_wn, sensor_index);
 
   // Compute 2stream and first order for all points in the bin and use correction to get final values
   for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
@@ -327,9 +327,9 @@ void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index,
     double dom_wn = wavenumbers(grid_idx);
 
     Array<double, 1> twostream_full(twostream_rt->stokes_single_wn(
-        dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
     Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(
-        dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
     // The difference here is the 2M correction only applies to the 2stream values
     if(do_3m_correction) {
@@ -345,7 +345,7 @@ void PCARt::compute_bin_pca_stokes(const int bin_idx, const int spec_index,
 }
 
 // Compute stokes value for points within bin using a full LIDORT + FO computation
-void PCARt::compute_bin_full_stokes(const int bin_idx, const int spec_index,
+void PCARt::compute_bin_full_stokes(const int bin_idx, const int sensor_index,
                                     const Array<int, 1> bin_wn_indexes,
                                     const Array<double, 1>& wavenumbers,
                                     Array<double, 2>& stokes) const
@@ -357,16 +357,16 @@ void PCARt::compute_bin_full_stokes(const int bin_idx, const int spec_index,
     double dom_wn = wavenumbers(grid_idx);
 
     Array<double, 1> lidort_full(lidort_rt->stokes_single_wn(
-        dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
     Array<double, 1> first_order_full(first_order_rt->stokes_single_wn(
-        dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
     stokes(grid_idx, Range::all()) = lidort_full + first_order_full;
   }
 }
 
 blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
-                                      int Spec_index) const
+                                      int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
 
@@ -381,12 +381,12 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
   Array<double, 1> wavenumbers(Spec_domain.wavenumber());
 
   // Create optical property bins from full range optical properties
-  compute_bins(Spec_domain, Spec_index);
+  compute_bins(Spec_domain, Sensor_index);
 
   std::vector<blitz::Array<int, 1>> bins = pca_bin->bin_indexes();
 
-  boost::optional<std::string> progress_message("PCA RT: Channel " +
-                                                std::to_string(Spec_index + 1));
+  boost::optional<std::string> progress_message(
+      "PCA RT: Channel " + std::to_string(Sensor_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
@@ -402,11 +402,11 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
     // If there are fewer then 1 + 2*num_eof points then nothing is saved by running PCA operations
     // Instead compute using the full solution
     if(num_bin_points < (1 + 2 * num_eofs)) {
-      compute_bin_full_stokes(bin_idx, Spec_index,
+      compute_bin_full_stokes(bin_idx, Sensor_index,
                               bins[static_cast<std::size_t>(bin_idx)],
                               wavenumbers, stokes_output);
     } else {
-      compute_bin_pca_stokes(bin_idx, Spec_index,
+      compute_bin_pca_stokes(bin_idx, Sensor_index,
                              bins[static_cast<std::size_t>(bin_idx)],
                              wavenumbers, stokes_output);
     }
@@ -421,7 +421,7 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
 }
 
 void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx,
-                                           const int spec_index,
+                                           const int sensor_index,
                                            const Array<int, 1> bin_wn_indexes,
                                            const Array<double, 1>& wavenumbers,
                                            ArrayAd<double, 2>& stokes) const
@@ -442,7 +442,7 @@ void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx,
 
   // Compute per wavenumber correction factors from RT runs of binned optical properties
   Array<double, 2> bin_corrections = compute_bin_correction_factors(
-      pca_solver, bin_opt_props, bin_wn, spec_index);
+      pca_solver, bin_opt_props, bin_wn, sensor_index);
 
   // Compute 2stream and first order for all points in the bin and use correction to get final values
   for(int dom_idx = 0; dom_idx < num_bin_points; dom_idx++) {
@@ -451,10 +451,10 @@ void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx,
 
     ArrayAd<double, 1> twostream_full(
         twostream_rt->stokes_and_jacobian_single_wn(
-            dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+            dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
     ArrayAd<double, 1> first_order_full(
         first_order_rt->stokes_and_jacobian_single_wn(
-            dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+            dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
     // The difference here is the 2M correction only applies to the 2stream values
     if(do_3m_correction) {
@@ -491,7 +491,7 @@ void PCARt::compute_bin_pca_stokes_and_jac(const int bin_idx,
 }
 
 void PCARt::compute_bin_full_stokes_and_jac(const int bin_idx,
-                                            const int spec_index,
+                                            const int sensor_index,
                                             const Array<int, 1> bin_wn_indexes,
                                             const Array<double, 1>& wavenumbers,
                                             ArrayAd<double, 2>& stokes) const
@@ -504,10 +504,10 @@ void PCARt::compute_bin_full_stokes_and_jac(const int bin_idx,
     double dom_wn = wavenumbers(grid_idx);
 
     ArrayAd<double, 1> lidort_full(lidort_rt->stokes_and_jacobian_single_wn(
-        dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+        dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
     ArrayAd<double, 1> first_order_full(
         first_order_rt->stokes_and_jacobian_single_wn(
-            dom_wn, spec_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
+            dom_wn, sensor_index, pca_opt[static_cast<std::size_t>(grid_idx)]));
 
     stokes.value()(grid_idx, r_stokes) =
         lidort_full.value()(r_stokes) + first_order_full.value()(r_stokes);
@@ -525,7 +525,7 @@ void PCARt::compute_bin_full_stokes_and_jac(const int bin_idx,
 }
 
 ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                              int Spec_index) const
+                                              int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
 
@@ -541,12 +541,12 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
   Array<double, 1> wavenumbers(Spec_domain.wavenumber());
 
   // Create optical property bins from full range optical properties
-  compute_bins(Spec_domain, Spec_index);
+  compute_bins(Spec_domain, Sensor_index);
 
   std::vector<blitz::Array<int, 1>> bins = pca_bin->bin_indexes();
 
-  boost::optional<std::string> progress_message("PCA RT + Jacobian: Channel " +
-                                                std::to_string(Spec_index + 1));
+  boost::optional<std::string> progress_message(
+      "PCA RT + Jacobian: Channel " + std::to_string(Sensor_index + 1));
   boost::shared_ptr<boost::timer::progress_display> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
@@ -562,11 +562,11 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
     // If there are fewer then 1 + 2*num_eof points then nothing is saved by running PCA operations
     // Instead compute using the full solution
     if(num_bin_points < (1 + 2 * num_eofs)) {
-      compute_bin_full_stokes_and_jac(bin_idx, Spec_index,
+      compute_bin_full_stokes_and_jac(bin_idx, Sensor_index,
                                       bins[static_cast<std::size_t>(bin_idx)],
                                       wavenumbers, stokes_output);
     } else {
-      compute_bin_pca_stokes_and_jac(bin_idx, Spec_index,
+      compute_bin_pca_stokes_and_jac(bin_idx, Sensor_index,
                                      bins[static_cast<std::size_t>(bin_idx)],
                                      wavenumbers, stokes_output);
     }

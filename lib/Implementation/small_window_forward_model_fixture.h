@@ -21,13 +21,13 @@ public:
   int number_stokes() const { return 1; }
   int number_spectrometer() const { return 3; }
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const
+                                         int Sensor_index) const
   {
     blitz::Array<double, 1> wn(Spec_domain.wavenumber());
     ArrayAd<double, 2> res;
     for(int i = 0; i < wn.rows(); ++i) {
       AutoDerivative<double> a =
-          ground->surface_parameter(wn(i), Spec_index)(0);
+          ground->surface_parameter(wn(i), Sensor_index)(0);
       if(i == 0)
         res.resize(wn.rows(), 1, a.number_variable());
       res(i, 0) = a * (1 + 0.1 * sin(wn(i) / 3));
@@ -35,14 +35,14 @@ public:
     return res;
   }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const
+                                 int Sensor_index) const
   {
-    return stokes_and_jacobian(Spec_domain, Spec_index).value();
+    return stokes_and_jacobian(Spec_domain, Sensor_index).value();
   }
-  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Sensor_index,
                        bool Skip_jacobian = false) const override
   {
-    ArrayAd<double, 2> s = stokes_and_jacobian(Spec_domain, Spec_index);
+    ArrayAd<double, 2> s = stokes_and_jacobian(Spec_domain, Sensor_index);
     ArrayAd<double, 1> r(s(blitz::Range::all(), 0));
     if(Skip_jacobian)
       r = ArrayAd<double, 1>(r.value().copy());

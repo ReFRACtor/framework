@@ -35,9 +35,9 @@ blitz::Array<double, 1> level_1b_sza(const Level1b& Lev1)
   return res;
 }
 
-double level_1b_sza_i(const Level1b& Lev1, int Spec_index)
+double level_1b_sza_i(const Level1b& Lev1, int Sensor_index)
 {
-  return Lev1.solar_zenith(Spec_index).convert(units::deg).value;
+  return Lev1.solar_zenith(Sensor_index).convert(units::deg).value;
 }
 
 blitz::Array<double, 1> level_1b_zen(const Level1b& Lev1)
@@ -48,9 +48,9 @@ blitz::Array<double, 1> level_1b_zen(const Level1b& Lev1)
   return res;
 }
 
-double level_1b_zen_i(const Level1b& Lev1, int Spec_index)
+double level_1b_zen_i(const Level1b& Lev1, int Sensor_index)
 {
-  return Lev1.sounding_zenith(Spec_index).convert(units::deg).value;
+  return Lev1.sounding_zenith(Sensor_index).convert(units::deg).value;
 }
 
 blitz::Array<double, 1> level_1b_azm(const Level1b& Lev1)
@@ -62,9 +62,9 @@ blitz::Array<double, 1> level_1b_azm(const Level1b& Lev1)
   return res;
 }
 
-double level_1b_azm_i(const Level1b& Lev1, int Spec_index)
+double level_1b_azm_i(const Level1b& Lev1, int Sensor_index)
 {
-  return Lev1.relative_azimuth(Spec_index).convert(units::deg).value;
+  return Lev1.relative_azimuth(Sensor_index).convert(units::deg).value;
 }
 
 blitz::Array<double, 2> level_1b_stokes(const Level1b& Lev1)
@@ -75,35 +75,35 @@ blitz::Array<double, 2> level_1b_stokes(const Level1b& Lev1)
   return res;
 }
 
-blitz::Array<double, 1> level_1b_radiance(const Level1b& Lev1, int Spec_index)
+blitz::Array<double, 1> level_1b_radiance(const Level1b& Lev1, int Sensor_index)
 {
-  return Lev1.radiance(Spec_index).data();
+  return Lev1.radiance(Sensor_index).data();
 }
 
 blitz::Array<double, 1> level_1b_uncertainty(const Level1b& Lev1,
-                                             int Spec_index)
+                                             int Sensor_index)
 {
-  return Lev1.radiance(Spec_index).uncertainty();
+  return Lev1.radiance(Sensor_index).uncertainty();
 }
 
 ArrayWithUnit<double, 1> level_1b_uncertainty_with_unit(const Level1b& Lev1,
-                                                        int Spec_index)
+                                                        int Sensor_index)
 {
-  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).uncertainty(),
-                                  Lev1.radiance(Spec_index).units());
+  return ArrayWithUnit<double, 1>(Lev1.radiance(Sensor_index).uncertainty(),
+                                  Lev1.radiance(Sensor_index).units());
 }
 
 ArrayWithUnit<double, 1> level_1b_radiance_with_unit(const Level1b& Lev1,
-                                                     int Spec_index)
+                                                     int Sensor_index)
 {
-  return ArrayWithUnit<double, 1>(Lev1.radiance(Spec_index).data(),
-                                  Lev1.radiance(Spec_index).units());
+  return ArrayWithUnit<double, 1>(Lev1.radiance(Sensor_index).data(),
+                                  Lev1.radiance(Sensor_index).units());
 }
 
 SpectralRange level_1b_radiance_spectral_range(const Level1b& Lev1,
-                                               int Spec_index)
+                                               int Sensor_index)
 {
-  return Lev1.radiance(Spec_index);
+  return Lev1.radiance(Sensor_index);
 }
 
 double level_1b_relative_velocity(const Level1b& Lev1, int i)
@@ -156,9 +156,9 @@ int level_1b_dayofyear(const Level1b& Lev1, int i)
 }
 
 DoubleWithUnit l1b_signal_no_indexes(const boost::shared_ptr<Level1b>& l1b,
-                                     int Spec_index)
+                                     int Sensor_index)
 {
-  return l1b->signal(Spec_index, std::vector<int>());
+  return l1b->signal(Sensor_index, std::vector<int>());
 }
 
 #include "register_lua.h"
@@ -222,11 +222,12 @@ REGISTER_LUA_END()
 // sun.  Note that because of an old historical reason, however, both
 // zenith angles remain > 0 and < 90, even in the RT convention.
 
-DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
+DoubleWithUnit Level1b::relative_azimuth(int Sensor_index) const
 {
-  Unit orig_unit = sounding_azimuth(Spec_index).units;
-  double res = (180 + sounding_azimuth(Spec_index).convert(units::deg).value) -
-               solar_azimuth(Spec_index).convert(units::deg).value;
+  Unit orig_unit = sounding_azimuth(Sensor_index).units;
+  double res =
+      (180 + sounding_azimuth(Sensor_index).convert(units::deg).value) -
+      solar_azimuth(Sensor_index).convert(units::deg).value;
 
   if(res > 360)
     res -= 360;
@@ -236,13 +237,13 @@ DoubleWithUnit Level1b::relative_azimuth(int Spec_index) const
   return DoubleWithUnit(res, units::deg).convert(orig_unit);
 }
 
-DoubleWithUnit Level1b::signal(int Spec_index,
+DoubleWithUnit Level1b::signal(int Sensor_index,
                                const std::vector<int>& Sample_indexes) const
 {
   // Basically a copy of what is in ErrorAnalysis::signal
   FeDisableException disable_fp;
   const int nrad = 10;
-  SpectralRange rad(radiance(Spec_index));
+  SpectralRange rad(radiance(Sensor_index));
 
   if(rad.data().rows() == 0) {
     return DoubleWithUnit(0, rad.units());

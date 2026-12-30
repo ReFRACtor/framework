@@ -344,6 +344,8 @@ from the plan's table when the bindings change.
 * `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` derive from the new `SubStateVectorArrayRadianceScaling`
   (`SubStateVectorArray<RadianceScaling, InstrumentCorrection>`), no longer from `SubStateVectorArrayInstrumentCorrection`. An archive
   of one of these two from an earlier version can't be read, and says so.
+  In Python they have no `coeff`, `cov` and `mapping`, which are protected in C++: read `coefficient`, `statevector_covariance` and
+  `state_mapping`.
 * `StateMapping.retrieval_size(n)` is the number of retrieval values for a state of `n` values. `MaxAPosterioriSqrtConstraint` uses it
   in place of `retrieval_state` of zeros, which replaced the values a `StateMappingAtIndexes` keeps. A mapping written in Python that
   keeps something of the state it is given should have its own `retrieval_size`.
@@ -464,6 +466,10 @@ from the plan's table when the bindings change.
 * The SDK no longer installs headers whose code isn't in the library: `golden_archive.h`, and `oss_*.h` unless built with `REFRACTOR_OSS`.
 * `rf.Time` can be compared, sorted and hashed by value. `GenericObjectMap[key]` raises `KeyError` for a missing key; it returned `None`. `Level1bCache.number_spectrometer()` is a method, as in the other
   `Level1b` classes. `MaxAPosteriori.averaging_kernel` is available in Python.
+
+* The parameter that says which sensor (band, channel) is meant is `sensor_index` everywhere; many functions had `spec_index` or
+  `Spec_index`. Only a call that passes it by keyword changes. A branch from before this is renamed with `script/rename_spec_index.py` before it is merged. Archives keep the
+  old name inside, so they still read.
 
 ### Removed
 

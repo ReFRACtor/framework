@@ -46,7 +46,7 @@ public:
   void set_sample_grid(int i, const SpectralDomain& V);  
   virtual Time time(int i) const;
   void set_time(int i, const Time& V);
-  virtual SpectralRange radiance(int Spec_index) const;
+  virtual SpectralRange radiance(int Sensor_index) const;
   void set_radiance(int i, const SpectralRange& V);
   void set_radiance(int i, const SpectralRange& V,
 		    const std::vector<int>& Plist);

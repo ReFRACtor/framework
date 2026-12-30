@@ -32,7 +32,7 @@ public:
   virtual blitz::Array<double, 1> spectral_variable(int sensor_index)
     const;
   Time time(int i) const;
-  SpectralRange radiance(int Spec_index) const;
+  SpectralRange radiance(int Sensor_index) const;
   %python_attribute(input, boost::shared_ptr<HdfFile>);
   %python_attribute(data_index, int);
   %pickle_serialization()

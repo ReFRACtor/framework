@@ -42,7 +42,7 @@ public:
   //-----------------------------------------------------------------------
   void notify_update([[maybe_unused]] const RtAtmosphere& Atm) override
   {
-    alt_spec_index_cache = -1;
+    alt_sensor_index_cache = -1;
     geo_valid = false;
     atm_changed = true;
   }
@@ -79,11 +79,11 @@ public:
   void print(std::ostream& Os, bool Short_form = false) const override;
 
   blitz::Array<double, 1>
-  stokes_single_wn(double Wn, int Spec_index,
+  stokes_single_wn(double Wn, int Sensor_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
                        nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
-      double Wn, int Spec_index,
+      double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
           nullptr) const override;
 
@@ -92,7 +92,7 @@ public:
   /// the default geometry of the constructor (which is indexed by
   /// spectrometer; the angles here are not): solar zenith, viewing zenith
   /// and relative azimuth in degrees, with the constructor's ranges. The atmosphere and
-  /// surface are those of Spec_index. This is for a caller that processes
+  /// surface are those of Sensor_index. This is for a caller that processes
   /// many targets with one RT object, each with its own geometry and
   /// atmosphere. The geometry set up is redone only when the angles differ
   /// from those of the last call, so the wavenumbers of one target share
@@ -101,7 +101,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 1> stokes_single_wn_with_geometry(
-      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      double Wn, int Sensor_index, double Sza, double Zen, double Azm,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
@@ -110,12 +110,12 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn_with_geometry(
-      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      double Wn, int Sensor_index, double Sza, double Zen, double Azm,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
   //-----------------------------------------------------------------------
   /// Stokes values for several viewing geometries that share the
-  /// atmosphere and surface of Spec_index, computed in one RT call where
+  /// atmosphere and surface of Sensor_index, computed in one RT call where
   /// the driver supports it. The geometries are each solar zenith angle in
   /// Sza with each (viewing zenith, relative azimuth) pair in Zen and Azm,
   /// all in degrees, so there are Sza.rows() * Zen.rows() of them, the
@@ -126,7 +126,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 2> stokes_multi_view_single_wn(
-      double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
+      double Wn, int Sensor_index, const blitz::Array<double, 1>& Sza,
       const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
@@ -136,7 +136,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 2> stokes_and_jacobian_multi_view_single_wn(
-      double Wn, int Spec_index, const blitz::Array<double, 1>& Sza,
+      double Wn, int Sensor_index, const blitz::Array<double, 1>& Sza,
       const blitz::Array<double, 1>& Zen, const blitz::Array<double, 1>& Azm,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const;
 
@@ -187,13 +187,13 @@ protected:
   // Last index we updated the altitude for. The last geometry (degrees)
   // set in the drivers is kept too; geo_valid is false when it has to be
   // set again.
-  mutable int alt_spec_index_cache;
+  mutable int alt_sensor_index_cache;
   mutable bool geo_valid;
   mutable double geo_sza, geo_zen, geo_azm;
   // The driver hasn't seen the last change of the atmosphere
   mutable bool atm_changed = true;
   void update_driver_atmosphere() const;
-  virtual void update_altitude(int spec_index) const;
+  virtual void update_altitude(int sensor_index) const;
   virtual void update_geometry(double Sza, double Zen, double Azm) const;
   static void check_geometry(double Sza, double Zen, double Azm);
   void check_default_geometry() const;
@@ -211,18 +211,19 @@ protected:
   // Get the optical properties, and give the driver the atmosphere and
   // altitudes if they changed.
   OpticalInput
-  optical_input(double Wn, int Spec_index,
+  optical_input(double Wn, int Sensor_index,
                 const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
   // Give the driver the surface and the optical properties, and
   // calculate. The geometry and the thermal inputs are set before this.
-  void run_driver(double Wn, int Spec_index, OpticalInput& In,
+  void run_driver(double Wn, int Sensor_index, OpticalInput& In,
                   bool With_jacobian) const;
 
   blitz::Array<double, 1>
-  stokes_geometry(double Wn, int Spec_index, double Sza, double Zen, double Azm,
+  stokes_geometry(double Wn, int Sensor_index, double Sza, double Zen,
+                  double Azm,
                   const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
   ArrayAd<double, 1> stokes_and_jacobian_geometry(
-      double Wn, int Spec_index, double Sza, double Zen, double Azm,
+      double Wn, int Sensor_index, double Sza, double Zen, double Azm,
       const boost::shared_ptr<OpticalProperties>& Opt_prop) const;
   void update_multi_view_geometry(const blitz::Array<double, 1>& Sza,
                                   const blitz::Array<double, 1>& Zen,
@@ -239,7 +240,7 @@ protected:
                         const AutoDerivative<double>& surface_bb,
                         const ArrayAd<double, 1>& atmos_bb) const;
   SpurrRt()
-    : alt_spec_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
+    : alt_sensor_index_cache(-1), geo_valid(false), geo_sza(0), geo_zen(0),
       geo_azm(0)
   {
   }

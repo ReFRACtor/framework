@@ -28,17 +28,17 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 
 SpectralDomain
-ForwardModelSpectralGrid::low_resolution_grid(int Spec_index) const
+ForwardModelSpectralGrid::low_resolution_grid(int Sensor_index) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
 
-  std::vector<int> plist = pixel_list(Spec_index);
+  std::vector<int> plist = pixel_list(Sensor_index);
   if(!plist.empty()) {
-    return spectral_window->apply(inst->pixel_spectral_domain(Spec_index),
-                                  Spec_index);
+    return spectral_window->apply(inst->pixel_spectral_domain(Sensor_index),
+                                  Sensor_index);
   } else {
     return SpectralDomain(blitz::Array<double, 1>(0),
-                          inst->pixel_spectral_domain(Spec_index).units());
+                          inst->pixel_spectral_domain(Sensor_index).units());
   }
 }
 
@@ -47,18 +47,18 @@ ForwardModelSpectralGrid::low_resolution_grid(int Spec_index) const
 //-----------------------------------------------------------------------
 
 SpectralDomain
-ForwardModelSpectralGrid::high_resolution_grid(int Spec_index) const
+ForwardModelSpectralGrid::high_resolution_grid(int Sensor_index) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
 
-  std::vector<int> plist = pixel_list(Spec_index);
+  std::vector<int> plist = pixel_list(Sensor_index);
   if(!plist.empty()) {
     return spectrum_sampling->spectral_domain(
-        Spec_index, low_resolution_grid(Spec_index),
-        inst->high_res_extension(Spec_index));
+        Sensor_index, low_resolution_grid(Sensor_index),
+        inst->high_res_extension(Sensor_index));
   } else {
     return SpectralDomain(blitz::Array<double, 1>(0),
-                          inst->pixel_spectral_domain(Spec_index).units());
+                          inst->pixel_spectral_domain(Sensor_index).units());
   }
 }
 
@@ -67,29 +67,29 @@ ForwardModelSpectralGrid::high_resolution_grid(int Spec_index) const
 //-----------------------------------------------------------------------
 
 SpectralDomain ForwardModelSpectralGrid::high_resolution_interpolated_grid(
-    int Spec_index) const
+    int Sensor_index) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
 
-  std::vector<int> plist = pixel_list(Spec_index);
+  std::vector<int> plist = pixel_list(Sensor_index);
   if(!plist.empty()) {
     return spectrum_sampling->spectral_domain_interpolated(
-        Spec_index, low_resolution_grid(Spec_index),
-        inst->high_res_extension(Spec_index));
+        Sensor_index, low_resolution_grid(Sensor_index),
+        inst->high_res_extension(Sensor_index));
   } else {
     return SpectralDomain(blitz::Array<double, 1>(0),
-                          inst->pixel_spectral_domain(Spec_index).units());
+                          inst->pixel_spectral_domain(Sensor_index).units());
   }
 }
 
 //-----------------------------------------------------------------------
 /// Pixel indexes to use for low resolution grid.
 //-----------------------------------------------------------------------
-std::vector<int> ForwardModelSpectralGrid::pixel_list(int Spec_index) const
+std::vector<int> ForwardModelSpectralGrid::pixel_list(int Sensor_index) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
-  return spectral_window->grid_indexes(inst->pixel_spectral_domain(Spec_index),
-                                       Spec_index);
+  range_check(Sensor_index, 0, number_spectrometer());
+  return spectral_window->grid_indexes(
+      inst->pixel_spectral_domain(Sensor_index), Sensor_index);
 }
 
 //-----------------------------------------------------------------------
@@ -97,13 +97,13 @@ std::vector<int> ForwardModelSpectralGrid::pixel_list(int Spec_index) const
 /// sampling.
 //-----------------------------------------------------------------------
 Spectrum ForwardModelSpectralGrid::interpolate_spectrum(const Spectrum& Spec_in,
-                                                        int Spec_index) const
+                                                        int Sensor_index) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
-  if(!spectrum_sampling->need_interpolation(Spec_index))
+  range_check(Sensor_index, 0, number_spectrometer());
+  if(!spectrum_sampling->need_interpolation(Sensor_index))
     return Spec_in;
   Range ra(Range::all());
-  SpectralDomain hgrid_inter = high_resolution_interpolated_grid(Spec_index);
+  SpectralDomain hgrid_inter = high_resolution_interpolated_grid(Sensor_index);
   ArrayAd<double, 1> res(hgrid_inter.data().rows(),
                          Spec_in.spectral_range().data_ad().number_variable());
   Array<double, 1> spec_in_dom = Spec_in.spectral_domain().data();

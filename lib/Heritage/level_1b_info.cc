@@ -28,12 +28,13 @@ void Level1bInfo::serialize(Archive& ar,
 FP_IMPLEMENT(Level1bInfo);
 
 DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr,
-                                         double lat, double lon, int spec_index)
+                                         double lat, double lon,
+                                         int sensor_index)
 {
   DefaultConstant cs;
   Level1b* level1b = level1b_ptr.get();
-  DoubleWithUnit curr_lat = level1b->latitude(spec_index);
-  DoubleWithUnit curr_lon = level1b->longitude(spec_index);
+  DoubleWithUnit curr_lat = level1b->latitude(sensor_index);
+  DoubleWithUnit curr_lon = level1b->longitude(sensor_index);
   // TODO: Add typedef for spherical_point someplace globally?
   using spherical_point = boost::geometry::model::point<
       double, 2,
@@ -49,12 +50,12 @@ DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr,
 bool Level1bInfo::compare_level1b_distance(
     const boost::shared_ptr<Level1b>& level1b_1,
     const boost::shared_ptr<Level1b>& level1b_2, double lat, double lon,
-    int spec_index)
+    int sensor_index)
 {
   DoubleWithUnit obs1_dist =
-      Level1bInfo::obs_distance(level1b_1, lat, lon, spec_index);
+      Level1bInfo::obs_distance(level1b_1, lat, lon, sensor_index);
   DoubleWithUnit obs2_dist =
-      Level1bInfo::obs_distance(level1b_2, lat, lon, spec_index)
+      Level1bInfo::obs_distance(level1b_2, lat, lon, sensor_index)
           .convert(obs1_dist.units);
   return (std::abs(obs1_dist.value) < std::abs(obs2_dist.value));
 }
@@ -62,16 +63,18 @@ bool Level1bInfo::compare_level1b_distance(
 bool Level1bInfo::compare_level1b_time(
     const boost::shared_ptr<Level1b>& level1b_1,
     const boost::shared_ptr<Level1b>& level1b_2, Time search_time,
-    int spec_index)
+    int sensor_index)
 {
-  double obs1_timediff = std::abs((level1b_1->time(spec_index) - search_time));
-  double obs2_timediff = std::abs((level1b_2->time(spec_index) - search_time));
+  double obs1_timediff =
+      std::abs((level1b_1->time(sensor_index) - search_time));
+  double obs2_timediff =
+      std::abs((level1b_2->time(sensor_index) - search_time));
   return (obs1_timediff < obs2_timediff);
 }
 
 std::vector<boost::shared_ptr<Level1b>>
 Level1bInfo::close_obs(double lat, double lon, DoubleWithUnit threshold,
-                       int spec_index)
+                       int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> all_level1b = level1b_list();
 
@@ -79,7 +82,7 @@ Level1bInfo::close_obs(double lat, double lon, DoubleWithUnit threshold,
       std::vector<boost::shared_ptr<Level1b>>();
   for(const auto& level1b : all_level1b) {
     DoubleWithUnit dist =
-        Level1bInfo::obs_distance(level1b, lat, lon, spec_index)
+        Level1bInfo::obs_distance(level1b, lat, lon, sensor_index)
             .convert(threshold.units);
     if(std::abs(threshold.value) - std::abs(dist.value) > 0) {
       close_observations.push_back(level1b);
@@ -89,12 +92,12 @@ Level1bInfo::close_obs(double lat, double lon, DoubleWithUnit threshold,
 }
 
 std::vector<boost::shared_ptr<Level1b>>
-Level1bInfo::closest_obs_n(double lat, double lon, int n, int spec_index)
+Level1bInfo::closest_obs_n(double lat, double lon, int n, int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> all_level1b = level1b_list();
   auto compare_level1b_latlon =
       std::bind(Level1bInfo::compare_level1b_distance, std::placeholders::_1,
-                std::placeholders::_2, lat, lon, spec_index);
+                std::placeholders::_2, lat, lon, sensor_index);
   std::ranges::sort(all_level1b, compare_level1b_latlon);
 
   std::vector<boost::shared_ptr<Level1b>> closest_observations =
@@ -109,10 +112,10 @@ Level1bInfo::closest_obs_n(double lat, double lon, int n, int spec_index)
 }
 
 boost::shared_ptr<Level1b> Level1bInfo::closest_obs(double lat, double lon,
-                                                    int spec_index)
+                                                    int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> closest =
-      closest_obs_n(lat, lon, 1, spec_index);
+      closest_obs_n(lat, lon, 1, sensor_index);
   if(!closest.empty()) {
     return closest.front();
   }
@@ -120,14 +123,14 @@ boost::shared_ptr<Level1b> Level1bInfo::closest_obs(double lat, double lon,
 }
 
 std::vector<boost::shared_ptr<Level1b>>
-Level1bInfo::close_obs(Time search_time, Time threshold, int spec_index)
+Level1bInfo::close_obs(Time search_time, Time threshold, int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> all_level1b = level1b_list();
 
   std::vector<boost::shared_ptr<Level1b>> close_observations =
       std::vector<boost::shared_ptr<Level1b>>();
   for(const auto& level1b : all_level1b) {
-    double timediff = std::abs(level1b->time(spec_index) - search_time);
+    double timediff = std::abs(level1b->time(sensor_index) - search_time);
     if(std::abs(threshold.unix_time()) - timediff > 0) {
       close_observations.push_back(level1b);
     }
@@ -137,12 +140,12 @@ Level1bInfo::close_obs(Time search_time, Time threshold, int spec_index)
 }
 
 std::vector<boost::shared_ptr<Level1b>>
-Level1bInfo::closest_obs_n(Time search_time, int n, int spec_index)
+Level1bInfo::closest_obs_n(Time search_time, int n, int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> all_level1b = level1b_list();
   auto compare_level1b_timediff =
       std::bind(Level1bInfo::compare_level1b_time, std::placeholders::_1,
-                std::placeholders::_2, search_time, spec_index);
+                std::placeholders::_2, search_time, sensor_index);
   std::ranges::sort(all_level1b, compare_level1b_timediff);
 
   std::vector<boost::shared_ptr<Level1b>> closest_observations =
@@ -157,10 +160,10 @@ Level1bInfo::closest_obs_n(Time search_time, int n, int spec_index)
 }
 
 boost::shared_ptr<Level1b> Level1bInfo::closest_obs(Time search_time,
-                                                    int spec_index)
+                                                    int sensor_index)
 {
   std::vector<boost::shared_ptr<Level1b>> closest =
-      closest_obs_n(search_time, 1, spec_index);
+      closest_obs_n(search_time, 1, sensor_index);
   if(!closest.empty()) {
     return closest.front();
   }

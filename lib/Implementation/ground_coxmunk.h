@@ -20,7 +20,7 @@ public:
     return SpurrBrdfType::COXMUNK;
   }
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
 
   virtual const AutoDerivative<double> windspeed() const;
 

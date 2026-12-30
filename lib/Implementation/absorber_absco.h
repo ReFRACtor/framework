@@ -77,28 +77,30 @@ public:
     notify_update_do(*this);
   }
   ArrayAd<double, 2> optical_depth_each_layer(double wn,
-                                              int spec_index) const override;
+                                              int sensor_index) const override;
   virtual blitz::Array<double, 2>
-  optical_depth_each_layer_nder(double wn, int spec_index) const;
+  optical_depth_each_layer_nder(double wn, int sensor_index) const;
   virtual ArrayAdWithUnit<double, 1> specific_humidity_layer() const;
   virtual ArrayAdWithUnit<double, 1>
-  dry_air_number_density_layer(int spec_index) const;
+  dry_air_number_density_layer(int sensor_index) const;
   ArrayAdWithUnit<double, 1>
-  total_air_number_density_layer(int spec_index) const override;
+  total_air_number_density_layer(int sensor_index) const override;
   virtual ArrayAdWithUnit<double, 1>
-  wet_air_number_density_layer(int spec_index) const;
+  wet_air_number_density_layer(int sensor_index) const;
 
   virtual ArrayAd<double, 1>
-  pressure_weighting_function_layer(int spec_index) const;
+  pressure_weighting_function_layer(int sensor_index) const;
   virtual ArrayAd<double, 1>
-  pressure_weighting_function_grid(int spec_index) const;
+  pressure_weighting_function_grid(int sensor_index) const;
 
   virtual ArrayAdWithUnit<double, 1>
-  gas_column_thickness_layer(int spec_index, const std::string& Gas_name) const;
+  gas_column_thickness_layer(int sensor_index,
+                             const std::string& Gas_name) const;
   virtual AutoDerivativeWithUnit<double>
-  gas_total_column_thickness(int spec_index, const std::string& Gas_name) const;
+  gas_total_column_thickness(int sensor_index,
+                             const std::string& Gas_name) const;
   ArrayAdWithUnit<double, 2>
-  gas_number_density_layer(int spec_index) const override;
+  gas_number_density_layer(int sensor_index) const override;
 
   //-----------------------------------------------------------------------
   /// This calculates the gas column, e.g., XCO2. This is the dry air
@@ -107,7 +109,7 @@ public:
   /// We include the derivative of this with respect to the state vector.
   //-----------------------------------------------------------------------
 
-  virtual AutoDerivative<double> xgas(int spec_index,
+  virtual AutoDerivative<double> xgas(int sensor_index,
                                       const std::string& Gas_name) const;
 
   AutoDerivative<double>
@@ -136,20 +138,20 @@ public:
   ArrayAdWithUnit<double, 1> temperature_sublayer() const;
   ArrayAdWithUnit<double, 1> h2o_vmr_sublayer() const;
   ArrayAdWithUnit<double, 1> o2_vmr_sublayer() const;
-  ArrayAdWithUnit<double, 1> gravity_sublayer(int Spec_index) const;
+  ArrayAdWithUnit<double, 1> gravity_sublayer(int Sensor_index) const;
   ArrayAdWithUnit<double, 1> vmr_sublayer(const std::string& Gas_name) const;
   AutoDerivativeWithUnit<double>
-  integrand_independent_wn(int Spec_index, int Species_index,
+  integrand_independent_wn(int Sensor_index, int Species_index,
                            const DoubleWithUnit& P) const;
-  double integrand(double wn, double p, int Spec_index,
+  double integrand(double wn, double p, int Sensor_index,
                    int Species_index) const;
-  double optical_depth_each_layer_direct_integrate(double wn, int Spec_index,
+  double optical_depth_each_layer_direct_integrate(double wn, int Sensor_index,
                                                    int Species_index,
                                                    int Layer_index,
                                                    double eps_abs = 0,
                                                    double eps_rel = 1e-3) const;
   blitz::Array<double, 2>
-  optical_depth_each_layer_direct_integrate(double wn, int Spec_index,
+  optical_depth_each_layer_direct_integrate(double wn, int Sensor_index,
                                             double eps_abs = 0,
                                             double eps_rel = 1e-3) const;
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override
@@ -214,7 +216,7 @@ private:
   mutable ArrayAdWithUnit<double, 3> integrand_independent_wn_sub;
   // This is the integrand independent
   // of wavenumber wn at each psub.
-  // This is indexed by Spec_index,
+  // This is indexed by Sensor_index,
   // Species_index, sublayer index
 
   // The various jacobians we need to track tend to be fairly
@@ -238,8 +240,8 @@ private:
   // we don't keep recreating the Array (so this is to improve performance)
   mutable ArrayAd<double, 2> taug;
 
-  blitz::Array<double, 2> tau_gas_nder(double wn, int spec_index) const;
-  ArrayAd<double, 2> tau_gas_der(double wn, int spec_index) const;
+  blitz::Array<double, 2> tau_gas_nder(double wn, int sensor_index) const;
+  ArrayAd<double, 2> tau_gas_der(double wn, int sensor_index) const;
   void fill_tau_gas_cache() const;
   void create_sublayer() const;
 
@@ -279,10 +281,10 @@ private:
             P.convert(Unit("Pa")).value),
         units::dimensionless);
   }
-  AutoDerivativeWithUnit<double> gravity_func(int Spec_index,
+  AutoDerivativeWithUnit<double> gravity_func(int Sensor_index,
                                               const DoubleWithUnit& P) const
   {
-    return alt[static_cast<std::size_t>(Spec_index)]->gravity(
+    return alt[static_cast<std::size_t>(Sensor_index)]->gravity(
         AutoDerivativeWithUnit<double>(P.value, P.units));
   }
   ArrayAdWithUnit<double, 2> subset_broadener(const ArrayAd<double, 2> bvmr,

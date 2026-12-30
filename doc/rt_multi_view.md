@@ -8,8 +8,8 @@ and `TwostreamRt`. The text below describes VLIDORT; the sections "LIDORT" and "
 ## Calling it
 
     Sza, Zen, Azm   one dimensional arrays in degrees
-    rt.stokes_multi_view_single_wn(wn, spec_index, Sza, Zen, Azm)
-    rt.stokes_and_jacobian_multi_view_single_wn(wn, spec_index, Sza, Zen, Azm)
+    rt.stokes_multi_view_single_wn(wn, sensor_index, Sza, Zen, Azm)
+    rt.stokes_and_jacobian_multi_view_single_wn(wn, sensor_index, Sza, Zen, Azm)
 
 The geometries are each solar zenith angle in `Sza` with each (view zenith, relative azimuth) pair taken one to one from
 `Zen` and `Azm` (VLIDORT's doublet geometry mode), solar angle varying slowest. The results are
@@ -106,16 +106,16 @@ Jacobians agree with single calls to about 4e-15 relative. Single-call cost at l
 `SpurrRt` (so `VlidortRt`, `LidortRt` and `TwostreamRt`) can take the geometry of a call in two ways.
 
 The constructor with `Sza`, `Zen` and `Azm` arrays sets a *default geometry*, one set of angles per spectrometer. These
-arrays are indexed by `spec_index`. `stokes_single_wn(wn, spec_index)` and `stokes_and_jacobian_single_wn(wn, spec_index)`
+arrays are indexed by `sensor_index`. `stokes_single_wn(wn, sensor_index)` and `stokes_and_jacobian_single_wn(wn, sensor_index)`
 use the default geometry of that spectrometer, as before.
 
 A caller that processes many targets, each with its own geometry and atmosphere, gives the geometry in the call instead and
 keeps one RT object:
 
-    rt.stokes_single_wn_with_geometry(wn, spec_index, sza, zen, azm)
-    rt.stokes_and_jacobian_single_wn_with_geometry(wn, spec_index, sza, zen, azm)
+    rt.stokes_single_wn_with_geometry(wn, sensor_index, sza, zen, azm)
+    rt.stokes_and_jacobian_single_wn_with_geometry(wn, sensor_index, sza, zen, azm)
 
-Here the angles do not depend on `spec_index`; `spec_index` only picks the atmosphere and surface. The angles are in
+Here the angles do not depend on `sensor_index`; `sensor_index` only picks the atmosphere and surface. The angles are in
 degrees with the constructor's ranges (solar and view zenith 0 to 90, azimuth 0 to 360); an angle out of range raises an
 exception. The result equals that of an object built with those angles, and does not depend on the order of the targets.
 The geometry set-up is redone only when the angles differ from those of the previous call, so the wavenumbers of one target

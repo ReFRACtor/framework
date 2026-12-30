@@ -60,7 +60,7 @@ public:
   {
     create_delta_lambda_to_response(Wavenumber, Delta_lambda, Response);
   }
-  IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
+  IlsTable(const HdfFile& Hdf_static_input, int Sensor_index,
            const std::string& Band_name,
            const std::string& Hdf_group = "Instrument/ILS");
 

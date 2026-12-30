@@ -32,14 +32,14 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 1>
-BadSampleNoiseModel::uncertainty(int Spec_index,
+BadSampleNoiseModel::uncertainty(int Sensor_index,
                                  const blitz::Array<double, 1>& Radiance) const
 {
-  range_check(Spec_index, 0, bad_sample_mask_.rows());
+  range_check(Sensor_index, 0, bad_sample_mask_.rows());
   blitz::Array<double, 1> uncer =
-      underlying_noise_model_->uncertainty(Spec_index, Radiance);
+      underlying_noise_model_->uncertainty(Sensor_index, Radiance);
   blitz::Array<double, 1> res(uncer.shape());
-  res(Range::all()) = where(bad_sample_mask_(Spec_index, Range::all()),
+  res(Range::all()) = where(bad_sample_mask_(Sensor_index, Range::all()),
                             bad_sample_uncer_, uncer);
   return res;
 }

@@ -45,9 +45,9 @@ public:
   %python_attribute(number_stream, virtual int);
   %python_attribute(number_stokes, virtual int);
 
-  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Spec_index) const;
+  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain, int Sensor_index) const;
   virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const;
+  (const SpectralDomain& Spec_domain, int Sensor_index) const;
 
   %python_attribute(atmosphere,boost::shared_ptr<AtmosphereStandard>);
   %python_attribute(lidort, boost::shared_ptr<LidortRt>);

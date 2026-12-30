@@ -37,7 +37,7 @@ public:
   ///
   /// \param High_resolution_spectrum High resolution spectrum.
   /// \param Pixel_list List of pixels to include in radiance
-  /// \param Spec_index Spectral index
+  /// \param Sensor_index Spectral index
   /// \param Skip_jacobian If true, the result has no Jacobian, also when
   ///   the instrument itself has parameters that are retrieved.
   /// \return Spectrum with instrument model applied.
@@ -45,21 +45,21 @@ public:
 
   virtual Spectrum
   apply_instrument_model(const Spectrum& High_resolution_spectrum,
-                         const std::vector<int>& Pixel_list, int Spec_index,
+                         const std::vector<int>& Pixel_list, int Sensor_index,
                          bool Skip_jacobian = false) const = 0;
 
   //-----------------------------------------------------------------------
   /// This is the pixel wavenumber/wavelength for each pixel.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain pixel_spectral_domain(int Spec_index) const = 0;
+  virtual SpectralDomain pixel_spectral_domain(int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// This is the amount of spectral points added on each edge of the
   /// monochromatic grid to allow for enough points for ILS convolution
   //-----------------------------------------------------------------------
 
-  virtual DoubleWithUnit high_res_extension(int Spec_index) const = 0;
+  virtual DoubleWithUnit high_res_extension(int Sensor_index) const = 0;
   virtual void print(std::ostream& Os) const { Os << "Instrument"; }
 private:
   FP_SERIALIZABLE();

@@ -17,8 +17,8 @@ def test_oss_forward_model(sample_low_stream_rt, sample_high_stream_rt):
     deg = rf.Unit("deg")
 
     ils = []
-    for spec_index in range(num_spec):
-        sdom = rf.SpectralDomain(np.arange(wn_starts[spec_index], wn_ends[spec_index], wn_step), nm)
+    for sensor_index in range(num_spec):
+        sdom = rf.SpectralDomain(np.arange(wn_starts[sensor_index], wn_ends[sensor_index], wn_step), nm)
         sgrid = rf.SampleGridSpectralDomain(sdom, "BAND7")
         ils_identity = rf.IdentityIls(sgrid)
         ils.append(ils_identity)
@@ -100,9 +100,9 @@ def oss_parts(sample_low_stream_rt, sample_high_stream_rt, jacobian_ids=None):
     wn_step = 0.05
     nm = rf.Unit("nm")
     ils = []
-    for spec_index in range(3):
-        sdom = rf.SpectralDomain(np.arange(wn_starts[spec_index],
-                                           wn_ends[spec_index], wn_step), nm)
+    for sensor_index in range(3):
+        sdom = rf.SpectralDomain(np.arange(wn_starts[sensor_index],
+                                           wn_ends[sensor_index], wn_step), nm)
         ils.append(rf.IdentityIls(rf.SampleGridSpectralDomain(sdom, "BAND7")))
     inst = rf.IlsInstrument(ils)
     swind = np.empty((3, 1, 2))

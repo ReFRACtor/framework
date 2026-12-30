@@ -22,13 +22,13 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   %python_attribute(number_spectrometer, int);
-  virtual SpectralDomain spectral_domain(int spec_index,
+  virtual SpectralDomain spectral_domain(int sensor_index,
 		 const SpectralDomain& Lowres_grid, 
 		 const DoubleWithUnit& Edge_extension) const = 0;
-  virtual SpectralDomain spectral_domain_interpolated(int Spec_index, 
+  virtual SpectralDomain spectral_domain_interpolated(int Sensor_index, 
 		 const SpectralDomain& Lowres_grid, 
 	         const DoubleWithUnit& Edge_extension) const;
-  virtual bool need_interpolation(int Spec_index) const;
+  virtual bool need_interpolation(int Sensor_index) const;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
   %pickle_serialization();
 protected:
@@ -40,7 +40,7 @@ protected:
 class IdentitySpectrumSampling: public SpectrumSampling {
 public:
   IdentitySpectrumSampling(int nspec);
-  virtual SpectralDomain spectral_domain(int spec_index,
+  virtual SpectralDomain spectral_domain(int sensor_index,
 		 const SpectralDomain& Lowres_grid, 
 		 const DoubleWithUnit& Edge_extension) const;
   %pickle_serialization();

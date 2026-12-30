@@ -56,16 +56,16 @@ public:
 
   EmpiricalOrthogonalFunction(
       double Coeff, const SampleGrid& Disp, const HdfFile& Hdf_static_input,
-      int Spec_index, int Sounding_number, int Order,
+      int Sensor_index, int Sounding_number, int Order,
       const std::string& Band_name,
       const std::string& Hdf_group = "Instrument/EmpiricalOrthogonalFunction");
   EmpiricalOrthogonalFunction(
-      double Coeff, const HdfFile& Hdf_static_input, int Spec_index,
+      double Coeff, const HdfFile& Hdf_static_input, int Sensor_index,
       int Sounding_number, int Order, const std::string& Band_name,
       const std::string& Hdf_group = "Instrument/EmpiricalOrthogonalFunction");
   EmpiricalOrthogonalFunction(
       double Coeff, const HdfFile& Hdf_static_input,
-      const ArrayWithUnit<double, 1>& Uncertainty, int Spec_index,
+      const ArrayWithUnit<double, 1>& Uncertainty, int Sensor_index,
       int Sounding_number, int Order, const std::string& Band_name,
       const std::string& Hdf_group = "Instrument/EmpiricalOrthogonalFunction",
       double Scale_to_stddev = 1e19);
@@ -73,7 +73,7 @@ public:
   std::string sub_state_identifier() const override
   {
     return "eof_" + std::to_string(order_) + "_" +
-           std::to_string(spec_index_ + 1);
+           std::to_string(sensor_index_ + 1);
   }
 
   std::string state_vector_name_i([[maybe_unused]] int i) const override
@@ -133,7 +133,7 @@ private:
   std::string hdf_group;
   int order_ = 0;
   int sounding_number_ = 0;
-  int spec_index_ = 0;
+  int sensor_index_ = 0;
   bool eof_depend_on_sounding_number_ = false;
   bool eof_scale_uncertainty_ = false;
   double scale_to_stddev_ = 0.0;

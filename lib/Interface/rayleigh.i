@@ -13,7 +13,7 @@
 namespace FullPhysics {
 class Rayleigh: public GenericObject {
 public:
-    virtual ArrayAd<double, 1> optical_depth_each_layer(double wn, int spec_index) const = 0;
+    virtual ArrayAd<double, 1> optical_depth_each_layer(double wn, int sensor_index) const = 0;
 
     virtual void print(std::ostream& Os) const;
     std::string print_to_string() const;

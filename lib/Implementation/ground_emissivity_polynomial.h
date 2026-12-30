@@ -24,10 +24,10 @@ public:
     return SpurrBrdfType::EMISSIVITY;
   }
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
 
   virtual const AutoDerivative<double>
-  emissivity(const DoubleWithUnit wave_point, const int spec_index) const;
+  emissivity(const DoubleWithUnit wave_point, const int sensor_index) const;
 
   virtual int number_spectrometer() const
   {
@@ -39,15 +39,15 @@ public:
   }
 
   virtual const ArrayAd<double, 1>
-  emiss_coefficients(const int spec_index) const;
+  emiss_coefficients(const int sensor_index) const;
   virtual const blitz::Array<double, 2>
-  emiss_covariance(const int spec_index) const;
+  emiss_covariance(const int sensor_index) const;
 
   /// Center wavelength that spectrally dependent parameter is referenced to
-  virtual const DoubleWithUnit reference_point(const int spec_index) const
+  virtual const DoubleWithUnit reference_point(const int sensor_index) const
   {
-    range_check(spec_index, 0, reference_points.rows());
-    return reference_points(spec_index);
+    range_check(sensor_index, 0, reference_points.rows());
+    return reference_points(sensor_index);
   }
 
   std::string sub_state_identifier() const override

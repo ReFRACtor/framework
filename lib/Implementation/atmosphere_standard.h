@@ -55,7 +55,7 @@ public:
                      const std::vector<boost::shared_ptr<Altitude>>& altv,
                      const boost::shared_ptr<Constant>& C);
 
-  ArrayAdWithUnit<double, 1> altitude(int spec_index) const override;
+  ArrayAdWithUnit<double, 1> altitude(int sensor_index) const override;
 
   int number_spectrometer() const override
   {
@@ -79,12 +79,12 @@ public:
   /// description of RtAtmosphere class for discussion of this).
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \return Optical depth for each layer. This is number_layer() in size
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
-                                                  int spec_index) const;
+                                                  int sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The single scattering albedo for each layer, for the given wave number.
@@ -94,15 +94,15 @@ public:
   /// description of RtAtmosphere class for discussion of this).
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \return Single scattering albedo for each layer. This is
   /// number_layer() in size
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1>
-  single_scattering_albedo_wrt_rt(double wn, int spec_index) const
+  single_scattering_albedo_wrt_rt(double wn, int sensor_index) const
   {
-    fill_cache(wn, spec_index);
+    fill_cache(wn, sensor_index);
     return opt_prop->total_single_scattering_albedo();
   }
 
@@ -118,7 +118,7 @@ public:
   /// description of RtAtmosphere class for discussion of this).
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \param nummom Number of moments to include in
   ///           scatt_mom_each_layer, the default it to include all of
   ///           them.
@@ -131,10 +131,10 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 3>
-  phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1,
+  phase_function_moments_wrt_rt(double wn, int sensor_index, int nummom = -1,
                                 int numscat = -1) const
   {
-    fill_cache(wn, spec_index);
+    fill_cache(wn, sensor_index);
     return opt_prop->total_phase_function_moments(nummom, numscat);
   }
 
@@ -145,12 +145,12 @@ public:
   /// state vector variables.
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \return Optical depth for each layer. This is number_layer() in size
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1>
-  optical_depth_wrt_state_vector(double wn, int spec_index) const;
+  optical_depth_wrt_state_vector(double wn, int sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The single scattering albedo for each layer, for the given wave number.
@@ -159,13 +159,13 @@ public:
   /// state vector variables.
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \return Single scattering albedo for each layer. This is
   /// number_layer() in size
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1>
-  single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
+  single_scattering_albedo_wrt_state_vector(double wn, int sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The scattering moments for for each layer, for the given wave
@@ -178,7 +178,7 @@ public:
   /// state vector variables.
   ///
   /// \param wn The wave number to calculate parameters for.
-  /// \param spec_index The spectrometer index
+  /// \param sensor_index The spectrometer index
   /// \param nummom Number of moments to include in
   ///           scatt_mom_each_layer, the default it to include all of
   ///           them.
@@ -191,7 +191,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(
-      double wn, int spec_index, int nummom = -1, int numscat = -1) const;
+      double wn, int sensor_index, int nummom = -1, int numscat = -1) const;
 
   //-----------------------------------------------------------------------
   /// This gives the values of the intermediate jacobian and that is used to
@@ -200,7 +200,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 3> intermediate_jacobian(double wn,
-                                                        int spec_index) const;
+                                                        int sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The derivatives with respect to the state vector, from the ones with
@@ -222,21 +222,21 @@ public:
   //-----------------------------------------------------------------------
 
   virtual AutoDerivative<double>
-  column_optical_depth(double wn, int spec_index,
+  column_optical_depth(double wn, int sensor_index,
                        const std::string& Gas_name) const;
 
   ArrayAd<double, 1> atmosphere_blackbody(double wn,
-                                          int spec_index) const override;
+                                          int sensor_index) const override;
 
   AutoDerivative<double> surface_blackbody(double wn,
-                                           int spec_index) const override;
+                                           int sensor_index) const override;
 
   const boost::shared_ptr<Ground> ground() const override { return ground_ptr; }
 
   boost::shared_ptr<OpticalProperties>
-  optical_properties(double wn, int spec_index) const override
+  optical_properties(double wn, int sensor_index) const override
   {
-    fill_cache(wn, spec_index);
+    fill_cache(wn, sensor_index);
 
     return opt_prop;
   }
@@ -307,10 +307,10 @@ public:
   {
     return alt;
   }
-  const boost::shared_ptr<Altitude>& altitude_ptr(int Spec_index) const
+  const boost::shared_ptr<Altitude>& altitude_ptr(int Sensor_index) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return alt[static_cast<std::size_t>(Spec_index)];
+    range_check(Sensor_index, 0, number_spectrometer());
+    return alt[static_cast<std::size_t>(Sensor_index)];
   }
 
   //-----------------------------------------------------------------------
@@ -372,7 +372,7 @@ private:
   // its almost certain each subsequent calculation
   // will have the same size, meaning the .resize operation
   // has no work to do and no new memory has to be allocated
-  mutable int spec_index_tau_cache = 0;
+  mutable int sensor_index_tau_cache = 0;
   mutable boost::shared_ptr<OpticalProperties> opt_prop;
   mutable int nlay = 0;
 
@@ -393,8 +393,8 @@ private:
   bool can_cache_channel = false;
 
   void initialize();
-  void check_cache_sensor(int spec_index) const;
-  bool fill_cache(double wn, int spec_index) const;
+  void check_cache_sensor(int sensor_index) const;
+  bool fill_cache(double wn, int sensor_index) const;
   void invalidate_local_cache() const;
   AtmosphereStandard();
   FP_SERIALIZABLE();

@@ -12,7 +12,7 @@ class ChapmanBoaRT;
 class ChapmanBoaRTCache : public CalculationCacheIndexed<ChapmanBoaRT> {
 public:
   ChapmanBoaRTCache() = default;
-  void fill_cache(const ChapmanBoaRT& C, int Spec_index) override;
+  void fill_cache(const ChapmanBoaRT& C, int Sensor_index) override;
   boost::shared_ptr<ChapmanBOA> chapman_boa;
 private:
   FP_SERIALIZABLE();
@@ -44,12 +44,12 @@ public:
   }
 
   // See description in base class
-  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Sensor_index,
                        bool Skip_jacobian = false) const override;
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const;
+                                 int Sensor_index) const;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const;
+                                         int Sensor_index) const;
 
   void print(std::ostream& Os, bool Short_form = false) const override;
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override

@@ -94,21 +94,21 @@ public:
   //-----------------------------------------------------------------------
 
   ArrayAdWithUnit<double, 1>
-  total_air_number_density_layer(int spec_index) const override;
+  total_air_number_density_layer(int sensor_index) const override;
 
   //-----------------------------------------------------------------------
   // See base class description
   //-----------------------------------------------------------------------
 
   ArrayAdWithUnit<double, 2>
-  gas_number_density_layer(int spec_index) const override;
+  gas_number_density_layer(int sensor_index) const override;
 
   //-----------------------------------------------------------------------
   // See base class description
   //-----------------------------------------------------------------------
 
   ArrayAd<double, 2> optical_depth_each_layer(double wn,
-                                              int spec_index) const override;
+                                              int sensor_index) const override;
 
   void print(std::ostream& Os) const override;
   boost::shared_ptr<AbsorberVmr>

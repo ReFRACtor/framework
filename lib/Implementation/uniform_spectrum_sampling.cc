@@ -19,12 +19,12 @@ FP_IMPLEMENT(UniformSpectrumSampling);
 // See base class for description.
 
 SpectralDomain UniformSpectrumSampling::spectral_domain(
-    int spec_index, const SpectralDomain& Lowres_grid,
+    int sensor_index, const SpectralDomain& Lowres_grid,
     const DoubleWithUnit& Edge_extension) const
 {
-  range_check(spec_index, 0, spec_spacing.rows());
+  range_check(sensor_index, 0, spec_spacing.rows());
 
-  DoubleWithUnit spacing = spec_spacing(spec_index);
+  DoubleWithUnit spacing = spec_spacing(sensor_index);
 
   // Units we input and want to output and the units we use for computing the grid
   Unit u_out = Lowres_grid.units();

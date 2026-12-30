@@ -15,7 +15,7 @@ FP_IMPLEMENT(RadiativeTransferSingleWn);
 
 Array<double, 2>
 RadiativeTransferSingleWn::stokes(const SpectralDomain& Spec_domain,
-                                  int Spec_index) const
+                                  int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
 
@@ -24,7 +24,7 @@ RadiativeTransferSingleWn::stokes(const SpectralDomain& Spec_domain,
   Array<double, 2> res(wn.rows(), number_stokes());
 
   for(int i = 0; i < wn.rows(); ++i) {
-    res(i, Range::all()) = stokes_single_wn(wn(i), Spec_index);
+    res(i, Range::all()) = stokes_single_wn(wn(i), Sensor_index);
     if(disp)
       *disp += 1;
   }
@@ -35,7 +35,7 @@ RadiativeTransferSingleWn::stokes(const SpectralDomain& Spec_domain,
 }
 
 ArrayAd<double, 2> RadiativeTransferSingleWn::stokes_and_jacobian(
-    const SpectralDomain& Spec_domain, int Spec_index) const
+    const SpectralDomain& Spec_domain, int Sensor_index) const
 {
   FunctionTimer ft(timer.function_timer(true));
 
@@ -43,7 +43,7 @@ ArrayAd<double, 2> RadiativeTransferSingleWn::stokes_and_jacobian(
   if(wn.rows() < 1) // Handle degenerate case.
     return ArrayAd<double, 2>(0, number_stokes(), 0);
   boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
-  ArrayAd<double, 1> t = stokes_and_jacobian_single_wn(wn(0), Spec_index);
+  ArrayAd<double, 1> t = stokes_and_jacobian_single_wn(wn(0), Sensor_index);
   ArrayAd<double, 2> res(wn.rows(), number_stokes(), t.number_variable());
   res(0, Range::all()) = t;
 
@@ -52,7 +52,7 @@ ArrayAd<double, 2> RadiativeTransferSingleWn::stokes_and_jacobian(
     *disp += 1;
 
   for(int i = 1; i < wn.rows(); ++i) {
-    res(i, Range::all()) = stokes_and_jacobian_single_wn(wn(i), Spec_index);
+    res(i, Range::all()) = stokes_and_jacobian_single_wn(wn(i), Sensor_index);
     if(disp)
       *disp += 1;
   }

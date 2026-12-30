@@ -45,9 +45,8 @@ const ArrayWithUnit<double, 1>& GroundPiecewise::spectral_points() const
 }
 
 /// Compute surface parameter array used by radiative transfer
-ArrayAd<double, 1>
-GroundPiecewise::surface_parameter(const double wn,
-                                   [[maybe_unused]] const int spec_index) const
+ArrayAd<double, 1> GroundPiecewise::surface_parameter(
+    const double wn, [[maybe_unused]] const int sensor_index) const
 {
   AutoDerivative<double> wn_value =
       value_at_point(DoubleWithUnit(wn, units::inv_cm));

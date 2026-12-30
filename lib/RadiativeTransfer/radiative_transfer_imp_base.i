@@ -42,7 +42,7 @@ public:
   // From RadiativeTransfer
   // Return a shared_ptr for Spectrum class because for some ungodly reason
   // SWIG doesn't like returning naked Spectrum classes
-  virtual boost::shared_ptr<FullPhysics::Spectrum> reflectance_ptr(const FullPhysics::SpectralDomain& Spec_domain, int Spec_index, 
+  virtual boost::shared_ptr<FullPhysics::Spectrum> reflectance_ptr(const FullPhysics::SpectralDomain& Spec_domain, int Sensor_index, 
 						   bool Skip_jacobian = false) const = 0;
 
   %sub_state_virtual_func(RadiativeTransferRetrievable);

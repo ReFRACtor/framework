@@ -32,11 +32,11 @@ GroundWithCloudHandling::GroundWithCloudHandling(
 
 ArrayAd<double, 1>
 GroundWithCloudHandling::surface_parameter(const double wn,
-                                           const int spec_index) const
+                                           const int sensor_index) const
 {
   if(do_cloud())
-    return ground_cloud_->surface_parameter(wn, spec_index);
-  return ground_clear_->surface_parameter(wn, spec_index);
+    return ground_cloud_->surface_parameter(wn, sensor_index);
+  return ground_clear_->surface_parameter(wn, sensor_index);
 }
 
 void GroundWithCloudHandling::print(std::ostream& Os) const

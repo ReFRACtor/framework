@@ -69,7 +69,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAdWithUnit<double, 1>
-  total_air_number_density_layer(int spec_index) const = 0;
+  total_air_number_density_layer(int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Number density of each gas for each layer. This is essentially
@@ -80,7 +80,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAdWithUnit<double, 2>
-  gas_number_density_layer(int spec_index) const = 0;
+  gas_number_density_layer(int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// This gives the optical depth for each layer, for the given wave
@@ -93,8 +93,8 @@ public:
   /// We include the derivative of this with respect to the state vector.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAd<double, 2> optical_depth_each_layer(double wn,
-                                                      int spec_index) const = 0;
+  virtual ArrayAd<double, 2>
+  optical_depth_each_layer(double wn, int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Returns the AbsorberVmr object for a given species index.

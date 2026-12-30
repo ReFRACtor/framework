@@ -223,13 +223,13 @@ class AtmosphereDictCreator(Creator):
         surf_temp = self.common_store["surface_temperature"] = self.surface_temperature()
         altitude = self.altitude()
 
-        def alt_grid(spec_index):
+        def alt_grid(sensor_index):
             # With the objects made above, which follow the state vector: a parameter makes a new object each time
             # it is asked for. Calculated at each call, since the state may have changed.
             # Direct translation from C++
             pres_grid = pressure.pressure_grid()
             # TODO: swig missing __call__/operator() for ArrayAdWithUnit to get AutoDerivativeWithUnit
-            alts = [ altitude[spec_index].altitude(rf.AutoDerivativeWithUnitDouble(pres_val, pres_grid.units))
+            alts = [ altitude[sensor_index].altitude(rf.AutoDerivativeWithUnitDouble(pres_val, pres_grid.units))
                      for pres_val in pres_grid.value ]
             alt_array_ad = rf.np_to_array_ad(np.array([ alt.value for alt in alts ]))
             return rf.ArrayAdWithUnit_double_1(alt_array_ad, alts[0].units)

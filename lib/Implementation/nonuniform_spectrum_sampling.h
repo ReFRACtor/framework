@@ -38,19 +38,19 @@ public:
       const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
 
   SpectralDomain spectral_domain_interpolated(
-      int Spec_index, const SpectralDomain& Lowres_grid,
+      int Sensor_index, const SpectralDomain& Lowres_grid,
       const DoubleWithUnit& Edge_extension) const override
   {
-    return interpolated_sampling->spectral_domain(Spec_index, Lowres_grid,
+    return interpolated_sampling->spectral_domain(Sensor_index, Lowres_grid,
                                                   Edge_extension);
   }
   SpectralDomain
-  spectral_domain(int spec_index, const SpectralDomain& Lowres_grid,
+  spectral_domain(int sensor_index, const SpectralDomain& Lowres_grid,
                   const DoubleWithUnit& Edge_extension) const override;
 
-  bool need_interpolation(int Spec_index) const override
+  bool need_interpolation(int Sensor_index) const override
   {
-    return (spec_domain[static_cast<std::size_t>(Spec_index)].data().rows() >
+    return (spec_domain[static_cast<std::size_t>(Sensor_index)].data().rows() >
             0);
   }
   void print(std::ostream& Os) const override;

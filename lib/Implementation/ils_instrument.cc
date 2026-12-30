@@ -57,11 +57,12 @@ IlsInstrument::IlsInstrument(
 Spectrum
 IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
                                       const std::vector<int>& Pixel_list,
-                                      int Spec_index, bool Skip_jacobian) const
+                                      int Sensor_index,
+                                      bool Skip_jacobian) const
 {
-  range_check(Spec_index, 0, number_spectrometer());
+  range_check(Sensor_index, 0, number_spectrometer());
 
-  SpectralDomain full = pixel_spectral_domain(Spec_index);
+  SpectralDomain full = pixel_spectral_domain(Sensor_index);
   blitz::Array<double, 1> res_sd(static_cast<int>(Pixel_list.size()));
   for(int i = 0; i < res_sd.rows(); ++i)
     res_sd(i) = full.data()(Pixel_list[static_cast<std::size_t>(i)]);
@@ -98,21 +99,21 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
   if(!Skip_jacobian && (hres_sr->data_ad().number_variable() > 0 ||
                         full.data_ad().number_variable() > 0)) {
     ArrayAd<double, 1> rad_ad =
-        ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(
+        ils_[static_cast<std::size_t>(Sensor_index)]->apply_ils(
             hres_sd->data(), hres_sr->data_ad(), Pixel_list);
     res_sr = SpectralRange(rad_ad, hres_sr->units());
   } else {
     Array<double, 1> rad =
-        ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(
+        ils_[static_cast<std::size_t>(Sensor_index)]->apply_ils(
             hres_sd->data(), hres_sr->data(), Pixel_list);
     res_sr = SpectralRange(rad, hres_sr->units());
   }
   for(const boost::shared_ptr<InstrumentCorrection>& i :
-      inst_corr[static_cast<std::size_t>(Spec_index)]) {
+      inst_corr[static_cast<std::size_t>(Sensor_index)]) {
     if(i) {
       i->apply_correction(
-          ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid(), Pixel_list,
-          res_sr);
+          ils_[static_cast<std::size_t>(Sensor_index)]->pixel_grid(),
+          Pixel_list, res_sr);
       // A correction adds the Jacobian of its own parameters
       if(Skip_jacobian)
         res_sr = SpectralRange(res_sr.data(), res_sr.units());

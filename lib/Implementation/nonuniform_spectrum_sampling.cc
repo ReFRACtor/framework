@@ -98,15 +98,15 @@ void NonuniformSpectrumSampling::print(std::ostream& Os) const
 
 // See base class for description
 SpectralDomain NonuniformSpectrumSampling::spectral_domain(
-    int spec_index, const SpectralDomain& Lowres_grid,
+    int sensor_index, const SpectralDomain& Lowres_grid,
     const DoubleWithUnit& Edge_extension) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   SpectralDomain ispec = interpolated_sampling->spectral_domain(
-      spec_index, Lowres_grid, Edge_extension);
+      sensor_index, Lowres_grid, Edge_extension);
   // If we aren't actually doing nonuniform sampling, just return the
   // spectral domain we want to sample to.
-  if(spec_domain[static_cast<std::size_t>(spec_index)].data().rows() == 0)
+  if(spec_domain[static_cast<std::size_t>(sensor_index)].data().rows() == 0)
     return ispec;
   // Find all points in ispec that are closest to one of the grid points.
   std::map<double, bool> res;
@@ -116,7 +116,8 @@ SpectralDomain NonuniformSpectrumSampling::spectral_domain(
     res[x] = false;
   if(res.empty())
     return ispec;
-  for(double x : spec_domain[static_cast<std::size_t>(spec_index)].convert_wave(
+  for(double x :
+      spec_domain[static_cast<std::size_t>(sensor_index)].convert_wave(
           ispec.units())) {
     it_type i = res.lower_bound(x);
     if(i != res.begin()) {

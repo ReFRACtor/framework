@@ -15,7 +15,7 @@ public:
   {
   }
   blitz::Array<double, 1> uncertainty(
-      [[maybe_unused]] int Spec_index,
+      [[maybe_unused]] int Sensor_index,
       [[maybe_unused]] const blitz::Array<double, 1>& Radiance) const override
   {
     return uncert;

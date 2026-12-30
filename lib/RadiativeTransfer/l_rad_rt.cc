@@ -173,7 +173,7 @@ LRadRtBase::LRadRtBase(
   : atm_(Atm), ground_(Atm->ground()),
     use_first_order_scatt_calc(Use_first_order_scatt_calc),
     do_second_order(Do_second_order), sza(Sza.copy()), zen(Zen.copy()),
-    azm(Azm.copy()), alt_spec_index_cache(-1)
+    azm(Azm.copy()), alt_sensor_index_cache(-1)
 {
   initialize(Spec_bound, Spectrum_spacing);
 
@@ -310,33 +310,33 @@ void LRadRtBase::setup_z_matrix_interpol(const double Wmin,
 /// layers if desired.
 //-----------------------------------------------------------------------
 
-void LRadRtBase::update_altitude(int spec_index) const
+void LRadRtBase::update_altitude(int sensor_index) const
 {
-  if(spec_index == alt_spec_index_cache)
+  if(sensor_index == alt_sensor_index_cache)
     return;
 
-  alt_spec_index_cache = spec_index;
+  alt_sensor_index_cache = sensor_index;
 
   Array<double, 1> alt(
-      atm_->altitude(spec_index).convert(units::km).value.value());
+      atm_->altitude(sensor_index).convert(units::km).value.value());
 
-  driver->setup_geometry(alt, sza(spec_index), zen(spec_index),
-                         azm(spec_index));
+  driver->setup_geometry(alt, sza(sensor_index), zen(sensor_index),
+                         azm(sensor_index));
   ArrayAd<double, 3> pf_min(
-      atm_->optical_properties(wmin[static_cast<std::size_t>(spec_index)],
-                               spec_index)
+      atm_->optical_properties(wmin[static_cast<std::size_t>(sensor_index)],
+                               sensor_index)
           ->total_phase_function_moments());
   ArrayAd<double, 3> pf_max(
-      atm_->optical_properties(wmax[static_cast<std::size_t>(spec_index)],
-                               spec_index)
+      atm_->optical_properties(wmax[static_cast<std::size_t>(sensor_index)],
+                               sensor_index)
           ->total_phase_function_moments());
 
-  setup_z_matrix_interpol(wmin[static_cast<std::size_t>(spec_index)], pf_min,
-                          wmax[static_cast<std::size_t>(spec_index)], pf_max);
+  setup_z_matrix_interpol(wmin[static_cast<std::size_t>(sensor_index)], pf_min,
+                          wmax[static_cast<std::size_t>(sensor_index)], pf_max);
 }
 
 ArrayAd<double, 2> LRadRtBase::get_z_matrix(
-    const double Wn, [[maybe_unused]] int Spec_index,
+    const double Wn, [[maybe_unused]] int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   ArrayAd<double, 2> zmat;
@@ -359,7 +359,7 @@ ArrayAd<double, 2> LRadRtBase::get_z_matrix(
 }
 
 void LRadRtBase::apply_jacobians(
-    double Wn, int Spec_index, ArrayAd<double, 1>& stokes,
+    double Wn, int Sensor_index, ArrayAd<double, 1>& stokes,
     const Array<double, 3>& jac_atm, const Array<double, 2>& jac_surf,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
@@ -376,7 +376,7 @@ void LRadRtBase::apply_jacobians(
   Array<double, 3> jac_iv(0, 0, 0);
 
   const boost::shared_ptr<OpticalProperties> opt_prop =
-      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Sensor_index);
   Array<double, 3> inter_jac(opt_prop->intermediate_jacobian());
   if(inter_jac.cols() > 0)
     jac_iv.reference(inter_jac);
@@ -384,7 +384,7 @@ void LRadRtBase::apply_jacobians(
     stokes.resize_number_variable(jac_iv.depth());
 
   ArrayAd<double, 1> surface_param(
-      atm_->ground()->surface_parameter(Wn, Spec_index));
+      atm_->ground()->surface_parameter(Wn, Sensor_index));
 
   const Range ra = Range::all();
   for(int i = 0; i < stokes.rows(); ++i) {
@@ -409,22 +409,22 @@ void LRadRtBase::apply_jacobians(
 //-----------------------------------------------------------------------
 
 blitz::Array<double, 1> LRadRtBase::stokes_corr(
-    double Wn, int Spec_index, bool have_rt,
+    double Wn, int Sensor_index, bool have_rt,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // The ground may have changed its type without telling (see
   // SpurrRt::update_driver_atmosphere)
   if(driver->surface_type() != surface_type())
     driver->surface_type(surface_type());
-  update_altitude(Spec_index);
+  update_altitude(Sensor_index);
 
   driver->setup_surface_params(
-      atm_->ground()->surface_parameter(Wn, Spec_index).value());
+      atm_->ground()->surface_parameter(Wn, Sensor_index).value());
 
   Array<double, 1> tau;
   Array<double, 1> omega;
   const boost::shared_ptr<OpticalProperties> opt_prop =
-      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Sensor_index);
   tau.reference(opt_prop->total_optical_depth().value());
   omega.reference(opt_prop->total_single_scattering_albedo().value());
   Array<double, 3> pf(0, 0, 0);
@@ -442,7 +442,7 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
   // would be to just get the full scattering matrix each time - but
   // this turns out to be a bit of a bottle neck so it is worth the
   // more complicated logic to only get what we need.
-  Array<double, 2> zmat = get_z_matrix(Wn, Spec_index, Opt_prop).value();
+  Array<double, 2> zmat = get_z_matrix(Wn, Sensor_index, Opt_prop).value();
 
   driver->setup_optical_inputs(tau, omega, pf, zmat);
 
@@ -475,24 +475,24 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
-    double Wn, int Spec_index, bool have_rt,
+    double Wn, int Sensor_index, bool have_rt,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // The ground may have changed its type without telling (see
   // SpurrRt::update_driver_atmosphere)
   if(driver->surface_type() != surface_type())
     driver->surface_type(surface_type());
-  update_altitude(Spec_index);
+  update_altitude(Sensor_index);
 
   driver->setup_surface_params(
-      atm_->ground()->surface_parameter(Wn, Spec_index).value());
+      atm_->ground()->surface_parameter(Wn, Sensor_index).value());
 
   ArrayAd<double, 1> tau;
   ArrayAd<double, 1> omega;
   Array<double, 3> jac_iv(0, 0, 0);
 
   const boost::shared_ptr<OpticalProperties> opt_prop =
-      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Sensor_index);
   tau.reference(opt_prop->total_optical_depth());
   omega.reference(opt_prop->total_single_scattering_albedo());
   Array<double, 3> inter_jac(opt_prop->intermediate_jacobian());
@@ -515,7 +515,7 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
   // would be to just get the full scattering matrix each time - but
   // this turns out to be a bit of a bottle neck so it is worth the
   // more complicated logic to only get what we need.
-  ArrayAd<double, 2> zmat = get_z_matrix(Wn, Spec_index, Opt_prop);
+  ArrayAd<double, 2> zmat = get_z_matrix(Wn, Sensor_index, Opt_prop);
 
   driver->setup_optical_inputs(tau.value(), omega.value(), pf.value(),
                                zmat.value());
@@ -542,20 +542,20 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
   // using the intermediate jacobians
   ArrayAd<double, 1> stokes(driver->stokes().shape(), jac_iv.depth());
   stokes.value() = driver->stokes();
-  apply_jacobians(Wn, Spec_index, stokes, driver->atmospheric_jacobian(),
+  apply_jacobians(Wn, Sensor_index, stokes, driver->atmospheric_jacobian(),
                   driver->surface_jacobian(), Opt_prop);
   return stokes;
 }
 
 // See base class for description of this.
 blitz::Array<double, 1> LRadRt::stokes_single_wn(
-    double Wn, int Spec_index,
+    double Wn, int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   bool have_rt = (rt ? true : false);
-  Array<double, 1> stokes = stokes_corr(Wn, Spec_index, have_rt, Opt_prop);
+  Array<double, 1> stokes = stokes_corr(Wn, Sensor_index, have_rt, Opt_prop);
   if(rt) {
-    Array<double, 1> t(rt->stokes_single_wn(Wn, Spec_index, Opt_prop));
+    Array<double, 1> t(rt->stokes_single_wn(Wn, Sensor_index, Opt_prop));
     for(int i = 0; i < number_stokes(); ++i)
       stokes(i) = stokes(i) + t(i);
   }
@@ -565,18 +565,18 @@ blitz::Array<double, 1> LRadRt::stokes_single_wn(
 
 // See base class for description of this.
 ArrayAd<double, 1> LRadRt::stokes_and_jacobian_single_wn(
-    double Wn, int Spec_index,
+    double Wn, int Sensor_index,
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   bool have_rt = (rt ? true : false);
   ArrayAd<double, 1> stokes =
-      stokes_and_jacobian_corr(Wn, Spec_index, have_rt, Opt_prop);
+      stokes_and_jacobian_corr(Wn, Sensor_index, have_rt, Opt_prop);
 
   // We either are correcting a multi-scatter RT code, or just doing a
   // single scatter alone.
   if(rt) {
     ArrayAd<double, 1> t(
-        rt->stokes_and_jacobian_single_wn(Wn, Spec_index, Opt_prop));
+        rt->stokes_and_jacobian_single_wn(Wn, Sensor_index, Opt_prop));
 
     for(int i = 0; i < number_stokes(); ++i)
       stokes(i) = stokes(i) + t(i);
@@ -587,12 +587,12 @@ ArrayAd<double, 1> LRadRt::stokes_and_jacobian_single_wn(
 // See base class for description of this.
 blitz::Array<double, 2>
 LRadRtFixedStokesCoefficient::stokes(const SpectralDomain& Spec_domain,
-                                     int Spec_index) const
+                                     int Sensor_index) const
 {
-  Array<double, 2> stokes = rt->stokes(Spec_domain, Spec_index);
+  Array<double, 2> stokes = rt->stokes(Spec_domain, Sensor_index);
   Array<double, 1> wn(Spec_domain.wavenumber());
   for(int i = 0; i < wn.rows(); ++i) {
-    Array<double, 1> corr = stokes_corr(wn(i), Spec_index, true);
+    Array<double, 1> corr = stokes_corr(wn(i), Sensor_index, true);
     for(int j = 0; j < number_stokes(); ++j)
       stokes(i, j) += corr(j);
   }
@@ -601,12 +601,14 @@ LRadRtFixedStokesCoefficient::stokes(const SpectralDomain& Spec_domain,
 
 // See base class for description of this.
 ArrayAd<double, 2> LRadRtFixedStokesCoefficient::stokes_and_jacobian(
-    const SpectralDomain& Spec_domain, int Spec_index) const
+    const SpectralDomain& Spec_domain, int Sensor_index) const
 {
-  ArrayAd<double, 2> stokes = rt->stokes_and_jacobian(Spec_domain, Spec_index);
+  ArrayAd<double, 2> stokes =
+      rt->stokes_and_jacobian(Spec_domain, Sensor_index);
   Array<double, 1> wn(Spec_domain.wavenumber());
   for(int i = 0; i < wn.rows(); ++i) {
-    ArrayAd<double, 1> corr = stokes_and_jacobian_corr(wn(i), Spec_index, true);
+    ArrayAd<double, 1> corr =
+        stokes_and_jacobian_corr(wn(i), Sensor_index, true);
     for(int j = 0; j < number_stokes(); ++j)
       stokes(i, j) = stokes(i, j) + corr(j);
   }

@@ -36,10 +36,10 @@ class AbsorberXSec: virtual public Absorber {
     %python_attribute(total_air_number_density_level, ArrayAdWithUnit<double, 1>)
     %python_attribute(gas_number_density_level, ArrayAdWithUnit<double, 2>)
 
-    virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const;
-    virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const;
+    virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int sensor_index) const;
+    virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int sensor_index) const;
 
-    virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const;
+    virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int sensor_index) const;
 
     virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& Gas_name) const;
     virtual boost::shared_ptr<XSecTable> xsec_table(const std::string& Gas_name) const;

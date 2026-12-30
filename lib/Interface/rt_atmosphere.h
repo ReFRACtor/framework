@@ -78,21 +78,21 @@ public:
   /// Altitude grid for current pressure grid.
   //-----------------------------------------------------------------------
 
-  virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const = 0;
+  virtual ArrayAdWithUnit<double, 1> altitude(int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// The atmospheric thermal blackbody values per level.
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1> atmosphere_blackbody(double wn,
-                                                  int spec_index) const = 0;
+                                                  int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// The surface thermal blackbody.
   //-----------------------------------------------------------------------
 
   virtual AutoDerivative<double> surface_blackbody(double wn,
-                                                   int spec_index) const = 0;
+                                                   int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// This gives the optical properties value for a given wavenumber and
@@ -100,7 +100,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<OpticalProperties>
-  optical_properties(double wn, int spec_index) const = 0;
+  optical_properties(double wn, int sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Object that represents the ground surface. If null then there

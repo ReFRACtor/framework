@@ -54,10 +54,10 @@ public:
   virtual std::string gas_name(int Species_index) const = 0;
   virtual int gas_index(const std::string& Name) const;
 
-  virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int spec_index) const = 0;
-  virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int spec_index) const = 0;
+  virtual ArrayAdWithUnit<double, 1> total_air_number_density_layer(int sensor_index) const = 0;
+  virtual ArrayAdWithUnit<double, 2> gas_number_density_layer(int sensor_index) const = 0;
  
-  virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int spec_index) const = 0;
+  virtual ArrayAd<double, 2> optical_depth_each_layer(double wn, int sensor_index) const = 0;
   virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& gas_name) const = 0;
 
   // Functions so StateVectorObserver base class, see note above

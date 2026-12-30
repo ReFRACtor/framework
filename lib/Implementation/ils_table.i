@@ -17,7 +17,7 @@ public:
                  const blitz::Array<double, 2>& Response,
                  const std::string& Band_name,
                  bool Interpolate_wavenumber = false);
-  IlsTableLinear(const HdfFile& Hdf_static_input, int Spec_index,
+  IlsTableLinear(const HdfFile& Hdf_static_input, int Sensor_index,
                  const std::string& Band_name,
                  const std::string& Hdf_group = "Instrument/ILS");
   virtual void ils
@@ -43,7 +43,7 @@ public:
               const blitz::Array<double, 2>& Response,
               const std::string& Band_name,
               bool Interpolate_wavenumber = false);
-  IlsTableLog(const HdfFile& Hdf_static_input, int Spec_index,
+  IlsTableLog(const HdfFile& Hdf_static_input, int Sensor_index,
               const std::string& Band_name,
               const std::string& Hdf_group = "Instrument/ILS");
   virtual void ils

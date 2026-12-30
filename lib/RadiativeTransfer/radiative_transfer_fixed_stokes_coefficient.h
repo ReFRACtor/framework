@@ -54,13 +54,13 @@ public:
   /// Calculate stokes vector for the given set of wavenumbers/wavelengths.
   ///
   /// \param Spec_domain List of wavenumber/wavelength to calculate for.
-  /// \param Spec_index The Spectral index
+  /// \param Sensor_index The Spectral index
   /// \return The set of stokes coefficients. This is
   ///      Spec_domain.data().rows() x number_stokes() in size.
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const = 0;
+                                         int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate stokes vector for the given set of
@@ -68,7 +68,7 @@ public:
   /// stokes with respect to the state vector elements.
   ///
   /// \param Spec_domain List of wavenumber/wavelength to calculate for.
-  /// \param Spec_index The Spectral index
+  /// \param Sensor_index The Spectral index
   /// \return The set of stokes coefficients, along with derivatives with
   ///   respect to the state vector elements. This is
   ///   Spec_domain.data().rows() x number_stokes() in size.
@@ -76,7 +76,7 @@ public:
 
   virtual ArrayAd<double, 2>
   stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                      int Spec_index) const = 0;
+                      int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Units of the Stokes vector and of what reflectance returns. This is
@@ -91,7 +91,7 @@ public:
 
   virtual Unit reflectance_units() const { return units::inv_sr; }
 
-  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Sensor_index,
                        bool Skip_jacobian = false) const override;
   void print(std::ostream& Os,
              [[maybe_unused]] bool Short_form = false) const override

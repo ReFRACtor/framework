@@ -83,22 +83,22 @@ public:
   bool scaled() const { return scaled_; }
 
   ArrayAd<double, 1> surface_parameter(const double wn,
-                                       const int spec_index) const override;
+                                       const int sensor_index) const override;
 
   virtual int number_spectrometer() const
   {
     return static_cast<int>(desc_band_names.size());
   }
 
-  virtual const AutoDerivative<double> kiso(int spec_index) const;
-  virtual const AutoDerivative<double> kvol(int spec_index) const;
-  virtual const AutoDerivative<double> kgeo(int spec_index) const;
+  virtual const AutoDerivative<double> kiso(int sensor_index) const;
+  virtual const AutoDerivative<double> kvol(int sensor_index) const;
+  virtual const AutoDerivative<double> kgeo(int sensor_index) const;
 
   /// Center wavelength that the weights are referenced to
-  virtual const DoubleWithUnit reference_point(const int spec_index) const
+  virtual const DoubleWithUnit reference_point(const int sensor_index) const
   {
-    range_check(spec_index, 0, reference_points.rows());
-    return reference_points(spec_index);
+    range_check(sensor_index, 0, reference_points.rows());
+    return reference_points(sensor_index);
   }
 
   std::string sub_state_identifier() const override { return "ground/ross_li"; }

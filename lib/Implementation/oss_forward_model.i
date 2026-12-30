@@ -40,7 +40,7 @@ public:
     virtual ~OssForwardModel();
     virtual void setup_grid();
     virtual int num_channels() const;
-    virtual SpectralDomain spectral_domain(int Spec_index) const;
+    virtual SpectralDomain spectral_domain(int Sensor_index) const;
     virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const;
     virtual void setup_retrieval(const boost::shared_ptr<OssRetrievalFlags>& Retrieval_flags);
     virtual void print(std::ostream& Os) const;

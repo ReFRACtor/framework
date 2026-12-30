@@ -91,18 +91,18 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 /// Constructor, which reads the ILS information from a HDF file. We
 /// determine the HDF group to read as Hdf_group + "/ILS_" +
-/// (spec_index + 1), e.g., "Instrument/ILS/ILS_1". We then read the
+/// (sensor_index + 1), e.g., "Instrument/ILS/ILS_1". We then read the
 /// fields delta_lambda, wavenumber, response and function_type
 //-----------------------------------------------------------------------
 
 template<class Lint>
-IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Spec_index,
+IlsTable<Lint>::IlsTable(const HdfFile& Hdf_static_input, int Sensor_index,
                          const std::string& Band_name,
                          const std::string& Hdf_group)
   : band_name_(Band_name), from_hdf_file(true),
     hdf_file_name(Hdf_static_input.file_name())
 {
-  hdf_group = Hdf_group + "/ILS_" + std::to_string(Spec_index + 1);
+  hdf_group = Hdf_group + "/ILS_" + std::to_string(Sensor_index + 1);
   init_from_file(Hdf_static_input);
 }
 

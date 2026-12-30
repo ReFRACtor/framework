@@ -9,7 +9,7 @@ import refractor.framework as rf
 from test_support import *
 
 WN = 12929.94
-SPEC_INDEX = 0
+SENSOR_INDEX = 0
 SZA = np.array([45.0])
 ZEN = np.array([2.0, 19.0, 36.0, 53.0, 70.0])
 AZM = np.array([10.0, 82.5, 155.0, 227.5, 300.0])
@@ -39,16 +39,16 @@ def make_rt(objs, zen, azm, nstokes=1):
 @require_multi_view
 def test_vlidort_multi_view(lambertian_objects):
     rt = make_rt(lambertian_objects, ZEN[0], AZM[0])
-    value = rt.stokes_multi_view_single_wn(WN, SPEC_INDEX, SZA, ZEN, AZM, None)
-    res = rt.stokes_and_jacobian_multi_view_single_wn(WN, SPEC_INDEX, SZA, ZEN, AZM, None)
+    value = rt.stokes_multi_view_single_wn(WN, SENSOR_INDEX, SZA, ZEN, AZM, None)
+    res = rt.stokes_and_jacobian_multi_view_single_wn(WN, SENSOR_INDEX, SZA, ZEN, AZM, None)
     nsv = lambertian_objects.state_vector.state.shape[0]
     assert value.shape == (ZEN.shape[0], rt.number_stokes)
     assert res.value.shape == (ZEN.shape[0], rt.number_stokes)
     assert res.jacobian.shape == (ZEN.shape[0], rt.number_stokes, nsv)
     for i in range(ZEN.shape[0]):
         rt1 = make_rt(lambertian_objects, ZEN[i], AZM[i])
-        v1 = rt1.stokes_single_wn(WN, SPEC_INDEX, None)
-        r1 = rt1.stokes_and_jacobian_single_wn(WN, SPEC_INDEX, None)
+        v1 = rt1.stokes_single_wn(WN, SENSOR_INDEX, None)
+        r1 = rt1.stokes_and_jacobian_single_wn(WN, SENSOR_INDEX, None)
         np.testing.assert_allclose(value[i], v1, rtol=0, atol=1e-12 * abs(v1).max())
         np.testing.assert_allclose(res.value[i], v1, rtol=0, atol=1e-12 * abs(v1).max())
         np.testing.assert_allclose(res.jacobian[i], r1.jacobian, rtol=0,

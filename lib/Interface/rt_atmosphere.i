@@ -34,10 +34,10 @@ public:
   %python_attribute(timer_info, std::string)
   %python_attribute_abstract(number_layer, int)
   %python_attribute_abstract(number_spectrometer, int)
-  virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const = 0;
-  virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index) const = 0;
-  virtual AutoDerivative<double> surface_blackbody(double wn, int spec_index) const = 0;
-  virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const = 0;
+  virtual ArrayAdWithUnit<double, 1> altitude(int sensor_index) const = 0;
+  virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int sensor_index) const = 0;
+  virtual AutoDerivative<double> surface_blackbody(double wn, int sensor_index) const = 0;
+  virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int sensor_index) const = 0;
   %python_attribute_abstract(ground, boost::shared_ptr<Ground>)
   std::string print_to_string() const;
   std::string print_parent() const;

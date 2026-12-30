@@ -36,7 +36,7 @@ public:
   }
 
   ArrayAd<double, 1> optical_depth_each_layer(double wn,
-                                              int spec_index) const override;
+                                              int sensor_index) const override;
 
   virtual DoubleWithUnit cross_section(const DoubleWithUnit& W) const = 0;
 

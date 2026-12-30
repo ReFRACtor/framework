@@ -53,10 +53,10 @@ int ExampleLevel1b::number_spectrometer() const
   return lat_shape(1);
 }
 
-int ExampleLevel1b::number_sample(int Spec_index) const
+int ExampleLevel1b::number_sample(int Sensor_index) const
 {
   std::string rad_ds_name =
-      group_name + "/radiance_" + std::to_string(Spec_index + 1);
+      group_name + "/radiance_" + std::to_string(Sensor_index + 1);
   TinyVector<int, 2> rad_shape = input_->read_shape<2>(rad_ds_name);
   return rad_shape(1);
 }
@@ -70,12 +70,12 @@ ExampleLevel1b::spectral_variable(int sensor_index) const
   return var_vals;
 }
 
-SpectralRange ExampleLevel1b::radiance(int Spec_index) const
+SpectralRange ExampleLevel1b::radiance(int Sensor_index) const
 {
   std::string rad_ds_name =
-      group_name + "/radiance_" + std::to_string(Spec_index + 1);
+      group_name + "/radiance_" + std::to_string(Sensor_index + 1);
   std::string uncert_ds_name =
-      group_name + "/uncertainty_" + std::to_string(Spec_index + 1);
+      group_name + "/uncertainty_" + std::to_string(Sensor_index + 1);
 
   TinyVector<int, 2> rad_ds_shape = input_->read_shape<2>(rad_ds_name);
   TinyVector<int, 2> rad_start, rad_size;

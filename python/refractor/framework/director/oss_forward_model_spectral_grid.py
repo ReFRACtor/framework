@@ -12,7 +12,7 @@ class OSSForwardModelSpectralGrid(rf.ForwardModelSpectralGrid):
         self.oss_sd = oss_sd
         super().__init__(inst, swin, spectrum_sampling)
 
-    def high_resolution_grid(self, spec_index):
+    def high_resolution_grid(self, sensor_index):
         return self.oss_sd
 
 

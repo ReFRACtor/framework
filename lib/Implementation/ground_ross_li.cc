@@ -88,33 +88,33 @@ ArrayAd<double, 1> GroundRossLi::weights_flat() const
 
 ArrayAd<double, 1>
 GroundRossLi::surface_parameter([[maybe_unused]] const double wn,
-                                const int spec_index) const
+                                const int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   ArrayAd<double, 1> w = weights_flat();
   ArrayAd<double, 1> spars(NUMBER_PARAMS, w.number_variable());
-  spars(KISO_INDEX) = kiso(spec_index);
-  spars(KVOL_INDEX) = kvol(spec_index);
-  spars(KGEO_INDEX) = kgeo(spec_index);
+  spars(KISO_INDEX) = kiso(sensor_index);
+  spars(KVOL_INDEX) = kvol(sensor_index);
+  spars(KGEO_INDEX) = kgeo(sensor_index);
   return spars;
 }
 
-const AutoDerivative<double> GroundRossLi::kiso(int spec_index) const
+const AutoDerivative<double> GroundRossLi::kiso(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
-  return weights_flat()(NUMBER_PARAMS * spec_index + KISO_INDEX);
+  range_check(sensor_index, 0, number_spectrometer());
+  return weights_flat()(NUMBER_PARAMS * sensor_index + KISO_INDEX);
 }
 
-const AutoDerivative<double> GroundRossLi::kvol(int spec_index) const
+const AutoDerivative<double> GroundRossLi::kvol(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
-  return weights_flat()(NUMBER_PARAMS * spec_index + KVOL_INDEX);
+  range_check(sensor_index, 0, number_spectrometer());
+  return weights_flat()(NUMBER_PARAMS * sensor_index + KVOL_INDEX);
 }
 
-const AutoDerivative<double> GroundRossLi::kgeo(int spec_index) const
+const AutoDerivative<double> GroundRossLi::kgeo(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
-  return weights_flat()(NUMBER_PARAMS * spec_index + KGEO_INDEX);
+  range_check(sensor_index, 0, number_spectrometer());
+  return weights_flat()(NUMBER_PARAMS * sensor_index + KGEO_INDEX);
 }
 
 std::string GroundRossLi::state_vector_name_i(int i) const

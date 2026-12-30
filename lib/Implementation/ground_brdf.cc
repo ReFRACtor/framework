@@ -212,103 +212,106 @@ ArrayAd<double, 1> GroundBrdf::brdf_parameters_flat() const
 }
 
 ArrayAd<double, 1> GroundBrdf::surface_parameter(double wn,
-                                                 int spec_index) const
+                                                 int sensor_index) const
 {
-  AutoDerivative<double> w = weight(wn, spec_index);
+  AutoDerivative<double> w = weight(wn, sensor_index);
   ArrayAd<double, 1> spars;
   spars.resize(NUM_BRDF_PARAMS, brdf_parameters_flat().number_variable());
-  spars(0) = w * rahman_factor(spec_index);
-  spars(1) = hotspot_parameter(spec_index);
-  spars(2) = asymmetry_parameter(spec_index);
-  spars(3) = anisotropy_parameter(spec_index);
-  spars(4) = w * breon_factor(spec_index);
+  spars(0) = w * rahman_factor(sensor_index);
+  spars(1) = hotspot_parameter(sensor_index);
+  spars(2) = asymmetry_parameter(sensor_index);
+  spars(3) = anisotropy_parameter(sensor_index);
+  spars(4) = w * breon_factor(sensor_index);
   return spars;
 }
 
 const AutoDerivative<double> GroundBrdf::weight(const double wn,
-                                                const int spec_index) const
+                                                const int sensor_index) const
 {
   // Check the index before reading the reference point with it
-  range_check(spec_index, 0, reference_points.rows());
+  range_check(sensor_index, 0, reference_points.rows());
   double ref_wn =
-      reference_points(spec_index).convert_wave(units::inv_cm).value;
-  ArrayAd<double, 1> weight_params(weight_parameters(spec_index));
+      reference_points(sensor_index).convert_wave(units::inv_cm).value;
+  ArrayAd<double, 1> weight_params(weight_parameters(sensor_index));
   Poly1d weight_poly(weight_params, false);
   AutoDerivative<double> wn_ad(
       wn); // Make sure we use the AutoDerivative interface to Poly1d
   return weight_poly(wn_ad - ref_wn);
 }
 
-const AutoDerivative<double> GroundBrdf::weight_intercept(int spec_index) const
+const AutoDerivative<double>
+GroundBrdf::weight_intercept(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 BRDF_WEIGHT_INTERCEPT_INDEX);
 }
 
-const AutoDerivative<double> GroundBrdf::weight_slope(int spec_index) const
+const AutoDerivative<double> GroundBrdf::weight_slope(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 BRDF_WEIGHT_SLOPE_INDEX);
 }
 
 const ArrayAd<double, 1>
-GroundBrdf::weight_parameters(const int spec_index) const
+GroundBrdf::weight_parameters(const int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  int offset = num_coeff * spec_index + NUM_BRDF_PARAMS;
+  int offset = num_coeff * sensor_index + NUM_BRDF_PARAMS;
   return brdf_parameters_flat()(Range(offset, offset + num_weight_params - 1));
 }
 
-const AutoDerivative<double> GroundBrdf::rahman_factor(int spec_index) const
+const AutoDerivative<double> GroundBrdf::rahman_factor(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 RAHMAN_KERNEL_FACTOR_INDEX);
 }
 
-const AutoDerivative<double> GroundBrdf::hotspot_parameter(int spec_index) const
+const AutoDerivative<double>
+GroundBrdf::hotspot_parameter(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 RAHMAN_OVERALL_AMPLITUDE_INDEX);
 }
 
 const AutoDerivative<double>
-GroundBrdf::asymmetry_parameter(int spec_index) const
+GroundBrdf::asymmetry_parameter(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 RAHMAN_ASYMMETRY_FACTOR_INDEX);
 }
 
 const AutoDerivative<double>
-GroundBrdf::anisotropy_parameter(int spec_index) const
+GroundBrdf::anisotropy_parameter(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 RAHMAN_GEOMETRIC_FACTOR_INDEX);
 }
 
-const AutoDerivative<double> GroundBrdf::breon_factor(int spec_index) const
+const AutoDerivative<double> GroundBrdf::breon_factor(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
-  return brdf_parameters_flat()(num_coeff * spec_index +
+  return brdf_parameters_flat()(num_coeff * sensor_index +
                                 BREON_KERNEL_FACTOR_INDEX);
 }
 
-const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
+const blitz::Array<double, 2>
+GroundBrdf::brdf_covariance(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
 
   // Empty if the ground isn't retrieved. The state vector may hold only some
   // of the parameters, the mapped covariance has a row for each of them (zero
@@ -316,49 +319,50 @@ const blitz::Array<double, 2> GroundBrdf::brdf_covariance(int spec_index) const
   Array<double, 2> mapped_cov(mapped_state_covariance());
   if(mapped_cov.rows() == 0)
     return mapped_cov;
-  int offset = num_coeff * spec_index;
+  int offset = num_coeff * sensor_index;
   Range r(offset, offset + num_coeff - 1);
   return Array<double, 2>(mapped_cov(r, r).copy());
 }
 
 // Helper function
-blitz::Array<double, 1> GroundBrdf::black_sky_params(const int Spec_index)
+blitz::Array<double, 1> GroundBrdf::black_sky_params(const int Sensor_index)
 {
-  range_check(Spec_index, 0, reference_points.rows());
+  range_check(Sensor_index, 0, reference_points.rows());
   double ref_wn =
-      reference_points(Spec_index).convert_wave(units::inv_cm).value;
-  double w = weight(ref_wn, Spec_index).value();
+      reference_points(Sensor_index).convert_wave(units::inv_cm).value;
+  double w = weight(ref_wn, Sensor_index).value();
 
   blitz::Array<double, 1> params(NUM_BRDF_PARAMS, blitz::ColumnMajorArray<1>());
-  params(0) = w * rahman_factor(Spec_index).value();
-  params(1) = hotspot_parameter(Spec_index).value();
-  params(2) = asymmetry_parameter(Spec_index).value();
-  params(3) = anisotropy_parameter(Spec_index).value();
-  params(4) = w * breon_factor(Spec_index).value();
+  params(0) = w * rahman_factor(Sensor_index).value();
+  params(1) = hotspot_parameter(Sensor_index).value();
+  params(2) = asymmetry_parameter(Sensor_index).value();
+  params(3) = anisotropy_parameter(Sensor_index).value();
+  params(4) = w * breon_factor(Sensor_index).value();
   return params;
 }
 
 // Helper function
-blitz::Array<double, 1> GroundBrdf::kernel_value_params(const int Spec_index)
+blitz::Array<double, 1> GroundBrdf::kernel_value_params(const int Sensor_index)
 {
   blitz::Array<double, 1> params(NUM_BRDF_PARAMS, blitz::ColumnMajorArray<1>());
-  params(0) = rahman_factor(Spec_index).value();
-  params(1) = hotspot_parameter(Spec_index).value();
-  params(2) = asymmetry_parameter(Spec_index).value();
-  params(3) = anisotropy_parameter(Spec_index).value();
-  params(4) = breon_factor(Spec_index).value();
+  params(0) = rahman_factor(Sensor_index).value();
+  params(1) = hotspot_parameter(Sensor_index).value();
+  params(2) = asymmetry_parameter(Sensor_index).value();
+  params(3) = anisotropy_parameter(Sensor_index).value();
+  params(4) = breon_factor(Sensor_index).value();
   return params;
 }
 
-double GroundBrdfVeg::black_sky_albedo(const int Spec_index, const double Sza)
+double GroundBrdfVeg::black_sky_albedo(const int Sensor_index, const double Sza)
 {
-  blitz::Array<double, 1> params = black_sky_params(Spec_index);
+  blitz::Array<double, 1> params = black_sky_params(Sensor_index);
   return black_sky_albedo_veg_f(to_c_order(params).dataFirst(), &Sza);
 }
 
-double GroundBrdfSoil::black_sky_albedo(const int Spec_index, const double Sza)
+double GroundBrdfSoil::black_sky_albedo(const int Sensor_index,
+                                        const double Sza)
 {
-  blitz::Array<double, 1> params = black_sky_params(Spec_index);
+  blitz::Array<double, 1> params = black_sky_params(Sensor_index);
   return black_sky_albedo_soil_f(to_c_order(params).dataFirst(), &Sza);
 }
 
@@ -370,10 +374,10 @@ GroundBrdfVeg::kernel_value_at_params(const blitz::Array<double, 1>& params,
                                 &Azm);
 }
 
-double GroundBrdfVeg::kernel_value(int Spec_index, double Sza, double Vza,
+double GroundBrdfVeg::kernel_value(int Sensor_index, double Sza, double Vza,
                                    double Azm)
 {
-  blitz::Array<double, 1> params = kernel_value_params(Spec_index);
+  blitz::Array<double, 1> params = kernel_value_params(Sensor_index);
   return kernel_value_at_params(params, Sza, Vza, Azm);
 }
 
@@ -385,10 +389,10 @@ GroundBrdfSoil::kernel_value_at_params(const blitz::Array<double, 1>& params,
                                  &Azm);
 }
 
-double GroundBrdfSoil::kernel_value(int Spec_index, double Sza, double Vza,
+double GroundBrdfSoil::kernel_value(int Sensor_index, double Sza, double Vza,
                                     const double Azm)
 {
-  blitz::Array<double, 1> params = kernel_value_params(Spec_index);
+  blitz::Array<double, 1> params = kernel_value_params(Sensor_index);
   return kernel_value_at_params(params, Sza, Vza, Azm);
 }
 

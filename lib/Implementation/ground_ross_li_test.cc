@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(serialization)
 }
 
 // Origin: plan FT9 step 4f, bug list row 137
-BOOST_AUTO_TEST_CASE(bad_spec_index)
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
 {
   boost::shared_ptr<GroundRossLi> g = make_ground();
   CHECK_THROW_EXCEPTION_CONTAINS(g->reference_point(2), "Value:           2");

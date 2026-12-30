@@ -53,7 +53,7 @@ public:
                                    : static_cast<int>(channel_domains.size());
   }
 
-  SpectralDomain spectral_domain(int Spec_index) const override;
+  SpectralDomain spectral_domain(int Sensor_index) const override;
   Spectrum radiance(int sensor_index,
                     bool skip_jacobian = false) const override;
   virtual void

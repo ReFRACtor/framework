@@ -47,9 +47,9 @@ public:
   /// often enough to be worth wrapping in a function.
   //-----------------------------------------------------------------------
 
-  DoubleWithUnit center(int Spec_index, const Unit& U) const
+  DoubleWithUnit center(int Sensor_index, const Unit& U) const
   {
-    return ((lower_bound(Spec_index) + upper_bound(Spec_index)) / 2.0)
+    return ((lower_bound(Sensor_index) + upper_bound(Sensor_index)) / 2.0)
         .convert_wave(U);
   }
 
@@ -57,10 +57,10 @@ public:
   /// Lower bound of window slot.
   //-----------------------------------------------------------------------
 
-  DoubleWithUnit lower_bound(int Spec_index) const
+  DoubleWithUnit lower_bound(int Sensor_index) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return lower_b[static_cast<std::size_t>(Spec_index)];
+    range_check(Sensor_index, 0, number_spectrometer());
+    return lower_b[static_cast<std::size_t>(Sensor_index)];
   }
 
   //-----------------------------------------------------------------------
@@ -68,15 +68,16 @@ public:
   /// reverses ordering.
   //-----------------------------------------------------------------------
 
-  DoubleWithUnit lower_bound(int Spec_index, const Unit& U) const
+  DoubleWithUnit lower_bound(int Sensor_index, const Unit& U) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
+    range_check(Sensor_index, 0, number_spectrometer());
     return DoubleWithUnit(
-        std::min(
-            upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
-            lower_b[static_cast<std::size_t>(Spec_index)]
-                .convert_wave(U)
-                .value),
+        std::min(upper_b[static_cast<std::size_t>(Sensor_index)]
+                     .convert_wave(U)
+                     .value,
+                 lower_b[static_cast<std::size_t>(Sensor_index)]
+                     .convert_wave(U)
+                     .value),
         U);
   }
 
@@ -84,10 +85,10 @@ public:
   /// Upper bound of window slot.
   //-----------------------------------------------------------------------
 
-  DoubleWithUnit upper_bound(int Spec_index) const
+  DoubleWithUnit upper_bound(int Sensor_index) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
-    return upper_b[static_cast<std::size_t>(Spec_index)];
+    range_check(Sensor_index, 0, number_spectrometer());
+    return upper_b[static_cast<std::size_t>(Sensor_index)];
   }
 
   //-----------------------------------------------------------------------
@@ -95,15 +96,16 @@ public:
   /// reverses ordering.
   //-----------------------------------------------------------------------
 
-  DoubleWithUnit upper_bound(int Spec_index, const Unit& U) const
+  DoubleWithUnit upper_bound(int Sensor_index, const Unit& U) const
   {
-    range_check(Spec_index, 0, number_spectrometer());
+    range_check(Sensor_index, 0, number_spectrometer());
     return DoubleWithUnit(
-        std::max(
-            upper_b[static_cast<std::size_t>(Spec_index)].convert_wave(U).value,
-            lower_b[static_cast<std::size_t>(Spec_index)]
-                .convert_wave(U)
-                .value),
+        std::max(upper_b[static_cast<std::size_t>(Sensor_index)]
+                     .convert_wave(U)
+                     .value,
+                 lower_b[static_cast<std::size_t>(Sensor_index)]
+                     .convert_wave(U)
+                     .value),
         U);
   }
 

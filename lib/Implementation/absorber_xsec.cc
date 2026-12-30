@@ -198,14 +198,14 @@ ArrayAdWithUnit<double, 2> AbsorberXSec::gas_number_density_level() const
 // the levels, so dry air and water together (AbsorberAbsco's function of the
 // same name is something else, see there).
 ArrayAdWithUnit<double, 1>
-AbsorberXSec::total_air_number_density_layer(int spec_index) const
+AbsorberXSec::total_air_number_density_layer(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   cache.fill_cache_if_needed(*this);
 
   // Ensure consistency of units of items to be integraded
   ArrayAdWithUnit<double, 1> height_delta(
-      cache.height_delta_layer[static_cast<std::size_t>(spec_index)].convert(
+      cache.height_delta_layer[static_cast<std::size_t>(sensor_index)].convert(
           Unit("cm")));
   ArrayAdWithUnit<double, 1> air_dens_lev(
       total_air_number_density_level().convert(Unit("cm^-3")));
@@ -224,14 +224,14 @@ AbsorberXSec::total_air_number_density_layer(int spec_index) const
 }
 
 ArrayAdWithUnit<double, 2>
-AbsorberXSec::gas_number_density_layer(int spec_index) const
+AbsorberXSec::gas_number_density_layer(int sensor_index) const
 {
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   cache.fill_cache_if_needed(*this);
 
   // Ensure consistency of units of items to be integraded
   ArrayAdWithUnit<double, 1> height_delta(
-      cache.height_delta_layer[static_cast<std::size_t>(spec_index)].convert(
+      cache.height_delta_layer[static_cast<std::size_t>(sensor_index)].convert(
           Unit("cm")));
   ArrayAdWithUnit<double, 2> gas_dens_lev(
       gas_number_density_level().convert(Unit("cm^-3")));
@@ -251,12 +251,12 @@ AbsorberXSec::gas_number_density_layer(int spec_index) const
   return ArrayAdWithUnit<double, 2>(gas_dens_lay, Unit("cm^-2"));
 }
 
-ArrayAd<double, 2> AbsorberXSec::optical_depth_each_layer(double wn,
-                                                          int spec_index) const
+ArrayAd<double, 2>
+AbsorberXSec::optical_depth_each_layer(double wn, int sensor_index) const
 {
   cache.fill_cache_if_needed(*this);
 
-  range_check(spec_index, 0, number_spectrometer());
+  range_check(sensor_index, 0, number_spectrometer());
   // The tables would extrapolate to an infinite wavenumber
   if(!std::isfinite(wn)) {
     Exception e;
@@ -287,7 +287,7 @@ ArrayAd<double, 2> AbsorberXSec::optical_depth_each_layer(double wn,
 
     for(int lay_idx = 0; lay_idx < press->number_layer(); lay_idx++) {
       AutoDerivativeWithUnit<double> height_diff(
-          cache.height_delta_layer[static_cast<std::size_t>(spec_index)](
+          cache.height_delta_layer[static_cast<std::size_t>(sensor_index)](
               lay_idx));
       gas_od(lay_idx, gas_idx) =
           height_diff.value *

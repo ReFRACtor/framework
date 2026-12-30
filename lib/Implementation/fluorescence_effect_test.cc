@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(creation)
   Array<double, 1> coeff(2);
   coeff = -1.35039e-09, 0.0016;
   DoubleWithUnit lza(0, units::deg);
-  int spec_index = 0;
+  int sensor_index = 0;
   DoubleWithUnit reference_wn(13245.0, units::inv_cm);
   Unit conv_unit("W / cm^2 / sr / cm^-1");
   Array<double, 2> stokes_coeff_v(4, 3);
@@ -35,7 +35,7 @@ BOOST_AUTO_TEST_CASE(creation)
       new StokesCoefficientConstant(stokes_coeff_v));
   FluorescenceEffect fluor_created(
       coeff, boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere),
-      stokes_coeff, lza, spec_index, reference_wn, conv_unit);
+      stokes_coeff, lza, sensor_index, reference_wn, conv_unit);
 
   BOOST_CHECK_MATRIX_CLOSE(config_fluor->coefficient().value(),
                            fluor_created.coefficient().value());
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(small_range)
   Array<double, 1> coeff(2);
   coeff = -1.35039e-09, 0.0016;
   DoubleWithUnit lza(0, units::deg);
-  int spec_index = 0;
+  int sensor_index = 0;
   DoubleWithUnit reference_wn(13245.0, units::inv_cm);
   Unit conv_unit("W / cm^2 / sr / cm^-1");
 
@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(small_range)
       boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere);
   boost::shared_ptr<AtmosphereStandard> atm =
       detached_copy(config_atm_oco, config_state_vector);
-  FluorescenceEffect fluor_created(coeff, atm, stokes_coeff, lza, spec_index,
+  FluorescenceEffect fluor_created(coeff, atm, stokes_coeff, lza, sensor_index,
                                    reference_wn, conv_unit);
 
   // Set up statevector stuff so that we can properly

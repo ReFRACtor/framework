@@ -32,11 +32,11 @@ public:
     return high_stream_rt->reflectance_units();
   }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const override;
+                                 int Sensor_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const override;
+                                         int Sensor_index) const override;
   virtual ArrayAd<double, 2> correction_only(const SpectralDomain& Spec_domain,
-                                             int Spec_index) const;
+                                             int Sensor_index) const;
   void print(std::ostream& Os, bool Short_form = false) const override;
   boost::shared_ptr<RadiativeTransfer> low_stream_radiative_transfer() const
   {
@@ -55,7 +55,7 @@ public:
     return res;
   }
 private:
-  void calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
+  void calc_correction(const SpectralDomain& Spec_domain, int Sensor_index,
                        bool Calc_jacobian, bool Skip_stokes_calc) const;
   boost::shared_ptr<RadiativeTransferSingleWn> low_stream_rt, high_stream_rt;
   std::vector<std::vector<double>> optical_depth_boundary;

@@ -15,7 +15,7 @@ public:
   /// Uncertainty on radiance, for given spectral band.
   //-----------------------------------------------------------------------
   virtual blitz::Array<double, 1>
-  uncertainty(int Spec_index,
+  uncertainty(int Sensor_index,
               const blitz::Array<double, 1>& Radiance) const = 0;
 
   //-----------------------------------------------------------------------

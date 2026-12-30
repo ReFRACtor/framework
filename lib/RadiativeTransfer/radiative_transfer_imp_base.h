@@ -23,13 +23,13 @@ public:
   //-----------------------------------------------------------------------
 
   virtual boost::shared_ptr<Spectrum>
-  reflectance_ptr(const SpectralDomain& Spec_domain, int Spec_index,
+  reflectance_ptr(const SpectralDomain& Spec_domain, int Sensor_index,
                   bool Skip_jacobian = false) const = 0;
 
-  Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
+  Spectrum reflectance(const SpectralDomain& Spec_domain, int Sensor_index,
                        bool Skip_jacobian = false) const override
   {
-    Spectrum res = *reflectance_ptr(Spec_domain, Spec_index, Skip_jacobian);
+    Spectrum res = *reflectance_ptr(Spec_domain, Sensor_index, Skip_jacobian);
     return res;
   }
 

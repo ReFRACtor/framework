@@ -50,9 +50,9 @@ public:
   blitz::Array<double, 2> config_covariance;
 
   /// Useful function that appears in a few tests, so collect here
-  DoubleWithUnit high_res_extension(int Spec_index) const
+  DoubleWithUnit high_res_extension(int Sensor_index) const
   {
-    return config_instrument->high_res_extension(Spec_index);
+    return config_instrument->high_res_extension(Sensor_index);
   }
 
   /// The configuration's instrument with another high resolution
@@ -60,13 +60,13 @@ public:
   /// shares the sample grids and ILS functions, so it follows the same
   /// state vector.
   boost::shared_ptr<Instrument>
-  instrument_with_extension(int Spec_index,
+  instrument_with_extension(int Sensor_index,
                             const DoubleWithUnit& Extension) const
   {
     auto inst = boost::dynamic_pointer_cast<IlsInstrument>(config_instrument);
     if(!inst)
       throw Exception("The configuration's instrument isn't an IlsInstrument");
-    auto ils = boost::dynamic_pointer_cast<IlsGrating>(inst->ils(Spec_index));
+    auto ils = boost::dynamic_pointer_cast<IlsGrating>(inst->ils(Sensor_index));
     if(!ils)
       throw Exception("The configuration's ILS isn't an IlsGrating");
     std::vector<boost::shared_ptr<Ils>> ils_list;
@@ -75,22 +75,23 @@ public:
       ils_list.push_back(inst->ils(i));
       corr.push_back(inst->instrument_correction(i));
     }
-    ils_list[static_cast<std::size_t>(Spec_index)] =
+    ils_list[static_cast<std::size_t>(Sensor_index)] =
         boost::make_shared<IlsGrating>(ils->sample_grid(), ils->ils_function(),
                                        Extension);
     return boost::make_shared<IlsInstrument>(ils_list, corr);
   }
 
-  SpectralDomain lowres_grid(int Spec_index) const
+  SpectralDomain lowres_grid(int Sensor_index) const
   {
     return config_spectral_window->apply(
-        config_instrument->pixel_spectral_domain(Spec_index), Spec_index);
+        config_instrument->pixel_spectral_domain(Sensor_index), Sensor_index);
   }
 
-  SpectralDomain highres_grid(int Spec_index) const
+  SpectralDomain highres_grid(int Sensor_index) const
   {
     return config_spectrum_sampling->spectral_domain(
-        Spec_index, lowres_grid(Spec_index), high_res_extension(Spec_index));
+        Sensor_index, lowres_grid(Sensor_index),
+        high_res_extension(Sensor_index));
   }
 
   /// This is an epsilon that can be used to generate finite

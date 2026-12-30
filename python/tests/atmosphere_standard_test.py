@@ -15,9 +15,9 @@ def fresh_atmosphere():
 
 
 # Origin: plan F0 step 8b (probe first), bug list row 39; a strict xfail until fixed in F0 step 9.
-# optical_depth_wrt_rt returns the cache hit for the previous spec_index at the same wavenumber.
+# optical_depth_wrt_rt returns the cache hit for the previous sensor_index at the same wavenumber.
 @require_serialize
-def test_optical_depth_wrt_rt_spec_index_change():
+def test_optical_depth_wrt_rt_sensor_index_change():
     a = fresh_atmosphere()
     a.optical_depth_wrt_rt(WN, 0)
     od_after = a.optical_depth_wrt_rt(WN, 1).value.copy()
@@ -26,9 +26,9 @@ def test_optical_depth_wrt_rt_spec_index_change():
 
 
 # Origin: plan F0 step 8b (probe first), bug list row 39; a strict xfail until fixed in F0 step 9.
-# column_optical_depth returns the cache hit for the previous spec_index at the same wavenumber.
+# column_optical_depth returns the cache hit for the previous sensor_index at the same wavenumber.
 @require_serialize
-def test_column_optical_depth_spec_index_change():
+def test_column_optical_depth_sensor_index_change():
     a = fresh_atmosphere()
     a.column_optical_depth(WN, 0, "O2")
     c_after = a.column_optical_depth(WN, 1, "O2").value

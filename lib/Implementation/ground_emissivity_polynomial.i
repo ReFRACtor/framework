@@ -18,13 +18,13 @@ public:
                              const std::vector<std::string>& Desc_band_names,
                              boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
-  virtual const AutoDerivative<double> emissivity(const DoubleWithUnit wave_point, const int spec_index) const;
+  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int sensor_index) const;
+  virtual const AutoDerivative<double> emissivity(const DoubleWithUnit wave_point, const int sensor_index) const;
   virtual const int number_spectrometer() const;
   virtual const int number_params() const;
-  virtual const ArrayAd<double, 1> emiss_coefficients(const int spec_index) const;
-  virtual const blitz::Array<double, 2> emiss_covariance(const int spec_index) const;
-  virtual const DoubleWithUnit reference_point(const int spec_index) const;
+  virtual const ArrayAd<double, 1> emiss_coefficients(const int sensor_index) const;
+  virtual const blitz::Array<double, 2> emiss_covariance(const int sensor_index) const;
+  virtual const DoubleWithUnit reference_point(const int sensor_index) const;
   %python_attribute(sub_state_identifier, std::string);
   virtual std::string state_vector_name_i(int i) const;
   virtual void print(std::ostream& Os) const;

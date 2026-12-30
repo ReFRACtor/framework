@@ -28,11 +28,11 @@ public:
 	double Water_vapor_fraction_threshold = 0.8);
   %python_attribute(number_stokes, virtual int)
   virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-					 int Spec_index) const;
+					 int Sensor_index) const;
   virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const;
+  (const SpectralDomain& Spec_domain, int Sensor_index) const;
   virtual ArrayAd<double, 2> correction_only
-  (const SpectralDomain& Spec_domain, int Spec_index) const;
+  (const SpectralDomain& Spec_domain, int Sensor_index) const;
   %python_attribute(low_stream_radiative_transfer, boost::shared_ptr<RadiativeTransfer>)
   %python_attribute(high_stream_radiative_transfer, boost::shared_ptr<RadiativeTransfer>)
   %pickle_serialization();

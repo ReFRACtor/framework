@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE(accessors_and_names)
 }
 
 // Origin: plan FT9 step 4f, bug list row 137
-BOOST_AUTO_TEST_CASE(bad_spec_index)
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
 {
   Array<double, 2> spec_coeffs(1, 2);
   spec_coeffs = 0.95, 1e-4;

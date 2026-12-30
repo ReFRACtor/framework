@@ -28,26 +28,26 @@ public:
   static constexpr int BRDF_WEIGHT_INTERCEPT_INDEX = 5;
   static constexpr int BRDF_WEIGHT_SLOPE_INDEX = 6;
 
-  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int spec_index) const;
+  virtual ArrayAd<double, 1> surface_parameter(const double wn, const int sensor_index) const;
   virtual int number_spectrometer() const;
   virtual const int number_weight_parameters() const;
-  virtual const AutoDerivative<double> weight(double wn, int spec_index) const;
-  virtual const AutoDerivative<double> weight_intercept(int spec_index) const;
-  virtual const AutoDerivative<double> weight_slope(int spec_index) const;
-  virtual const ArrayAd<double, 1> weight_parameters(const int spec_index) const;
-  virtual const AutoDerivative<double> rahman_factor(int spec_index) const;
-  virtual const AutoDerivative<double> hotspot_parameter(int spec_index) const;
-  virtual const AutoDerivative<double> asymmetry_parameter(int spec_index) const;
-  virtual const AutoDerivative<double> anisotropy_parameter(int spec_index) const;
-  virtual const AutoDerivative<double> breon_factor(int spec_index) const;
+  virtual const AutoDerivative<double> weight(double wn, int sensor_index) const;
+  virtual const AutoDerivative<double> weight_intercept(int sensor_index) const;
+  virtual const AutoDerivative<double> weight_slope(int sensor_index) const;
+  virtual const ArrayAd<double, 1> weight_parameters(const int sensor_index) const;
+  virtual const AutoDerivative<double> rahman_factor(int sensor_index) const;
+  virtual const AutoDerivative<double> hotspot_parameter(int sensor_index) const;
+  virtual const AutoDerivative<double> asymmetry_parameter(int sensor_index) const;
+  virtual const AutoDerivative<double> anisotropy_parameter(int sensor_index) const;
+  virtual const AutoDerivative<double> breon_factor(int sensor_index) const;
 
-  const blitz::Array<double, 2> brdf_covariance(int spec_index) const;
+  const blitz::Array<double, 2> brdf_covariance(int sensor_index) const;
   virtual double refractive_index(int Spec_idx) const;
-  virtual double black_sky_albedo(int Spec_index, double Sza) = 0;
-  virtual double kernel_value(int Spec_index, double Sza, double Vza,
+  virtual double black_sky_albedo(int Sensor_index, double Sza) = 0;
+  virtual double kernel_value(int Sensor_index, double Sza, double Vza,
                               double Azm) = 0;
   virtual const std::string breon_type() const = 0;
-  virtual DoubleWithUnit reference_point(int spec_index) const;
+  virtual DoubleWithUnit reference_point(int sensor_index) const;
   virtual std::string sub_state_identifier() const;
   virtual std::string state_vector_name_i(int i) const;
   virtual std::string desc() const;
@@ -59,9 +59,9 @@ public:
                 const ArrayWithUnit<double, 1>& Ref_points, 
                 const std::vector<std::string>& Desc_band_names,
                 boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
-  virtual double black_sky_albedo(int Spec_index, double Sza);
+  virtual double black_sky_albedo(int Sensor_index, double Sza);
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
-  virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
+  virtual double kernel_value(int Sensor_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
   %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();
@@ -73,9 +73,9 @@ public:
                  const ArrayWithUnit<double, 1>& Ref_points,
                  const std::vector<std::string>& Desc_band_names,
                  boost::shared_ptr<StateMapping> Mapping = boost::make_shared<StateMappingLinear>());
-  virtual double black_sky_albedo(int Spec_index, double Sza);
+  virtual double black_sky_albedo(int Sensor_index, double Sza);
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
-  virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
+  virtual double kernel_value(int Sensor_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
   %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();

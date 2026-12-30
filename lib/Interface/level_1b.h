@@ -106,7 +106,7 @@ public:
   /// \return Relative velocity
   //-----------------------------------------------------------------------
 
-  virtual DoubleWithUnit relative_velocity(int Spec_index) const = 0;
+  virtual DoubleWithUnit relative_velocity(int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Returns the sample grid (ie wavenumber, wavelength, etc) for the
@@ -115,13 +115,13 @@ public:
   /// that measured the data.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain sample_grid(int Spec_index) const = 0;
+  virtual SpectralDomain sample_grid(int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Time of sounding.
   //-----------------------------------------------------------------------
 
-  virtual Time time(int Spec_index) const = 0;
+  virtual Time time(int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Print description of object.
@@ -135,7 +135,7 @@ public:
   /// radiance.
   //-----------------------------------------------------------------------
 
-  virtual SpectralRange radiance(int Spec_index) const = 0;
+  virtual SpectralRange radiance(int Sensor_index) const = 0;
 
   //-----------------------------------------------------------------------
   /// Calculate an approximation to the size of the continuum signal
@@ -148,7 +148,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual DoubleWithUnit
-  signal(int Spec_index,
+  signal(int Sensor_index,
          const std::vector<int>& Sample_indexes = std::vector<int>()) const;
 private:
   FP_SERIALIZABLE();

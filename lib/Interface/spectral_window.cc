@@ -38,9 +38,9 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 
 SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
-                                     int Spec_index) const
+                                     int Sensor_index) const
 {
-  std::vector<int> gi = grid_indexes(Grid, Spec_index);
+  std::vector<int> gi = grid_indexes(Grid, Sensor_index);
   Array<double, 1> res(static_cast<int>(gi.size()));
   Array<int, 1> sind;
   if(Grid.sample_index().rows() > 0)
@@ -61,9 +61,9 @@ SpectralDomain SpectralWindow::apply(const SpectralDomain& Grid,
 /// possibly empty part of the spectrum that passes through the window.
 //-----------------------------------------------------------------------
 
-Spectrum SpectralWindow::apply(const Spectrum& Spec, int Spec_index) const
+Spectrum SpectralWindow::apply(const Spectrum& Spec, int Sensor_index) const
 {
-  std::vector<int> gi = grid_indexes(Spec.spectral_domain(), Spec_index);
+  std::vector<int> gi = grid_indexes(Spec.spectral_domain(), Sensor_index);
   Array<double, 1> res_d(static_cast<int>(gi.size()));
   ArrayAd<double, 1> res_r(static_cast<int>(gi.size()),
                            Spec.spectral_range().data_ad().number_variable());

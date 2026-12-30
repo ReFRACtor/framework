@@ -15,7 +15,7 @@ class UniformSpectrumSampling : public SpectrumSampling {
 public:
   UniformSpectrumSampling(const ArrayWithUnit<double, 1>& Spec_spacing);
 
-  virtual SpectralDomain spectral_domain(int spec_index,
+  virtual SpectralDomain spectral_domain(int sensor_index,
 					 const SpectralDomain& Lowres_grid, 
 					 const DoubleWithUnit& Edge_extension) const;
 

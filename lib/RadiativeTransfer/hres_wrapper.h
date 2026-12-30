@@ -26,11 +26,11 @@ public:
   int number_stream() const override { return rt_->number_stream(); }
   Unit reflectance_units() const override { return rt_->reflectance_units(); }
   blitz::Array<double, 1>
-  stokes_single_wn(double Wn, int Spec_index,
+  stokes_single_wn(double Wn, int Sensor_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
                        nullptr) const override;
   ArrayAd<double, 1> stokes_and_jacobian_single_wn(
-      double Wn, int Spec_index,
+      double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop =
           nullptr) const override;
   virtual boost::shared_ptr<RadiativeTransfer> rt() const { return rt_; }

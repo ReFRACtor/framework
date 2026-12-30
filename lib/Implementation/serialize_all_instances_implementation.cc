@@ -81,7 +81,7 @@ namespace FullPhysics {
 class SqrtNoiseModelTest : public NoiseModel {
 public:
   explicit SqrtNoiseModelTest(double Scale) : scale(Scale) {}
-  Array<double, 1> uncertainty([[maybe_unused]] int Spec_index,
+  Array<double, 1> uncertainty([[maybe_unused]] int Sensor_index,
                                const Array<double, 1>& Radiance) const override
   {
     Array<double, 1> r(Radiance.shape());

@@ -467,10 +467,10 @@ BOOST_AUTO_TEST_CASE(serialization)
 
 namespace {
 // The column optical depth of a gas computed from the absorber
-double column_od_reference(const Absorber& A, double Wn, int Spec_index,
+double column_od_reference(const Absorber& A, double Wn, int Sensor_index,
                            const std::string& Gas)
 {
-  Array<double, 2> t(A.optical_depth_each_layer(Wn, Spec_index).value());
+  Array<double, 2> t(A.optical_depth_each_layer(Wn, Sensor_index).value());
   return sum(t(Range::all(), A.gas_index(Gas)));
 }
 }
@@ -581,9 +581,9 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac)
   // the results.
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
-  ArrayAd<double, 1> od = atm.optical_depth_wrt_state_vector(wn, spec_index);
+  ArrayAd<double, 1> od = atm.optical_depth_wrt_state_vector(wn, sensor_index);
   Array<double, 1> od0(od.shape());
   od0 = od.value();
   Array<double, 2> jac = od.jacobian().copy();
@@ -593,7 +593,7 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac)
     sv.update_state(svn);
     Array<double, 1> jacfd(od0.shape());
     jacfd =
-        (atm.optical_depth_wrt_rt(wn, spec_index).value() - od0) / epsilon(i);
+        (atm.optical_depth_wrt_rt(wn, sensor_index).value() - od0) / epsilon(i);
     if(false) { // Can turn this off to dump values,
                 // if needed for debugging
       double diff = max(abs(jac(Range::all(), i) - jacfd));
@@ -626,10 +626,10 @@ BOOST_AUTO_TEST_CASE(ssa_jac)
   // the results.
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
   ArrayAd<double, 1> ssa =
-      atm.single_scattering_albedo_wrt_state_vector(wn, spec_index);
+      atm.single_scattering_albedo_wrt_state_vector(wn, sensor_index);
   Array<double, 1> ssa0(ssa.shape());
   ssa0 = ssa.value();
   Array<double, 2> jac = ssa.jacobian().copy();
@@ -639,7 +639,7 @@ BOOST_AUTO_TEST_CASE(ssa_jac)
     sv.update_state(svn);
     Array<double, 1> jacfd(ssa0.shape());
     jacfd =
-        (atm.single_scattering_albedo_wrt_rt(wn, spec_index).value() - ssa0) /
+        (atm.single_scattering_albedo_wrt_rt(wn, sensor_index).value() - ssa0) /
         epsilon(i);
     if(false) { // Can turn this off to dump values,
                 // if needed for debugging
@@ -668,10 +668,10 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
       dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
   ArrayAd<double, 3> sm =
-      atm.phase_function_moments_wrt_state_vector(wn, spec_index);
+      atm.phase_function_moments_wrt_state_vector(wn, sensor_index);
   Array<double, 3> sm0(sm.shape());
   sm0 = sm.value();
   Array<double, 4> jac = sm.jacobian().copy();
@@ -680,8 +680,9 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 3> jacfd(sm.shape());
-    jacfd = (atm.phase_function_moments_wrt_rt(wn, spec_index).value() - sm0) /
-            epsilon(i);
+    jacfd =
+        (atm.phase_function_moments_wrt_rt(wn, sensor_index).value() - sm0) /
+        epsilon(i);
     Array<double, 3> diff(jac(Range::all(), Range::all(), Range::all(), i) -
                           jacfd);
     if(false) { // Can turn this off to dump values,
@@ -761,9 +762,9 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac_quick)
       atm.optical_depth_wrt_state_vector(12929.94, 0).value(), od_expect, 1e-6);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
-  ArrayAd<double, 1> od = atm.optical_depth_wrt_state_vector(wn, spec_index);
+  ArrayAd<double, 1> od = atm.optical_depth_wrt_state_vector(wn, sensor_index);
   check_snapshot_ad("optical_depth", od);
   Array<double, 1> od0(od.value().copy());
   Array<double, 2> jac = od.jacobian().copy();
@@ -773,7 +774,7 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac_quick)
     sv.update_state(svn);
     Array<double, 1> jacfd(od0.shape());
     jacfd =
-        (atm.optical_depth_wrt_rt(wn, spec_index).value() - od0) / epsilon(i);
+        (atm.optical_depth_wrt_rt(wn, sensor_index).value() - od0) / epsilon(i);
     BOOST_CHECK(max(abs(jacfd)) > 0);
     BOOST_CHECK_MATRIX_CLOSE_TOL(jac(Range::all(), i), jacfd, 1e-6);
   }
@@ -797,10 +798,10 @@ BOOST_AUTO_TEST_CASE(ssa_jac_quick)
       ssa_expect, 1e-6);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
   ArrayAd<double, 1> ssa =
-      atm.single_scattering_albedo_wrt_state_vector(wn, spec_index);
+      atm.single_scattering_albedo_wrt_state_vector(wn, sensor_index);
   check_snapshot_ad("single_scattering_albedo", ssa);
   Array<double, 1> ssa0(ssa.value().copy());
   Array<double, 2> jac = ssa.jacobian().copy();
@@ -810,7 +811,7 @@ BOOST_AUTO_TEST_CASE(ssa_jac_quick)
     sv.update_state(svn);
     Array<double, 1> jacfd(ssa0.shape());
     jacfd =
-        (atm.single_scattering_albedo_wrt_rt(wn, spec_index).value() - ssa0) /
+        (atm.single_scattering_albedo_wrt_rt(wn, sensor_index).value() - ssa0) /
         epsilon(i);
     BOOST_CHECK(max(abs(jacfd)) > 0);
     // The long case's test: small absolute or small relative difference
@@ -827,10 +828,10 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac_quick)
       dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
-  int spec_index = 2;
+  int sensor_index = 2;
   double wn = 4820.0;
   ArrayAd<double, 3> sm =
-      atm.phase_function_moments_wrt_state_vector(wn, spec_index);
+      atm.phase_function_moments_wrt_state_vector(wn, sensor_index);
   // The scattering moments don't depend on the gases: the surface
   // pressure (the Rayleigh optical depth) and two aerosols in the
   // snapshot, the finite difference on one aerosol only (each
@@ -859,8 +860,9 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac_quick)
     svn(i) += epsilon(i);
     sv.update_state(svn);
     Array<double, 3> jacfd(sm.shape());
-    jacfd = (atm.phase_function_moments_wrt_rt(wn, spec_index).value() - sm0) /
-            epsilon(i);
+    jacfd =
+        (atm.phase_function_moments_wrt_rt(wn, sensor_index).value() - sm0) /
+        epsilon(i);
     BOOST_CHECK(max(abs(jacfd)) > 0);
     Array<double, 3> diff(jac(Range::all(), Range::all(), Range::all(), i) -
                           jacfd);

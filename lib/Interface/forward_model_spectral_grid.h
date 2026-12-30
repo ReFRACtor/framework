@@ -56,28 +56,28 @@ public:
   /// The low resolution grid.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain low_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain low_resolution_grid(int Sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The high resolution grid, possibly nonuniform
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain high_resolution_grid(int Spec_index) const;
+  virtual SpectralDomain high_resolution_grid(int Sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// The high resolution grid, interpolated to be uniform.
   //-----------------------------------------------------------------------
 
   virtual SpectralDomain
-  high_resolution_interpolated_grid(int Spec_index) const;
+  high_resolution_interpolated_grid(int Sensor_index) const;
 
   virtual Spectrum interpolate_spectrum(const Spectrum& Spec_in,
-                                        int Spec_index) const;
+                                        int Sensor_index) const;
 
   //-----------------------------------------------------------------------
   /// Pixel indexes to use for low resolution grid.
   //-----------------------------------------------------------------------
-  virtual std::vector<int> pixel_list(int Spec_index) const;
+  virtual std::vector<int> pixel_list(int Sensor_index) const;
   virtual std::vector<boost::shared_ptr<GenericObject>> subobject_list() const
   {
     std::vector<boost::shared_ptr<GenericObject>> res;

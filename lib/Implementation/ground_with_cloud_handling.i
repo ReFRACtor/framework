@@ -16,7 +16,7 @@ public:
 			  const boost::shared_ptr<Ground>& Ground_cloud,
 			  bool Do_cloud = false);
   virtual ArrayAd<double, 1> surface_parameter
-    (const double wn, const int spec_index) const;
+    (const double wn, const int sensor_index) const;
   %python_attribute_with_set(do_cloud, bool);
   %python_attribute(ground_clear, boost::shared_ptr<Ground>);
   %python_attribute(ground_cloud, boost::shared_ptr<Ground>);

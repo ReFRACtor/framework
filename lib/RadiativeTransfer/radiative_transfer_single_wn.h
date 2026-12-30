@@ -50,9 +50,9 @@ public:
 
   virtual int number_stream() const = 0;
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const override;
+                                 int Sensor_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const override;
+                                         int Sensor_index) const override;
 
   //-----------------------------------------------------------------------
   /// Calculate stokes vector for the given wavenumber. You can
@@ -61,7 +61,7 @@ public:
   /// to calculate this.
   ///
   /// \param Wn Wavenumber to calculate for. This should be in cm^-1
-  /// \param Spec_index The Spectral index
+  /// \param Sensor_index The Spectral index
   /// \param Opt_prop Optional optical properties to use, rather than
   ///   calculating.
   /// \return The set of stokes coefficients. This is
@@ -69,7 +69,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual blitz::Array<double, 1> stokes_single_wn(
-      double Wn, int Spec_index,
+      double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const = 0;
 
   //-----------------------------------------------------------------------
@@ -79,7 +79,7 @@ public:
   /// to calculate this.
   ///
   /// \param Wn Wavenumber to calculate for. This should be in cm^-1
-  /// \param Spec_index The Spectral index
+  /// \param Sensor_index The Spectral index
   /// \param Opt_prop Optional optical properties to use, rather than
   ///   calculating.
   /// \return The set of stokes coefficients. This is
@@ -87,7 +87,7 @@ public:
   //-----------------------------------------------------------------------
 
   virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(
-      double Wn, int Spec_index,
+      double Wn, int Sensor_index,
       const boost::shared_ptr<OpticalProperties>& Opt_prop = nullptr) const = 0;
   void print(std::ostream& Os, bool Short_form = false) const override;
 

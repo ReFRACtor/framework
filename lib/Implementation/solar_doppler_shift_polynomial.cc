@@ -28,12 +28,12 @@ FP_IMPLEMENT(SolarDopplerShiftPolynomial);
 #include "register_lua.h"
 
 boost::shared_ptr<SolarDopplerShift>
-create_from_l1b(const Level1b& l1b, int spec_index, bool do_doppler_shift)
+create_from_l1b(const Level1b& l1b, int sensor_index, bool do_doppler_shift)
 {
   return boost::shared_ptr<SolarDopplerShift>(new SolarDopplerShiftPolynomial(
-      l1b.time(spec_index), l1b.latitude(spec_index),
-      l1b.solar_zenith(spec_index), l1b.solar_azimuth(spec_index),
-      l1b.altitude(spec_index), DefaultConstant(), do_doppler_shift));
+      l1b.time(sensor_index), l1b.latitude(sensor_index),
+      l1b.solar_zenith(sensor_index), l1b.solar_azimuth(sensor_index),
+      l1b.altitude(sensor_index), DefaultConstant(), do_doppler_shift));
 }
 
 // clang-format off

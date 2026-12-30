@@ -17,7 +17,7 @@ public:
      const SpectralDomain& Wn2,
      const SpectralDomain& Wn3,
      const boost::shared_ptr<SpectrumSampling>& Interpolated_sampling);
-  virtual SpectralDomain spectral_domain(int spec_index,
+  virtual SpectralDomain spectral_domain(int sensor_index,
 		 const SpectralDomain& Lowres_grid, 
 		 const DoubleWithUnit& Edge_extension) const;
   %pickle_serialization();

@@ -29,14 +29,14 @@ public:
   /// Spectrum say which.
   ///
   /// \param Spec_domain List of wavenumber/wavelength to calculate for.
-  /// \param Spec_index The Spectral index
+  /// \param Sensor_index The Spectral index
   /// \param Skip_jacobian If true, don't do the Jacobian
   /// calculation. Often this is significantly faster to calculate.
   /// \return The set of values.
   //-----------------------------------------------------------------------
 
   virtual Spectrum reflectance(const SpectralDomain& Spec_domain,
-                               int Spec_index,
+                               int Sensor_index,
                                bool Skip_jacobian = false) const = 0;
 
   //-----------------------------------------------------------------------

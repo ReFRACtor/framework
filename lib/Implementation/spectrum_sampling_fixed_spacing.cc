@@ -25,10 +25,10 @@ REGISTER_LUA_END()
 
 // See base class for description.
 SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
-    int spec_index, const SpectralDomain& Lowres_grid,
+    int sensor_index, const SpectralDomain& Lowres_grid,
     const DoubleWithUnit& Edge_extension) const
 {
-  range_check(spec_index, 0, spec_spacing.rows());
+  range_check(sensor_index, 0, spec_spacing.rows());
 
   // Units we input and want to output and the units we
   // use for computing the grid
@@ -36,7 +36,7 @@ SpectralDomain SpectrumSamplingFixedSpacing::spectral_domain(
   Unit u_comp = spec_spacing.units;
 
   // Determines how we compute the gridding, use a shorter name
-  DoubleWithUnit sp = spec_spacing(spec_index);
+  DoubleWithUnit sp = spec_spacing(sensor_index);
 
   // Make sure low res grid and ils half width have commensurate units. A
   // width of 0 is 0 in any unit (the default of IdentityIls is 0 nm).

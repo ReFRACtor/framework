@@ -21,7 +21,7 @@ public:
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges);
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges, const blitz::Array<bool, 2>& Bad_sample_mask);
   SpectralWindowRange(const ArrayWithUnit<double, 3>& Microwindow_ranges, const std::vector<blitz::Array<bool, 1> >& Bad_sample_mask);
-  virtual std::vector<int> grid_indexes(const SpectralDomain& Grid, int Spec_index) const;
+  virtual std::vector<int> grid_indexes(const SpectralDomain& Grid, int Sensor_index) const;
   %python_attribute_derived(number_spectrometer, int);
   %python_attribute_derived(spectral_bound, SpectralBound);
   %python_attribute_with_set(range_array, ArrayWithUnit<double, 3>);

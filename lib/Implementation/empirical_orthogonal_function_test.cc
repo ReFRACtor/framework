@@ -330,9 +330,9 @@ BOOST_AUTO_TEST_CASE(interpolate_to_sample_grid)
 }
 
 // Origin: F0 step 6 (golden archives), bug 116. The constructor from a
-// waveform (empirical_orthogonal_function.h, the first one) left spec_index_, eof_scale_uncertainty_ and
+// waveform (empirical_orthogonal_function.h, the first one) left sensor_index_, eof_scale_uncertainty_ and
 // scale_to_stddev_ uninitialized, so sub_state_identifier()
-// ("eof_<order>_<spec_index+1>") and print() read indeterminate values,
+// ("eof_<order>_<sensor_index+1>") and print() read indeterminate values,
 // and serialization wrote them (the golden archive differed run to run).
 // Shown by building the object over memory filled with two different
 // byte patterns: the identifier followed the pattern. An optimized build

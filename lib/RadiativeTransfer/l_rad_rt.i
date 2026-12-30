@@ -39,10 +39,10 @@ public:
 	     bool Use_tms_correction = true);
 
   blitz::Array<double, 1> stokes_corr
-  (double Wn, int Spec_index, bool have_rt,
+  (double Wn, int Sensor_index, bool have_rt,
    const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL);
   ArrayAd<double, 1> stokes_and_jacobian_corr
-  (double Wn, int Spec_index, bool have_rt,
+  (double Wn, int Sensor_index, bool have_rt,
    const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL);
   %python_attribute(number_stokes, virtual int)
   %python_attribute(number_stream, virtual int)
@@ -77,8 +77,8 @@ public:
            int Number_stream = 4,
            double Spectrum_spacing = 0.01,
            const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
-  virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
-  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Spec_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual blitz::Array<double, 1> stokes_single_wn(double Wn, int Sensor_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
+  virtual ArrayAd<double, 1> stokes_and_jacobian_single_wn(double Wn, int Sensor_index, const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL) const;
   %python_attribute(radiative_transfer, boost::shared_ptr<RadiativeTransfer>)
   %pickle_serialization();
 };
@@ -99,9 +99,9 @@ public:
            double Spectrum_spacing = 0.01,
            const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-					 int Spec_index) const;
+					 int Sensor_index) const;
   virtual ArrayAd<double, 2> stokes_and_jacobian
-  (const SpectralDomain& Spec_domain, int Spec_index) const;
+  (const SpectralDomain& Spec_domain, int Sensor_index) const;
   %python_attribute(radiative_transfer, boost::shared_ptr<RadiativeTransfer>)
   %pickle_serialization();
 };
