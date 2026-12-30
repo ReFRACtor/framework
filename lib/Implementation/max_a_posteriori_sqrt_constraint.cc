@@ -52,10 +52,7 @@ MaxAPosterioriSqrtConstraint::MaxAPosterioriSqrtConstraint(
   Sa_chol.reference(generalized_inverse(Sa_chol_inv, 1e-20));
   Sa.resize(Xa.rows(), Xa.rows());
   Sa = blitz::sum(Sa_chol(i1, i3) * Sa_chol(i2, i3), i3);
-  blitz::Array<double, 1> x(sv->observer_claimed_size());
-  x(blitz::Range::all()) = 0;
-  blitz::Array<double, 1> z = mapping_->retrieval_state(x).value();
-  if(Xa.rows() != z.rows())
+  if(Xa.rows() != mapping_->retrieval_size(sv->observer_claimed_size()))
     throw Exception("A priori state vector size and retrieval vector size "
                     "expected by the model are not equal. :( ");
 }
@@ -94,10 +91,7 @@ MaxAPosterioriSqrtConstraint::MaxAPosterioriSqrtConstraint(
   Sa_chol.reference(generalized_inverse(Sa_chol_inv, 1e-20));
   Sa.resize(Xa.rows(), Xa.rows());
   Sa = blitz::sum(Sa_chol(i1, i3) * Sa_chol(i2, i3), i3);
-  blitz::Array<double, 1> x(sv->observer_claimed_size());
-  x(blitz::Range::all()) = 0;
-  blitz::Array<double, 1> z = mapping_->retrieval_state(x).value();
-  if(Xa.rows() != z.rows())
+  if(Xa.rows() != mapping_->retrieval_size(sv->observer_claimed_size()))
     throw Exception("A priori state vector size and retrieval vector size "
                     "expected by the model are not equal. :( ");
 }

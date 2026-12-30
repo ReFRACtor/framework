@@ -336,6 +336,14 @@ from the plan's table when the bindings change.
 * `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` derive from the new `SubStateVectorArrayRadianceScaling`
   (`SubStateVectorArray<RadianceScaling, InstrumentCorrection>`), no longer from `SubStateVectorArrayInstrumentCorrection`. An archive
   of one of these two from an earlier version can't be read, and says so.
+* `StateMapping.retrieval_size(n)` is the number of retrieval values for a state of `n` values. `MaxAPosterioriSqrtConstraint` uses it
+  in place of `retrieval_state` of zeros, which replaced the values a `StateMappingAtIndexes` keeps. A mapping written in Python that
+  keeps something of the state it is given should have its own `retrieval_size`.
+* `StateMappingAtIndexes.mapped_state` returns a copy (the next call changed an earlier result). An object that takes a
+  `StateMappingAtIndexes`, or a `StateMappingComposite` with one in it, keeps its own copy, so one mapping can be given to several
+  objects; the values the first one doesn't retrieve became the second one's. Its `state_mapping` isn't the object passed in then.
+* `StateMappingBasisMatrix.from_x_subset`, `from_x_subset_exclude_gap` and `make_maps`, the class methods refractor-muses added to
+  the class, are in framework. A retrieval grid with fewer than two points, out of order or with duplicates raises a `ValueError`.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.
@@ -595,3 +603,5 @@ Nothing in framework or refractor-muses used these, unless noted.
 * Optional in 2.0: `add_fm_state_vector_if_needed` (`muses/current_state.py`, `muses_py_fm/current_state_uip.py`) can call
   `fm_sv.attach(obj, pstart)`, adding `obj.sub_vector_size` to `pstart` after each object, in place of setting and restoring
   `observer_claimed_size`. The `fm_sv.update_state(fm_sv.state)` calls after attaching ("Initialize jacobians") aren't needed then.
+* Optional in 2.0: `muses/retrieval_array.py` can drop `_make_maps`, `_from_x_subset` and `_from_x_subset_exclude_gap` and their
+  assignments to `rf.StateMappingBasisMatrix`: framework has them, with the same results. Until then its own replace framework's.

@@ -111,6 +111,10 @@ class PyMapping(rf.StateMapping):
         hit("retrieval_state")
         return init
 
+    def retrieval_size(self, n):
+        hit("retrieval_size")
+        return n
+
     def jacobian_retrieval(self, x, jac):
         hit("jacobian_retrieval")
         return jac

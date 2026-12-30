@@ -232,4 +232,31 @@ BOOST_AUTO_TEST_CASE(argument_checks)
   BOOST_CHECK_CLOSE(acos(AutoDerivative<double>(-1.0)).value(), M_PI, 1e-10);
 }
 
+// Origin: FD1 (DC7, bug 165). In a Release build the result was wrong, with
+// values from outside of the shorter gradient.
+BOOST_AUTO_TEST_CASE(gradient_sizes_differ)
+{
+  const AutoDerivative<double> a(2.0, 0, 4), b(3.0, 1, 2), c(5.0);
+  const std::string message = "have different sizes, 4 and 2";
+  CHECK_THROW_EXCEPTION_CONTAINS(a + b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(a - b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(a * b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(a / b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(b + a, "have different sizes, 2 and 4");
+  // The value is as it was
+  AutoDerivative<double> d(a);
+  CHECK_THROW_EXCEPTION_CONTAINS(d += b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(d -= b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(d *= b, message);
+  CHECK_THROW_EXCEPTION_CONTAINS(d /= b, message);
+  BOOST_CHECK_EQUAL(d.value(), 2.0);
+  // Changed by itself
+  d += d;
+  BOOST_CHECK_EQUAL(d.value(), 4.0);
+  BOOST_CHECK_EQUAL(d.gradient()(0), 2.0);
+  // A constant goes with any size
+  BOOST_CHECK_EQUAL((a * c).number_variable(), 4);
+  BOOST_CHECK_EQUAL((c * b).number_variable(), 2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

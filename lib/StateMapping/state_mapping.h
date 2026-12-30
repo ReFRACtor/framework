@@ -43,6 +43,27 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Number of values in the retrieval view of a state with N values.
+  /// The default calls retrieval_state with N ones (not zeros, which have
+  /// no logarithm). A mapping that keeps something of the state it is given
+  /// needs its own version.
+  //-----------------------------------------------------------------------
+
+  virtual int retrieval_size(int N) const;
+
+  //-----------------------------------------------------------------------
+  /// A copy of a mapping that keeps something of the state retrieval_state
+  /// was given (StateMappingAtIndexes keeps the values that aren't
+  /// retrieved), null for one that doesn't. An object with a state takes
+  /// the copy, so that one mapping can be given to several objects.
+  //-----------------------------------------------------------------------
+
+  virtual boost::shared_ptr<StateMapping> copy_if_stateful() const
+  {
+    return nullptr;
+  }
+
+  //-----------------------------------------------------------------------
   /// Convert a jacobian in the mapped state to the retrieval state.
   //-----------------------------------------------------------------------
   virtual blitz::Array<double, 2>

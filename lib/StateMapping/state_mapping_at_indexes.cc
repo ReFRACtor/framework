@@ -53,7 +53,8 @@ ArrayAd<double, 1> StateMappingAtIndexes::mapped_state(
     input_idx++;
   }
 
-  return full_state;
+  // A copy, the next call writes into full_state
+  return full_state.copy();
 }
 
 ArrayAd<double, 1> StateMappingAtIndexes::retrieval_state(
@@ -83,6 +84,24 @@ ArrayAd<double, 1> StateMappingAtIndexes::retrieval_state(
   // leaves the state mapping as it was.
   full_state.reference(initial_values.copy());
   return retrieval_subset;
+}
+
+//-----------------------------------------------------------------------
+/// The number of indexes. An exception if one is outside of N values.
+/// The full state isn't changed.
+//-----------------------------------------------------------------------
+
+int StateMappingAtIndexes::retrieval_size(int N) const
+{
+  for(int i : retrieval_indexes_)
+    range_check(i, 0, N);
+  return retrieval_indexes_.rows();
+}
+
+boost::shared_ptr<StateMapping> StateMappingAtIndexes::copy_if_stateful() const
+{
+  return boost::shared_ptr<StateMapping>(
+      new StateMappingAtIndexes(retrieval_indexes_.copy(), full_state));
 }
 
 int StateMappingAtIndexes::state_vector_name_index(

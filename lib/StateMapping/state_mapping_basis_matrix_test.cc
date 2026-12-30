@@ -91,4 +91,14 @@ BOOST_AUTO_TEST_CASE(size_checks)
       "initial_values size needs to match inverse basis matrix cols");
 }
 
+// Origin: FD2 (DR22)
+BOOST_AUTO_TEST_CASE(retrieval_size)
+{
+  blitz::Array<double, 2> basis_matrix(3, 2);
+  basis_matrix = 1., 0., 0.5, 0.5, 0, 1;
+  StateMappingBasisMatrix m(basis_matrix);
+  BOOST_CHECK_EQUAL(m.retrieval_size(3), 2);
+  CHECK_THROW_EXCEPTION_CONTAINS(m.retrieval_size(2), "has 3 values, not 2");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

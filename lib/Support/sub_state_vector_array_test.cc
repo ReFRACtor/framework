@@ -17,6 +17,8 @@
 #include "surface_temperature_direct.h"
 #include "temperature_level_offset.h"
 #include "state_vector.h"
+#include "state_mapping_at_indexes.h"
+#include "state_mapping_composite.h"
 #include "state_mapping_offset.h"
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
@@ -28,7 +30,12 @@ namespace {
 // Smallest concrete Temperature on SubStateVectorArray.
 class TestTemperature : public SubStateVectorArray<Temperature> {
 public:
-  explicit TestTemperature(const Array<double, 1>& Coeff) { init(Coeff); }
+  explicit TestTemperature(const Array<double, 1>& Coeff,
+                           boost::shared_ptr<StateMapping> M =
+                               boost::make_shared<StateMappingLinear>())
+  {
+    init(Coeff, M);
+  }
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
@@ -166,6 +173,28 @@ BOOST_AUTO_TEST_CASE(interface_at_start)
   RadianceScalingSvMusesFit r(c, DoubleWithUnit(1, units::micron), "A");
   BOOST_CHECK(at_start(r, static_cast<const InstrumentCorrection&>(r)));
   BOOST_CHECK(at_start(r, static_cast<const RadianceScaling&>(r)));
+}
+
+// Origin: FD2 (DC3). One mapping given to two objects: the second one's
+// values replaced those the first doesn't retrieve.
+BOOST_AUTO_TEST_CASE(mapping_shared_by_two_objects)
+{
+  Array<int, 1> ind(2);
+  ind = 0, 2;
+  auto at = boost::make_shared<StateMappingAtIndexes>(ind);
+  std::vector<boost::shared_ptr<StateMapping>> maps = {
+      boost::make_shared<StateMappingLinear>(), at};
+  auto comp = boost::make_shared<StateMappingComposite>(maps);
+  Array<double, 1> a(3), b(3);
+  a = 1, 2, 3;
+  b = 10, 20, 30;
+  for(const boost::shared_ptr<StateMapping>& m :
+      std::vector<boost::shared_ptr<StateMapping>>{at, comp}) {
+    TestTemperature ta(a, m);
+    TestTemperature tb(b, m);
+    BOOST_CHECK_MATRIX_CLOSE(ta.mapped_state().value(), a);
+    BOOST_CHECK_MATRIX_CLOSE(tb.mapped_state().value(), b);
+  }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

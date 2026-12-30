@@ -39,6 +39,8 @@ public:
             boost::shared_ptr<StateMapping> in_map =
                 boost::make_shared<StateMappingLinear>())
   {
+    if(auto m = in_map->copy_if_stateful())
+      in_map = m;
     if(Coeff.rows() != 0)
       coeff.reference(in_map->retrieval_state(Coeff.copy()));
 

@@ -211,18 +211,15 @@ public:
 
   // Use the state vector observer routines to update the length of the
   // state vector size used internally to allocated intermediate variables
-  void notify_add(StateVector& Sv) override
-  {
-    sv_jac_size = Sv.state_with_derivative().number_variable();
-  }
+  void notify_add(StateVector& Sv) override { sv_jac_size = Sv.state().rows(); }
   void notify_remove(StateVector& Sv) override
   {
-    sv_jac_size = Sv.state_with_derivative().number_variable();
+    sv_jac_size = Sv.state().rows();
   }
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size = Sv.state_with_derivative().number_variable();
+    sv_jac_size = Sv.state().rows();
   }
 
   void print(std::ostream& Os) const override;

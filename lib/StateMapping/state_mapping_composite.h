@@ -2,6 +2,7 @@
 
 #include "state_mapping.h"
 #include "array_ad.h"
+#include <boost/make_shared.hpp>
 #include <boost/range/adaptor/reversed.hpp>
 
 namespace FullPhysics {
@@ -52,6 +53,34 @@ public:
     for(const auto& map : boost::adaptors::reverse(mappings))
       init_values.reference(map->retrieval_state(init_values));
     return init_values;
+  }
+
+  //-----------------------------------------------------------------------
+  /// The mappings in reverse order, as for retrieval_state.
+  //-----------------------------------------------------------------------
+
+  int retrieval_size(int N) const override
+  {
+    int res = N;
+    for(const auto& map : boost::adaptors::reverse(mappings))
+      res = map->retrieval_size(res);
+    return res;
+  }
+
+  //-----------------------------------------------------------------------
+  /// Not null if one of the mappings keeps a state. The others are shared.
+  //-----------------------------------------------------------------------
+
+  boost::shared_ptr<StateMapping> copy_if_stateful() const override
+  {
+    std::vector<boost::shared_ptr<StateMapping>> res(mappings);
+    bool stateful = false;
+    for(auto& map : res)
+      if(auto c = map->copy_if_stateful()) {
+        map = c;
+        stateful = true;
+      }
+    return stateful ? boost::make_shared<StateMappingComposite>(res) : nullptr;
   }
 
   //-----------------------------------------------------------------------

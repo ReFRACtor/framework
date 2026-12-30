@@ -15,6 +15,7 @@
 #include "array_ad_cache.h"
 #include "optical_properties_wrt_rt.h"
 #include "altitude.h"
+#include <map>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -164,14 +165,14 @@ public:
   // state vector size used internally to allocated intermediate variables
   void notify_add(StateVector& Sv) override
   {
-    sv_jac_size = Sv.state_with_derivative().number_variable();
+    sv_jac_size = Sv.state().rows();
 
     // Can handle invalidation of across channel caches when SV changes
     can_cache_channel = true;
   }
   void notify_remove(StateVector& Sv) override
   {
-    sv_jac_size = Sv.state_with_derivative().number_variable();
+    sv_jac_size = Sv.state().rows();
 
     // Can no longer handle invalidation of across channel caches when
     // SV changes
@@ -180,7 +181,7 @@ public:
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size = Sv.state_with_derivative().number_variable();
+    sv_jac_size = Sv.state().rows();
 
     // Invalidate caches since changes have been made to the atmosphere classes
     invalidate_local_cache();

@@ -85,4 +85,22 @@ BOOST_AUTO_TEST_CASE(serialize)
   BOOST_CHECK_MATRIX_CLOSE_TOL(vals_restore.value(), vals_expt.value(), 1e-7);
 }
 
+// Origin: FD2 (DR22, DC3)
+BOOST_AUTO_TEST_CASE(retrieval_size_and_copy)
+{
+  Array<int, 1> idx(3);
+  idx = 1, 3, 5;
+  auto map_log = boost::make_shared<StateMappingLog>();
+  auto at = boost::make_shared<StateMappingAtIndexes>(idx);
+  std::vector<boost::shared_ptr<StateMapping>> mappings = {map_log, at};
+  StateMappingComposite comp(mappings);
+  BOOST_CHECK_EQUAL(comp.retrieval_size(8), 3);
+  BOOST_CHECK_THROW(comp.retrieval_size(4), Exception);
+  BOOST_CHECK(comp.copy_if_stateful());
+  mappings = {map_log, map_log};
+  StateMappingComposite no_state(mappings);
+  BOOST_CHECK_EQUAL(no_state.retrieval_size(8), 8);
+  BOOST_CHECK(!no_state.copy_if_stateful());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -109,3 +109,19 @@ ArrayAd<double, 1> StateMappingBasisMatrix::retrieval_state(
   r = blitz::sum(a(i1, i2) * b(i2), i2);
   return r;
 }
+
+//-----------------------------------------------------------------------
+/// Size of the retrieval grid. N has to be the size of the forward model
+/// grid.
+//-----------------------------------------------------------------------
+
+int StateMappingBasisMatrix::retrieval_size(int N) const
+{
+  if(N != inverse_basis_matrix_.cols()) {
+    Exception e;
+    e << "The forward model grid of the basis matrix has "
+      << inverse_basis_matrix_.cols() << " values, not " << N;
+    throw e;
+  }
+  return inverse_basis_matrix_.rows();
+}

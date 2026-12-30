@@ -46,6 +46,9 @@ public:
   ArrayAd<double, 1>
   retrieval_state(const ArrayAd<double, 1>& initial_values) const override;
 
+  int retrieval_size(int N) const override;
+  boost::shared_ptr<StateMapping> copy_if_stateful() const override;
+
   //-----------------------------------------------------------------------
   /// Index for the state vector name. Most of the time this is the
   /// same as the retrieval_state_index, but this might be different
@@ -74,7 +77,7 @@ private:
 
   StateMappingAtIndexes(const blitz::Array<int, 1>& indexes,
                         const ArrayAd<double, 1> internal_state)
-    : full_state(internal_state), retrieval_indexes_(indexes)
+    : full_state(internal_state.copy()), retrieval_indexes_(indexes)
   {
   }
 

@@ -25,9 +25,14 @@ public:
       double Reference_wn = 1e4 / 0.755);
   void notify_update(const StateVector& Sv) override
   {
-    nvar = Sv.state_with_derivative().number_variable();
+    nvar = Sv.state().rows();
     cache_is_stale = true;
     notify_update_do(*this);
+  }
+  void notify_remove([[maybe_unused]] StateVector& Sv) override
+  {
+    nvar = -1;
+    cache_is_stale = true;
   }
 
   ArrayAd<double, 2>

@@ -338,15 +338,16 @@ public:
   bool operator==(const T& V) const { return val == V; }
   AutoDerivative<T>& operator+=(const AutoDerivative<T>& V)
   {
-    val += V.val;
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
-      if(!is_constant())
+      if(!is_constant()) {
+        check_same_size(V);
         grad += V.grad;
-      else
+      } else
         grad.reference(V.grad.copy());
     }
+    val += V.val;
     return *this;
   }
   AutoDerivative<T>& operator+=(const T& V)
@@ -356,17 +357,18 @@ public:
   }
   AutoDerivative<T>& operator-=(const AutoDerivative<T>& V)
   {
-    val -= V.val;
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
-      if(!is_constant())
+      if(!is_constant()) {
+        check_same_size(V);
         grad -= V.grad;
-      else {
+      } else {
         grad.resize(V.grad.shape());
         grad = -V.grad;
       }
     }
+    val -= V.val;
     return *this;
   }
   AutoDerivative<T>& operator-=(const T& V)
@@ -379,9 +381,10 @@ public:
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
-      if(!is_constant())
+      if(!is_constant()) {
+        check_same_size(V);
         grad = V.val * grad + val * V.grad;
-      else {
+      } else {
         grad.reference(V.grad.copy());
         grad *= val;
       }
@@ -401,9 +404,10 @@ public:
     // Handling for V or self actually being a constant, which means
     // we have a zero size gradient.
     if(!V.is_constant()) {
-      if(!is_constant())
+      if(!is_constant()) {
+        check_same_size(V);
         grad = 1 / V.val * grad - val / (V.val * V.val) * V.grad;
-      else {
+      } else {
         grad.resize(V.grad.shape());
         grad = -val / (V.val * V.val) * V.grad;
       }
@@ -508,6 +512,22 @@ public:
     return r;
   }
 private:
+  // Blitz checks the size only with BZ_DEBUG. Without it the longer
+  // gradient would read past the end of the shorter one.
+  void check_same_size(const AutoDerivative<T>& V) const
+  {
+    if(grad.rows() != V.grad.rows()) [[unlikely]]
+      size_error(grad.rows(), V.grad.rows());
+  }
+  [[noreturn, gnu::cold, gnu::noinline]] static void size_error(int N1, int N2)
+  {
+    Exception e;
+    e << "The gradients of two AutoDerivative have different sizes, " << N1
+      << " and " << N2
+      << ". Are the values from different state vectors, or one not updated "
+      << "since the state vector changed its size?";
+    throw e;
+  }
   T val;
   blitz::Array<T, 1> grad;
   FP_SERIALIZABLE();

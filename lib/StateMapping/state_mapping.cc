@@ -20,6 +20,13 @@ void StateMapping::serialize(Archive& ar,
 
 FP_IMPLEMENT(StateMapping);
 
+int StateMapping::retrieval_size(int N) const
+{
+  blitz::Array<double, 1> x(N);
+  x = 1;
+  return retrieval_state(ArrayAd<double, 1>(x)).rows();
+}
+
 blitz::Array<double, 2> StateMapping::jacobian_retrieval(
     const blitz::Array<double, 1>& retrieval_vector,
     const blitz::Array<double, 2>& jacobian_mapped) const

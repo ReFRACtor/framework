@@ -113,4 +113,46 @@ BOOST_AUTO_TEST_CASE(full_state_not_set)
                                  "Full state has not yet been intialized.");
 }
 
+// Origin: FD2 (DR22). The result was the mapping's own full state, which the
+// next call changed.
+BOOST_AUTO_TEST_CASE(mapped_state_is_a_copy)
+{
+  Array<int, 1> ind(2);
+  ind = 0, 2;
+  StateMappingAtIndexes m(ind);
+  ArrayAd<double, 1> full(3, 0), z(2, 0);
+  full.value() = 1, 2, 3;
+  m.retrieval_state(full);
+  z.value() = 10, 30;
+  ArrayAd<double, 1> first = m.mapped_state(z);
+  z.value() = 100, 300;
+  ArrayAd<double, 1> second = m.mapped_state(z);
+  Array<double, 1> first_expt(3), second_expt(3);
+  first_expt = 10, 2, 30;
+  second_expt = 100, 2, 300;
+  BOOST_CHECK_MATRIX_CLOSE(first.value(), first_expt);
+  BOOST_CHECK_MATRIX_CLOSE(second.value(), second_expt);
+  // Nor does a change of the result change the mapping
+  second.value() = -1;
+  BOOST_CHECK_MATRIX_CLOSE(m.mapped_state(z).value(), second_expt);
+}
+
+// Origin: FD2 (DR22)
+BOOST_AUTO_TEST_CASE(retrieval_size_keeps_state)
+{
+  Array<int, 1> ind(2);
+  ind = 0, 2;
+  StateMappingAtIndexes m(ind);
+  ArrayAd<double, 1> full(3, 0), z(2, 0);
+  full.value() = 1, 2, 3;
+  z.value() = 10, 30;
+  m.retrieval_state(full);
+  BOOST_CHECK_EQUAL(m.retrieval_size(3), 2);
+  BOOST_CHECK_EQUAL(m.retrieval_size(7), 2);
+  BOOST_CHECK_THROW(m.retrieval_size(2), Exception);
+  Array<double, 1> expt(3);
+  expt = 10, 2, 30;
+  BOOST_CHECK_MATRIX_CLOSE(m.mapped_state(z).value(), expt);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

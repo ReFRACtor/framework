@@ -27,6 +27,7 @@ public:
   mapped_state(const ArrayAd<double, 1>& retrieval_values) const override;
   ArrayAd<double, 1>
   retrieval_state(const ArrayAd<double, 1>& initial_values) const override;
+  int retrieval_size(int N) const override;
   std::string name() const override { return "basis matrix"; }
 
   //-----------------------------------------------------------------------
