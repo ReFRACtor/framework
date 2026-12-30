@@ -245,6 +245,13 @@ class Doxy2SWIG:
             name = first['name'].firstChild.data
             if name[:8] == 'operator': # Don't handle operators yet.
                 return
+            # A deleted copy constructor has no documentation, and SWIG keeps
+            # the last docstring of a name: the empty one would replace the
+            # constructor's.
+            args = [n for n in node.childNodes if n.nodeName == 'argsstring']
+            if args and args[0].firstChild and re.search(
+                    r'=\s*delete\s*$', args[0].firstChild.data):
+                return
 
             defn = first['definition'].firstChild.data
             self.add_text('\n')
