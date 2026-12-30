@@ -162,7 +162,10 @@ REGISTER_LUA_END()
 ///
 /// The claimed size doesn't change, unless the object goes past it. If we
 /// already have a state long enough for the object, it is updated with it
-/// (its values, the derivatives and the covariance).
+/// (its values, the derivatives and the covariance). So with a state left
+/// from another order of the objects, give the new one with update_state
+/// before the values are used: what an object kept when it was removed is
+/// replaced.
 ///
 /// An object that is attached already stays where it is. It is an error
 /// if that isn't the given start.
@@ -181,7 +184,11 @@ void StateVector::attach(Observer<StateVector>& Obs, int Start)
     pstart = claimed;
     throw;
   }
-  pstart = std::max(claimed, pstart);
+  // Only an object that is new here and has elements claims anything
+  const int end = pstart;
+  pstart = claimed;
+  if(olist.size() != n_observer && end > Start)
+    pstart = std::max(claimed, end);
   if(sub && sub->state_vector_start_index() != Start) {
     Exception e;
     e << "StateVector::attach: " << sub->sub_state_identifier()
@@ -258,7 +265,8 @@ void StateVector::check_size(int Nrow) const
 {
   for(const auto& w : olist) {
     auto p = boost::dynamic_pointer_cast<SubStateVectorObserver>(w.lock());
-    if(!p)
+    // One without elements can be past the end
+    if(!p || p->sub_vector_size() == 0)
       continue;
     const int need = p->state_vector_start_index() + p->sub_vector_size();
     if(Nrow < need) {

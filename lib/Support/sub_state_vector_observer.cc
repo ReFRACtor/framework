@@ -34,7 +34,7 @@ void SubStateVectorObserver::set_sub_state(const ArrayAd<double, 1>& State,
 
 void SubStateVectorObserver::notify_update(const StateVector& Sv)
 {
-  if(Sv.state().rows() < pstart + plen) {
+  if(plen > 0 && Sv.state().rows() < pstart + plen) {
     std::stringstream err_msg;
     err_msg << "StateVector is of size: " << Sv.state().rows()
             << " not the expected size: " << (pstart + plen);
@@ -57,7 +57,7 @@ void SubStateVectorObserver::state_vector_name(
     [[maybe_unused]] const StateVector& Sv,
     blitz::Array<std::string, 1>& Sv_name) const
 {
-  if(Sv_name.rows() < pstart + plen) {
+  if(plen > 0 && Sv_name.rows() < pstart + plen) {
     throw Exception("StateVector not the expected size");
   }
 

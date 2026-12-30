@@ -16,7 +16,7 @@ BOOST_FIXTURE_TEST_SUITE(state_vector, GlobalFixture)
 
 class StateVectorTest : public SubStateVectorObserver {
 public:
-  StateVectorTest() : SubStateVectorObserver(3) {}
+  explicit StateVectorTest(int Size = 3) : SubStateVectorObserver(Size) {}
   void
   update_sub_state(const ArrayAd<double, 1>& Sv_sub,
                    [[maybe_unused]] const blitz::Array<double, 2>& Cov) override
@@ -350,6 +350,16 @@ BOOST_AUTO_TEST_CASE(attach_at_start)
   BOOST_CHECK_THROW(sv.attach(t, 1), Exception);
   BOOST_CHECK_EQUAL(t.state_vector_start_index(), 0);
   BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 5);
+  // Past the claimed size too, which stays
+  // Origin: the review of Phase FD, 2026-12-29
+  BOOST_CHECK_THROW(sv.attach(t, 100), Exception);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 5);
+  // An object without elements claims nothing, wherever it is put
+  StateVectorTest none(0);
+  sv.attach(none, 100);
+  BOOST_CHECK_EQUAL(sv.observer_claimed_size(), 5);
+  BOOST_CHECK_NO_THROW(sv.update_state(x));
+  BOOST_CHECK_EQUAL(sv.state_vector_name().rows(), 5);
   StateVectorTest t2;
   BOOST_CHECK_THROW(sv.attach(t2, -1), Exception);
   BOOST_CHECK_EQUAL(t2.state_vector_start_index(), -1);
