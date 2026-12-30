@@ -3575,3 +3575,31 @@ compare them in turn. Whether the option stays is with the maintainer.
 * `check_all.sh` found a virtual (`StateMapping::copy_if_stateful`) that Python subclasses don't reach. It is recorded as meant in
   `director_virtual_check.py`: a Python mapping is shared, as before.
 * A deleted header stays in the environment after `ninja install` and fails the `sdk` step: delete it from `include/refractor` by hand.
+
+### The review, the numbers and the timings (2026-12-29, evening)
+
+* **Review:** `review_fd_2026_12/README.md`; bugs 322 to 327, committed in `160fb2d2` to `ccad7303`. The check of the fixes by a session that
+  wrote neither them nor the reviews found five faults in the first version of them.
+* **A trap met three times that day:** an empty `ArrayAd` (`ArrayAd()`) has `number_variable() == 1` and isn't constant. Whatever takes the
+  size of a Jacobian from an array that may be missing has to look at `rows()` first. Making the default constructor constant would
+  end it; not done in this phase (a change of the archives and of a value type), for the maintainer.
+* **Numbers:** the radiances and Jacobians of the eight example configurations, full ABSCO tables, Release, before the phase and after the
+  rename (before the review's fixes): up to 2e-4 and 1% apart, all of it from `IlsTable`'s nearest row (`72d36e60`, bug 319, whose
+  commit is later than the library kept as "before"). With the old choice of the row preloaded over the new library the difference is
+  exactly 0 in all eight.
+* **Timings** (Release, before and after in alternation, 4 runs, the best; the same test data for both):
+
+  | Workload | Before (s) | After (s) |
+  |---|---|---|
+  | `standard_forward_model_timing/timing` | 34.20 | 33.71 |
+  | the same from Python | 33.97 | 33.53 |
+  | `l_rad_rt_lambertian/l_rad_timing` | 8.82 | 8.08 |
+  | `atmosphere_standard_jac/optical_depth_timing` | 5.65 | 4.97 |
+  | `ils_instrument_timing/timing` | 1.51 | 0.90 |
+  | `lidort_rt_lambertian_compare` | 1.41 | 0.80 |
+  | `absco_hdf/timing` | 0.47 | 0.47 |
+  | `connor_solver` | 0.33 | 0.33 |
+  | cheap calls from Python | 1.82 | 1.88 |
+
+  Nothing got slower beyond the noise. The gains of the C++ cases are about the same 0.5 to 0.7 s in every case that uses the fixtures and none in the two that
+  don't, so they are in the start, not in the calculation.
