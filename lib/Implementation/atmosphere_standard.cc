@@ -322,7 +322,7 @@ bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
 
   n_cache_calls += 1;
 
-  std::map<double, boost::shared_ptr<OpticalPropertiesWrtRt>>::const_iterator
+  std::map<double, boost::shared_ptr<OpticalProperties>>::const_iterator
       value_it;
   value_it = opt_prop_cache.find(wn);
   if(value_it != opt_prop_cache.end()) {
@@ -337,13 +337,12 @@ bool AtmosphereStandard::fill_cache(double wn, int spec_index) const
 
     FunctionTimer ft(timer.function_timer());
 
-    opt_prop.reset(new OpticalPropertiesWrtRt());
+    opt_prop.reset(new OpticalProperties());
     opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), spec_index,
                          absorber, rayleigh, aerosol, sv_jac_size);
 
     opt_prop_cache.insert(
-        std::pair<double, boost::shared_ptr<OpticalPropertiesWrtRt>>(wn,
-                                                                     opt_prop));
+        std::pair<double, boost::shared_ptr<OpticalProperties>>(wn, opt_prop));
 
     n_cache_miss += 1;
   }

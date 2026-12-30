@@ -1,7 +1,8 @@
-from test_support import *
-from refractor.framework import *
-import pickle
 import logging
+import pickle
+
+from refractor.framework import *
+from test_support import *
 
 # Note that we test some of the serialization at the C++ level with
 # boost unit tests. However, a lot of this code is very cookie cutter,
@@ -25,7 +26,7 @@ import logging
 # be read directly at the C++ level, while the pickle objects can't. But other
 # than this, they pretty much operate the same.
 
-class BaseForTesting(object):
+class BaseForTesting:
     def create(self):
         pass
 
@@ -513,7 +514,7 @@ class TestNLLSSolverGSL(BaseForIterativeSolverDer):
         m["solv_after"] = solv2
         return m
 
-class TestRelativeHumidity(object):
+class TestRelativeHumidity:
     def test_serialization(self, sample_absorber, sample_temperature,
                            sample_pressure):
         v1 = RelativeHumidity(sample_absorber, sample_temperature,
@@ -538,7 +539,7 @@ class TestAerosolExtinctionLinear(BaseForTesting):
         assert a1.aerosol_name == a2.aerosol_name
         assert a1.model_short_name == a2.model_short_name
 
-class TestOpticalPropertiesWrtRt(object):
+class TestOpticalProperties:
     def test_serialization(self, sample_atmosphere):
         wn = 13179.0;
         chan = 0;
@@ -551,7 +552,7 @@ class TestOpticalPropertiesWrtRt(object):
         self.check(v1, v2)
 
     # Have a few closely related classes that start with a
-    # OpticalPropertiesWrtRt. Give a chance for derived classes to
+    # OpticalProperties. Give a chance for derived classes to
     # create other OpticalProperties classes before we check results.
     def create(self, sample_atmosphere, wn, chan):
         self.skip_list = set()
@@ -580,7 +581,7 @@ class TestOpticalPropertiesWrtRt(object):
             if f not in self.skip_list:
                 assert getattr(op1,f)() == approx(getattr(op2,f)())
 
-class TestOpticalPropertiesLsi(TestOpticalPropertiesWrtRt):
+class TestOpticalPropertiesLsi(TestOpticalProperties):
     def create(self, sample_atmosphere, wn, chan):
         self.skip_list = set()
         # Can't call this in OpticalPropertiesLsi
@@ -591,7 +592,7 @@ class TestOpticalPropertiesLsi(TestOpticalPropertiesWrtRt):
                                     opt_wrt_rt.number_gas_particles(),
                                     opt_wrt_rt.number_aerosol_particles())
 
-class TestOpticalPropertiesPca(TestOpticalPropertiesWrtRt):
+class TestOpticalPropertiesPca(TestOpticalProperties):
     def create(self, sample_atmosphere, wn, chan):
         self.skip_list = set()
         # Can't call this in OpticalPropertiesPca
@@ -602,7 +603,7 @@ class TestOpticalPropertiesPca(TestOpticalPropertiesWrtRt):
                                     opt_wrt_rt.number_gas_particles(),
                                     opt_wrt_rt.number_aerosol_particles())
 
-class TestSolarAbsorptionAndContinuum(object):
+class TestSolarAbsorptionAndContinuum:
     def test_serialization(self, sample_solar_model):
         v1 = sample_solar_model
         # XML is slow, so use binary data here

@@ -13,7 +13,7 @@
 #include "rayleigh.h"
 #include "rayleigh_greek_moment.h"
 #include "array_ad_cache.h"
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 #include "altitude.h"
 #include <map>
 
@@ -425,7 +425,7 @@ private:
   // will have the same size, meaning the .resize operation
   // has no work to do and no new memory has to be allocated
   mutable int spec_index_tau_cache = 0;
-  mutable boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop;
+  mutable boost::shared_ptr<OpticalProperties> opt_prop;
   mutable int nlay = 0;
 
   // Items that might need to be cached for access
@@ -433,8 +433,7 @@ private:
   // causing everything else to be recalculated
   boost::shared_ptr<ArrayAdCache<double, double, 1>> column_od_cache;
   boost::shared_ptr<ArrayAdCache<double, double, 1>> total_od_cache;
-  mutable std::map<double, boost::shared_ptr<OpticalPropertiesWrtRt>>
-      opt_prop_cache;
+  mutable std::map<double, boost::shared_ptr<OpticalProperties>> opt_prop_cache;
   mutable int n_cache_calls = 0;
   mutable int n_cache_hits = 0;
   mutable int n_cache_miss = 0;

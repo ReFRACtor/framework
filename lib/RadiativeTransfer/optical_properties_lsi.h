@@ -1,43 +1,27 @@
 #pragma once
 
-#include "optical_properties_wrt_rt.h"
-#include "aerosol_optical.h"
+#include "optical_properties_packed.h"
 
 namespace FullPhysics {
 
 /****************************************************************/ /**
-  Adds LSI specific funtionality for packing and unpacking optical 
-  properties from an intermediate form that can be feed through the
-  LSI algorithm.
+  Optical properties from the packed arrays the LSI calculation makes.
   *******************************************************************/
 
-class OpticalPropertiesLsi : public virtual OpticalPropertiesImpBase {
+class OpticalPropertiesLsi : public OpticalPropertiesPacked {
 public:
   OpticalPropertiesLsi(const ArrayAd<double, 2>& packed_properties,
                        double wavenumber,
                        const boost::shared_ptr<AerosolOptical>& aerosol,
                        int num_gas, int num_aerosol);
 
-  /// Convert another optical properties class into a packed array of properties
-  static ArrayAd<double, 2>
-  pack(const boost::shared_ptr<OpticalPropertiesWrtRt>& source_properties);
-
-  ArrayAd<double, 2> gas_optical_depth_per_particle() const override;
-  ArrayAd<double, 1> gas_optical_depth_per_layer() const override
-  {
-    assert_init();
-    return gas_optical_depth_per_layer_;
-  }
-
 protected:
-  void
-  compute_aerosol_scattering(double wavenumber,
-                             const boost::shared_ptr<AerosolOptical>& aerosol);
   OpticalPropertiesLsi() = default;
+
 private:
   FP_SERIALIZABLE();
 };
 
 }
 
-FP_EXPORT_KEY(OpticalPropertiesLsi)
+FP_EXPORT_KEY(OpticalPropertiesLsi);

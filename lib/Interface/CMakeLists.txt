@@ -6,6 +6,7 @@ target_sources(refractor PRIVATE
     aerosol.cc
     aerosol_extinction.cc
     aerosol_extinction_imp_base.cc
+    aerosol_phase_function_helper.cc
     aerosol_property.cc
     aerosol_property_imp_base.cc
     altitude.cc
@@ -45,8 +46,6 @@ target_sources(refractor PRIVATE
     noise_model.cc
     observation.cc
     optical_properties.cc
-    optical_properties_imp_base.cc
-    optical_properties_init_base.cc
     pcloud.cc
     pressure.cc
     pressure_imp_base.cc

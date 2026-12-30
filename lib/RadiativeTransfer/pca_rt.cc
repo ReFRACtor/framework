@@ -2,7 +2,7 @@
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 #include <fstream>
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 #include <string>
 
 using namespace FullPhysics;

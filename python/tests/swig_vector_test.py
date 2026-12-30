@@ -72,8 +72,6 @@ SPEC = {
     "vector_named_spectrum": ("shared", built("NamedSpectrum"), None),
     "vector_optical_properties_lsi": ("shared", built("OpticalPropertiesLsi"), None),
     "vector_optical_properties_pca": ("shared", built("OpticalPropertiesPca"), None),
-    "vector_optical_properties_wrt_input": ("shared", built("OpticalPropertiesWrtInput"), None),
-    "vector_optical_properties_wrt_rt": ("shared", built("OpticalPropertiesWrtRt"), None),
     "vector_sample_grid": ("shared", built("SampleGridSpectralDomain"), None),
     "vector_solar_model": ("shared", built("SolarAbsorptionAndContinuum"), None),
     "vector_spectrum": ("value", built("Spectrum"), lambda a, b: str(a) == str(b)),
@@ -86,7 +84,7 @@ SPEC = {
 # Known failures, vector name -> reason. Each is a strict xfail in the tests
 # named in the key (test name -> {vector: reason})
 BUG_TIME = ("bug 69: this vector type is unusable, every method raises TypeError 'argument 1 of type "
-            "std::vector<...> const *' (fp_time.i:263, level_1b_info.i:12, optical_properties_{lsi,pca,wrt_input,wrt_rt}.i)")
+            "std::vector<...> const *' (fp_time.i:263, level_1b_info.i:12, optical_properties_{lsi,pca}.i)")
 BUG_SPECTRUM = ("bug 76: vector_spectrum.push_back(Spectrum) raises TypeError: the vector holds Spectrum by value "
                 "(spectrum.i) and the Python Spectrum is wrapped as a shared_ptr, so no element can be added from Python")
 BUG_RAW_ITER = ("bug 71: iterating a vector of this value class gives raw SwigPyObject objects, not the proxy class "
@@ -105,8 +103,7 @@ KNOWN = {
                                          "vector_auto_derivative", "vector_double_with_unit", "vector_spectrum"]},
     "index": {"vector_spectrum": BUG_SPECTRUM}, "slice": {"vector_spectrum": BUG_SPECTRUM}, "pop": {"vector_spectrum": BUG_SPECTRUM},
     "slice_beyond": {"vector_spectrum": BUG_SPECTRUM},
-    "all": {n: BUG_TIME for n in ["vector_Time", "vector_level1b", "vector_optical_properties_lsi", "vector_optical_properties_pca",
-                                  "vector_optical_properties_wrt_input", "vector_optical_properties_wrt_rt"]},
+    "all": {n: BUG_TIME for n in ["vector_Time", "vector_level1b", "vector_optical_properties_lsi", "vector_optical_properties_pca"]},
 }
 
 
@@ -462,7 +459,7 @@ NO_CPP_USER = {
     "vector_float", "vector_short_int", "vector_unsigned_char", "vector_Time", "vector_SpectralDomain", "vector_SpectralRange",
     "vector_ArrayAd_double_1", "vector_ArrayAd_double_2", "vector_ArrayAd_double_4", "vector_auto_derivative",
     "vector_named_spectrum", "vector_optical_properties_lsi", "vector_optical_properties_pca",
-    "vector_optical_properties_wrt_input", "vector_optical_properties_wrt_rt", "vector_sample_grid", "vector_solar_model",
+    "vector_sample_grid", "vector_solar_model",
     "vector_spectrum", "vector_spectrum_effect", "vector_vector_spectrum_effect", "vector_absco", "vector_gas_absorption",
     "vector_aerosol_extinction", "vector_aerosol_property", "vector_level1b", "vector_double",
 }

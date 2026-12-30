@@ -3,7 +3,7 @@
 #include "hdf_file.h"
 #include "unit_test_support.h"
 
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -32,8 +32,7 @@ public:
         prop_data->read_field<double, 2>("single_scattering_albedo");
 
     for(int dat_idx = 0; dat_idx < ray_sca.rows(); dat_idx++) {
-      boost::shared_ptr<OpticalPropertiesWrtRt> dat_props(
-          new OpticalPropertiesWrtRt());
+      boost::shared_ptr<OpticalProperties> dat_props(new OpticalProperties());
       ArrayAd<double, 1> ray_od_ad(ray_sca(dat_idx, ra));
       ArrayAd<double, 2> gas_od_ad(gas_abs(dat_idx, ra, ra));
       ArrayAd<double, 2> aer_ext_ad(aer_ext(dat_idx, ra, ra));

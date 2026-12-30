@@ -37,6 +37,7 @@ target_sources(refractor PRIVATE
     multiscatt_brdf_driver.cc
     multiscatt_rt_driver.cc
     optical_properties_lsi.cc
+    optical_properties_packed.cc
     optical_properties_pca.cc
     pca_binning.cc
     pca_eigensolver.cc

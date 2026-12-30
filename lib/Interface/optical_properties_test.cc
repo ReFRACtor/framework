@@ -1,6 +1,4 @@
-#include "optical_properties_imp_base.h"
-#include "optical_properties_init_base.h"
-#include "optical_properties_wrt_input.h"
+#include "optical_properties.h"
 #include "aerosol.h"
 #include "serialize_all_instances.h"
 #include "unit_test_support.h"
@@ -61,15 +59,12 @@ ArrayAd<double, 2> layers(int NLayer, int NPart, double Scale)
 }
 
 // Gives access to the initialization with a helper of our own
-class ExposedWrtInput : public OpticalPropertiesWrtInput {
+class ExposedWrtInput : public OpticalProperties {
 public:
-  using OpticalPropertiesWrtInput::initialize_with_jacobians;
+  ExposedWrtInput() : OpticalProperties(WRT_INPUT) {}
+  using OpticalProperties::initialize_with_jacobians;
   void check_sizes() const { assert_sizes(); }
-  void finish_initialize()
-  {
-    initialized = true;
-    clear_phase_function_caches();
-  }
+  void finish_initialize() { initialized = true; }
 };
 
 // A phase function helper that returns one array for each given number
@@ -99,8 +94,8 @@ BOOST_FIXTURE_TEST_SUITE(optical_properties, GlobalFixture)
 // Origin: plan FT9 step 4b
 BOOST_AUTO_TEST_CASE(init_without_aerosol)
 {
-  OpticalPropertiesWrtInput o;
-  o.OpticalPropertiesInitBase::initialize(rayleigh(), per_layer(2, 0.01), 2);
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
+  o.initialize(rayleigh(), per_layer(2, 0.01), 2);
   BOOST_CHECK_EQUAL(o.number_layers(), 3);
   BOOST_CHECK_EQUAL(o.number_gas_particles(), 2);
   BOOST_CHECK_EQUAL(o.number_aerosol_particles(), 0);
@@ -111,11 +106,11 @@ BOOST_AUTO_TEST_CASE(init_without_aerosol)
 // Origin: plan FT9 step 4b
 BOOST_AUTO_TEST_CASE(aerosol_phase_function_helpers)
 {
-  OpticalPropertiesWrtInput o;
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
   o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(1, 0.02),
                per_layer(1, 0.015), moments(), 2);
   boost::shared_ptr<AerosolPhaseFunctionHelper> h =
-      o.OpticalPropertiesImpBase::aerosol_phase_function_helper();
+      o.aerosol_phase_function_helper();
   BOOST_REQUIRE(h);
   BOOST_CHECK_EQUAL(h->print_to_string(), "AerosolPhaseFunctionPassThruHelper");
   BOOST_CHECK_EQUAL(base_print<AerosolPhaseFunctionHelper>(*h),
@@ -176,7 +171,7 @@ BOOST_AUTO_TEST_CASE(aerosol_phase_function_helpers)
 BOOST_AUTO_TEST_CASE(aerosol_portion_cache)
 {
   // The cached portion is kept only for the same number of moments
-  OpticalPropertiesWrtInput o;
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
   o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
                per_layer(2, 0.015), moments(), 2);
   BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
@@ -196,7 +191,7 @@ BOOST_AUTO_TEST_CASE(phase_function_caches_kept_apart)
   std::vector<ArrayAd<double, 3>> m = moments();
   for(auto& p : m)
     p.value()(0, Range::all(), 0) = 1.0;
-  OpticalPropertiesWrtInput o;
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
   o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
                per_layer(2, 0.015), m, 2);
   BOOST_CHECK_EQUAL(o.aerosol_phase_function_moments_portion(3, 3).rows(), 3);
@@ -209,10 +204,47 @@ BOOST_AUTO_TEST_CASE(phase_function_caches_kept_apart)
   BOOST_CHECK_EQUAL(o.total_phase_function_moments(4, 3).rows(), 4);
 }
 
+// The totals of the first inputs were kept when an object was given others.
+// Origin: FD5 (DR16)
+BOOST_AUTO_TEST_CASE(initialize_twice)
+{
+  for(auto basis : {OpticalProperties::WRT_RT, OpticalProperties::WRT_INPUT}) {
+    OpticalProperties o(basis), fresh(basis);
+    BOOST_CHECK_EQUAL(o.jacobian_basis(), basis);
+    o.initialize(rayleigh(), per_layer(2, 0.01), 2);
+    const ArrayAd<double, 1> first = o.total_optical_depth();
+    const Array<double, 1> first_value = first.value().copy();
+    o.gas_optical_depth_per_layer();
+    o.initialize(rayleigh(), per_layer(2, 0.03), 2);
+    fresh.initialize(rayleigh(), per_layer(2, 0.03), 2);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(o.total_optical_depth().value(),
+                                 fresh.total_optical_depth().value(), 1e-15);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(o.gas_optical_depth_per_layer().value(),
+                                 fresh.gas_optical_depth_per_layer().value(),
+                                 1e-15);
+    BOOST_CHECK(all(first.value() == first_value));
+  }
+}
+
+// The identity had zeros for the variables a constant Rayleigh optical depth
+// doesn't have.
+// Origin: FD5 (DR16)
+BOOST_AUTO_TEST_CASE(wrt_input_constant_rayleigh)
+{
+  OpticalProperties o(OpticalProperties::WRT_INPUT);
+  o.initialize(ArrayAd<double, 1>(rayleigh().value()), per_layer(2, 0.01));
+  const Array<double, 3> j = o.intermediate_jacobian();
+  BOOST_REQUIRE_EQUAL(j.cols(), 2);
+  BOOST_REQUIRE_EQUAL(j.depth(), 2);
+  for(int i = 0; i < 2; ++i)
+    for(int k = 0; k < 2; ++k)
+      BOOST_CHECK(all(j(Range::all(), i, k) == (i == k ? 1.0 : 0.0)));
+}
+
 namespace {
 // Sets only the per layer gas optical depth, as OpticalPropertiesLsi
 // and OpticalPropertiesPca do
-class GasPerLayerOnly : public OpticalPropertiesImpBase {
+class GasPerLayerOnly : public OpticalProperties {
 public:
   explicit GasPerLayerOnly(int Ngas_layer)
   {
@@ -237,27 +269,27 @@ BOOST_AUTO_TEST_CASE(gas_per_layer_size_check)
 BOOST_AUTO_TEST_CASE(size_checks)
 {
   // Used before one of the initialize methods
-  OpticalPropertiesWrtInput o0;
+  OpticalProperties o0(OpticalProperties::WRT_INPUT);
   CHECK_THROW_EXCEPTION_CONTAINS(o0.total_optical_depth(),
                                  "This optical properties instance has not yet "
                                  "been initalized. Call an initialize method.");
   // The optical depths have the layers of the Rayleigh optical depth
   {
-    OpticalPropertiesWrtInput o;
+    OpticalProperties o(OpticalProperties::WRT_INPUT);
     CHECK_THROW_EXCEPTION_CONTAINS(
         o.initialize(rayleigh(), layers(4, 2, 0.01), 2),
         "Gas optical depth per particle value has inconsistent number of "
         "layers");
   }
   {
-    OpticalPropertiesWrtInput o;
+    OpticalProperties o(OpticalProperties::WRT_INPUT);
     CHECK_THROW_EXCEPTION_CONTAINS(
         o.initialize(rayleigh(), per_layer(2, 0.01), layers(4, 1, 0.02),
                      layers(4, 1, 0.015), moments(), 2),
         "Aerosol extinction optical depth has inconsistent number of layers");
   }
   {
-    OpticalPropertiesWrtInput o;
+    OpticalProperties o(OpticalProperties::WRT_INPUT);
     CHECK_THROW_EXCEPTION_CONTAINS(
         o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(1, 0.02),
                      layers(4, 1, 0.015), moments(), 2),
@@ -265,7 +297,7 @@ BOOST_AUTO_TEST_CASE(size_checks)
   }
   // The same number of aerosols in extinction and scattering
   {
-    OpticalPropertiesWrtInput o;
+    OpticalProperties o(OpticalProperties::WRT_INPUT);
     CHECK_THROW_EXCEPTION_CONTAINS(
         o.initialize(rayleigh(), per_layer(2, 0.01), per_layer(2, 0.02),
                      per_layer(1, 0.015), moments(), 2),

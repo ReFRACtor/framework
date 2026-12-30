@@ -385,14 +385,8 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
   // the variables (e.g., number_layer x number variables).
   // Then initialize this to all 0s.
 
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_0 =
-      boost::dynamic_pointer_cast<OpticalPropertiesWrtRt>(
-          atm->optical_properties(wn(0), Spec_index));
-
-  if(!opt_prop_0) {
-    throw Exception(
-        "Could not convert OpticalProperties to OpticalPropertiesWrtRt");
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop_0 =
+      atm->optical_properties(wn(0), Spec_index);
 
   int num_gas = opt_prop_0->number_gas_particles();
   int num_aerosol = opt_prop_0->number_aerosol_particles();
@@ -443,14 +437,8 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Spec_index,
       gas_opd(i) = 1e-10;
     wv_index(i) = (wv_opd / gas_opd(i) >= wv_threshold ? 0 : 1);
 
-    boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_wn =
-        boost::dynamic_pointer_cast<OpticalPropertiesWrtRt>(
-            atm->optical_properties(wn(i), Spec_index));
-
-    if(!opt_prop_wn) {
-      throw Exception(
-          "Could not convert OpticalProperties to OpticalPropertiesWrtRt");
-    }
+    const boost::shared_ptr<OpticalProperties> opt_prop_wn =
+        atm->optical_properties(wn(i), Spec_index);
 
     ArrayAd<double, 2> atmv(OpticalPropertiesLsi::pack(opt_prop_wn));
 

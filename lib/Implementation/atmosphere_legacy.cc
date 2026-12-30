@@ -10,7 +10,7 @@
 #include <cmath>
 
 #include "atmosphere_standard.h"
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -574,8 +574,7 @@ AutoDerivative<double> AtmosphereLegacy::surface_blackbody(double wn,
 boost::shared_ptr<OpticalProperties>
 AtmosphereLegacy::optical_properties(double wn, int spec_index) const
 {
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop(
-      new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> opt_prop(new OpticalProperties());
   opt_prop->initialize(DoubleWithUnit(wn, units::inv_cm), spec_index, absorber,
                        rayleigh, aerosol, sv_jac_size);
 

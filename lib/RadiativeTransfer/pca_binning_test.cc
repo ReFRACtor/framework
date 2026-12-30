@@ -8,7 +8,7 @@
 
 #include "pca_binning.h"
 
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 
 using namespace FullPhysics;
 using namespace blitz;

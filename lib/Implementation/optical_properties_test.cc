@@ -1,7 +1,6 @@
 #include "unit_test_support.h"
 #include "atmosphere_fixture.h"
-#include "optical_properties_wrt_input.h"
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 #include "atmosphere_legacy.h"
 
 #include <blitz/array.h>
@@ -11,9 +10,9 @@ using namespace blitz;
 
 namespace {
 // initialize_with_jacobians is protected
-class OpticalPropertiesWrtRtForTest : public OpticalPropertiesWrtRt {
+class ExposedWrtRt : public OpticalProperties {
 public:
-  using OpticalPropertiesWrtRt::initialize_with_jacobians;
+  using OpticalProperties::initialize_with_jacobians;
   void mark_initialized() { initialized = true; }
 };
 }
@@ -30,7 +29,7 @@ BOOST_AUTO_TEST_CASE(sv_basis_jacobian)
       atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
 
   // Check results with jacobian wrt to state vector
-  OpticalPropertiesWrtInput opt_prop_wrt_sv = OpticalPropertiesWrtInput();
+  OpticalProperties opt_prop_wrt_sv(OpticalProperties::WRT_INPUT);
   opt_prop_wrt_sv.initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
                              atm_legacy->absorber_ptr(),
                              atm_legacy->rayleigh_ptr(),
@@ -99,8 +98,8 @@ BOOST_AUTO_TEST_CASE(rt_basis_jacobian)
           atm->ground(), atm->altitude_ptr(), atm->constant_ptr());
   statev->add_observer(*atm_legacy);
   // Check results with jacobian wrt to rt inputs
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_wrt_rt =
-      boost::make_shared<OpticalPropertiesWrtRt>();
+  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt =
+      boost::make_shared<OpticalProperties>();
   opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
                               atm->absorber_ptr(), atm->rayleigh_ptr(),
                               atm->aerosol_ptr());
@@ -181,7 +180,7 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
   ArrayAd<double, 2> gas4(nlay, 1, 4);
   gas4.value() = 0.2;
   gas4.jacobian() = 1.0;
-  OpticalPropertiesWrtRtForTest bad;
+  ExposedWrtRt bad;
   CHECK_THROW_EXCEPTION_CONTAINS(
       bad.initialize_with_jacobians(ray2, gas4, aer_ext, aer_sca, helper),
       "rayleigh_od (2), gas_od(4) and aerosol_ext_od (0)  all need to have the "
@@ -193,7 +192,7 @@ BOOST_AUTO_TEST_CASE(rt_basis_checks)
   pf_jac[0].jacobian() = 1.0;
   boost::shared_ptr<AerosolPhaseFunctionHelper> helper_jac =
       boost::make_shared<AerosolPhaseFunctionPassThruHelper>(pf_jac);
-  OpticalPropertiesWrtRtForTest op;
+  ExposedWrtRt op;
   op.initialize_with_jacobians(ray, gas, aer_ext, aer_sca, helper_jac);
   op.mark_initialized();
   CHECK_THROW_EXCEPTION_CONTAINS(
@@ -219,7 +218,7 @@ BOOST_AUTO_TEST_CASE(no_gases)
         junk.back() = std::numeric_limits<double>::quiet_NaN();
       }
     }
-    OpticalPropertiesWrtRt o;
+    OpticalProperties o;
     o.initialize(ray, gas);
     Array<double, 3> j(o.intermediate_jacobian());
     BOOST_REQUIRE_EQUAL(j.depth(), 2);

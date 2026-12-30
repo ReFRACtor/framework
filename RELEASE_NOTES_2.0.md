@@ -391,6 +391,11 @@ from the plan's table when the bindings change.
   argument is a `std::vector<boost::shared_ptr<Absco>>`, in Python a list or `vector_absco` (`vector_gas_absorption` isn't accepted), in
   Lua `VectorAbsco` in place of `VectorGasAbsorption`. A class written on `Absorber`, `GasAbsorption` or `Ground` has to define
   `number_species`, `number_broadener` or `spurr_brdf_type`, which had a default nobody could use.
+* `OpticalProperties` is one class, not an interface: `OpticalProperties()` has Jacobians with respect to the variables of the RT
+  (`OpticalPropertiesWrtRt` before) and `OpticalProperties(OpticalProperties.WRT_INPUT)` with respect to the inputs' variables
+  (`OpticalPropertiesWrtInput`). These two names, `OpticalPropertiesImpBase` and `OpticalPropertiesInitBase` are gone, and pickles of
+  such objects can't be read. `OpticalPropertiesLsi` and `OpticalPropertiesPca` stay. An object initialized a second time no longer
+  keeps the totals of the first, and `WRT_INPUT` has the whole identity as `intermediate_jacobian` when the Rayleigh optical depth is constant.
 * `RtAtmosphere` has what an RT needs: the numbers of layers and spectrometers, the altitude, the ground, the two blackbody functions
   and `optical_properties`. `optical_depth_wrt_rt`, `single_scattering_albedo_wrt_rt`, `phase_function_moments_wrt_rt`, the three
   `*_wrt_state_vector` functions, `column_optical_depth` and `intermediate_jacobian` are functions of `AtmosphereStandard`, with the same

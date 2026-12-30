@@ -79,8 +79,6 @@ target_sources(refractor PRIVATE
     nlls_solver_lm.cc
     nonuniform_spectrum_sampling.cc
     observation_level_1b.cc
-    optical_properties_wrt_input.cc
-    optical_properties_wrt_rt.cc
     pcloud_direct.cc
     planck.F90
     planck.cc

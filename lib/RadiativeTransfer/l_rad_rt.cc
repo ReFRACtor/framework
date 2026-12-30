@@ -386,13 +386,15 @@ void LRadRtBase::apply_jacobians(
   ArrayAd<double, 1> surface_param(
       atm_->ground()->surface_parameter(Wn, Spec_index));
 
+  const Range ra = Range::all();
   for(int i = 0; i < stokes.rows(); ++i) {
+    Array<double, 2> jac_atm_i;
+    if(jac_atm.depth() != 0)
+      jac_atm_i.reference(jac_atm(i, ra, ra));
     for(int j = 0; j < stokes.number_variable(); ++j) {
       double val = 0;
       if(jac_atm.depth() != 0)
-        for(int m = 0; m < jac_iv.rows(); ++m)
-          for(int n = 0; n < jac_iv.cols(); ++n)
-            val += jac_atm(i, m, n) * jac_iv(m, n, j);
+        val = chain_rule(jac_atm_i, jac_iv, j);
       if(!surface_param.is_constant())
         for(int m = 0; m < surface_param.jacobian().rows(); ++m)
           val += jac_surf(i, m) * surface_param.jacobian()(m, j);

@@ -16,8 +16,7 @@ BOOST_AUTO_TEST_CASE(pack)
   double test_wn = 13179.0;
   int test_chan = 0;
 
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_wrt_rt(
-      new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt(new OpticalProperties());
   opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
                               atm->absorber_ptr(), atm->rayleigh_ptr(),
                               atm->aerosol_ptr());
@@ -63,8 +62,7 @@ BOOST_AUTO_TEST_CASE(unpack)
   double test_wn = 13179.0;
   int test_chan = 0;
 
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_wrt_rt(
-      new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt(new OpticalProperties());
   opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
                               atm->absorber_ptr(), atm->rayleigh_ptr(),
                               atm->aerosol_ptr());
@@ -159,8 +157,8 @@ BOOST_AUTO_TEST_CASE(intermediate_variable)
   ArrayAd<double, 2> intermediate_v(
       atm_legacy->intermediate_variable(test_wn, test_chan));
 
-  boost::shared_ptr<OpticalPropertiesWrtRt> opt_prop_wrt_rt =
-      boost::make_shared<OpticalPropertiesWrtRt>();
+  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt =
+      boost::make_shared<OpticalProperties>();
   opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
                               atm->absorber_ptr(), atm->rayleigh_ptr(),
                               atm->aerosol_ptr());
@@ -177,7 +175,7 @@ BOOST_AUTO_TEST_CASE(intermediate_variable)
 BOOST_AUTO_TEST_CASE(gas_optical_depth_per_particle_not_kept)
 {
   double test_wn = 13179.0;
-  boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> wrt(new OpticalProperties());
   wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0,
                   atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
   ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);
@@ -187,16 +185,15 @@ BOOST_AUTO_TEST_CASE(gas_optical_depth_per_particle_not_kept)
   boost::shared_ptr<OpticalPropertiesLsi> opt_prop_up(new OpticalPropertiesLsi(
       packed_data, test_wn, aerosol, wrt->number_gas_particles(),
       wrt->number_aerosol_particles()));
-  CHECK_THROW_EXCEPTION_CONTAINS(
-      opt_prop_up->gas_optical_depth_per_particle(),
-      "does not preserver per gas optical depth information");
+  CHECK_THROW_EXCEPTION_CONTAINS(opt_prop_up->gas_optical_depth_per_particle(),
+                                 "don't have the optical depth of each gas");
 }
 
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(aerosol_object_needed)
 {
   double test_wn = 13179.0;
-  boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> wrt(new OpticalProperties());
   wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0,
                   atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
   ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);
@@ -218,7 +215,7 @@ BOOST_AUTO_TEST_CASE(too_many_aerosols)
   // More aerosols than the packed columns hold is refused, as
   // OpticalPropertiesPca does
   double test_wn = 13179.0;
-  boost::shared_ptr<OpticalPropertiesWrtRt> wrt(new OpticalPropertiesWrtRt());
+  boost::shared_ptr<OpticalProperties> wrt(new OpticalProperties());
   wrt->initialize(DoubleWithUnit(test_wn, units::inv_cm), 0,
                   atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
   ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(wrt);

@@ -407,7 +407,6 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian(
   // reference, not a copy of the data) on each call, so take it once here
   // rather than in the loops below. Local references to the arrays also
   // let the compiler keep their strides in registers.
-  Array<double, 3> jac_atm_l(jac_atm), jac_iv_l(jac_iv);
   Array<double, 2> surface_jac(lidort_surface.jacobian());
   Array<double, 2> atmos_bb_jac(atmos_bb.jacobian());
   int n_surf = min(jac_surf_param.rows(), surface_jac.rows());
@@ -415,18 +414,11 @@ ArrayAd<double, 1> SpurrRt::state_vector_jacobian(
   for(int stokes_idx = 0; stokes_idx < rad_driver.rows(); stokes_idx++) {
 
     Array<double, 1> jac(jac_iv.depth());
+    // jac_atm is njac x nlayer, chain_rule takes nlayer x njac
+    const Array<double, 2> jac_atm_l(
+        jac_atm(Range::all(), Range::all(), stokes_idx).transpose(1, 0));
     for(int st_idx = 0; st_idx < jac.rows(); ++st_idx) {
-      double val = 0;
-
-      // dimensions swapped on jac_iv and jac_atm
-      // jac_atm is njac x nlayer
-      // jac_iv  is nlayer x njac
-      for(int lay_idx = 0; lay_idx < jac_iv_l.rows(); ++lay_idx) {
-        for(int var_idx = 0; var_idx < jac_iv_l.cols(); ++var_idx) {
-          val += jac_atm_l(var_idx, lay_idx, stokes_idx) *
-                 jac_iv_l(lay_idx, var_idx, st_idx);
-        }
-      }
+      double val = chain_rule(jac_atm_l, jac_iv, st_idx);
 
       // Blackbody is on levels (nlayer + 1), not layers; looping over
       // layers above dropped the surface-level atmospheric emission term.

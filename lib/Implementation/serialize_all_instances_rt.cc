@@ -12,8 +12,7 @@
 #include "l_rad_rt.h"
 #include "lsi_rt.h"
 #include "optical_properties_lsi.h"
-#include "optical_properties_wrt_input.h"
-#include "optical_properties_wrt_rt.h"
+#include "optical_properties.h"
 #include "pca_rt.h"
 #include "spectral_window.h"
 #include "stokes_coefficient_constant.h"
@@ -67,9 +66,10 @@ void check_rt_single_wn(const RadiativeTransferSingleWn& A,
                                B.stokes_single_wn(wn, 0), 1e-12);
 }
 
-template<class T> boost::shared_ptr<T> opt_prop()
+boost::shared_ptr<OpticalProperties>
+opt_prop(OpticalProperties::JacobianBasis Basis = OpticalProperties::WRT_RT)
 {
-  auto r = boost::make_shared<T>();
+  auto r = boost::make_shared<OpticalProperties>(Basis);
   auto a = atm();
   r->initialize(DoubleWithUnit(wn, units::inv_cm), 0, a->absorber_ptr(),
                 a->rayleigh_ptr(), a->aerosol_ptr());
@@ -124,18 +124,17 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
         lt, atm(), 4, sw->spectral_bound(), angle(30), angle(10), angle(20),
         false);
   }).print_name = "LRadRt";
-  add_object<OpticalPropertiesWrtRt>(
-      T, a, "OpticalPropertiesWrtRt",
-      [] { return opt_prop<OpticalPropertiesWrtRt>(); }, check_opt_prop)
+  add_object<OpticalProperties>(
+      T, a, "OpticalProperties", [] { return opt_prop(); }, check_opt_prop)
       .print_name = "OpticalProperties";
-  add_object<OpticalPropertiesWrtInput>(
-      T, a, "OpticalPropertiesWrtInput",
-      [] { return opt_prop<OpticalPropertiesWrtInput>(); }, check_opt_prop)
+  add_object<OpticalProperties>(
+      T, a, "OpticalProperties_wrt_input",
+      [] { return opt_prop(OpticalProperties::WRT_INPUT); }, check_opt_prop)
       .print_name = "OpticalProperties";
   add_object<OpticalPropertiesLsi>(
       T, a, "OpticalPropertiesLsi",
       [] {
-        auto o = opt_prop<OpticalPropertiesWrtRt>();
+        auto o = opt_prop();
         return boost::make_shared<OpticalPropertiesLsi>(
             OpticalPropertiesLsi::pack(o), wn,
             boost::dynamic_pointer_cast<AerosolOptical>(atm()->aerosol_ptr()),
@@ -147,8 +146,8 @@ void FullPhysics::add_serialize_instances_rt(SerializeInstanceTable& T)
   // table interpolation, Rayleigh and aerosol optical depths), and the
   // last bits of such results can differ between machines.
   for(auto& e : T)
-    if(e.name == "OpticalPropertiesWrtRt" ||
-       e.name == "OpticalPropertiesWrtInput" ||
+    if(e.name == "OpticalProperties" ||
+       e.name == "OpticalProperties_wrt_input" ||
        e.name == "OpticalPropertiesLsi")
       e.fresh_write_machine_dependent =
           "optical properties computed at construction";
