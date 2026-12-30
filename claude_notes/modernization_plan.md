@@ -112,6 +112,9 @@ Companion documents:
   writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves
   the default environment to Boost 1.93 regenerates them (`env_update_third_party_checks.md`).
 
+**Phase FD (2026-12-29, 18:15): FD0 to FD5, FD7 and `AtmosphereLegacy`'s removal are committed, not pushed.** Left: the Release
+timings, FD8's rename (the script is there), the 8 configuration fixtures, the phase-end checks and the review; then the stop.
+
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
 the same day, are decision 1 of `review_pass1_2026_12/ANALYSIS.md`); then F2.
@@ -4428,6 +4431,12 @@ Known so far, from §3.3 and §6.9:
 | DR11: the Python-subclassable RT base has `reflectance` only (the Stokes functions move down in FD4; **the base merge and `reflectance_ptr` at F5**) | `muses/muses_radiative_transfer_vlidort.py:246-260`, `muses_radiative_transfer_oss.py:233-245` | Rename the base class, delete four stub methods (at F5) |
 | DR13: `ForwardModel.setup_grid()` ~~is gone~~ **stays one release as a deprecated no-op** (ruled 2026-12-07) | Eight creator call sites; `muses_py_fm/muses_forward_model.py:167` (`pass`) | **Nothing breaks in 2.0.** Delete the calls and the stubs before the release after |
 | DR17: `Absorber` without the density functions; an `AbsorberImpBase` (**at F5**, ruled 2026-12-07; the FD part only makes three functions pure and `AbsorberAbsco` take `Absco`) | `muses/muses_optical_depth.py:22-53` (a dummy `XSecTableSimple` to satisfy `AbsorberXSec`), `old_py_retrieve_wrapper/muses_optical_depth_file.py`; `gas_number_density_layer` used at `muses_optical_depth.py:78,98,135` | Derive from the new base, drop the dummy table; pass its dry-air density to the Raman effect through the explicit provider |
+| `RtAtmosphere` has only what an RT needs (DR15, FD5); `column_optical_depth`, the `*_wrt_rt` and `*_wrt_state_vector` functions and `intermediate_jacobian` are functions of `AtmosphereStandard`; `FluorescenceEffect` takes an `AtmosphereStandard` | None: the one call (`old_py_retrieve_wrapper/muses_py_forward_model.py:1026`) is on an `AtmosphereStandard` | — |
+| One `OpticalProperties` class (DR16, FD5): `OpticalPropertiesWrtRt`, `WrtInput`, `ImpBase` and `InitBase` are gone | None: no mention in its Python (searched 2026-12-29) | — |
+| `AtmosphereStandard`'s constructor (DR18, FD5): the full form with ten arguments, and in Python also the one with eight (no aerosol, no surface temperature) | None: its two calls (`muses/refractor_fm_object_creator.py:850`, `tests/refwrapper_lite/simulation.py:169`) are the form with eight | — |
+| `Instrument.apply_instrument_model` has a last argument `skip_jacobian`, by default false (bug 166, FD4); `apply_effect` of a spectrum effect is unchanged | Python overrides of `apply_effect` (`muses/muses_raman.py:63`) | — |
+| Python subclasses of `SampleGrid` define `_v_pixel_grid`; `sample_grid` is gone (DR14, FD4) | None (searched 2026-12-29) | — |
+| `rf.vector_gas_absorption` for `AbsorberAbsco` is `rf.vector_absco`, or a list (DR17, FD5) | None: `muses/refractor_fm_object_creator.py:771` is given a list | — |
 | DR21: `attach(obj, start)`; derivatives seeded on attach; ~~`StateVector.observer_claimed_size` can't be set~~ **the setter stays one release, deprecated** (ruled 2026-12-07) | `muses/current_state.py:663-670` (and `muses_py_fm/current_state_uip.py:561,610-616`); five `fm_sv.update_state(fm_sv.state)` lines (`cost_function_creator.py:156`, `refractor_fm_object_creator.py:1064`, `muses_oss_fm_object_creator.py:482,650,743`) | **Nothing breaks in 2.0.** `fm_sv.attach(obj, start=pstart)`; the five lines can go; the explicit total size stays |
 | DR22: ~~`StateMapping.mapped_state` is given the full values~~ (only if DR25 rewrites the mixin); mappings accept numpy arrays (F5); the `from_x_subset` classmethods in framework (FD2) | `muses/state_mapping_update_array.py` (keeps state between two calls, as framework's did); `muses/retrieval_array.py` (wraps and unwraps `ArrayAd` eight times; `mp.name == "linear"`) | The subclass keeps its signature; the wrapping and the monkeypatch can go |
 | DR26, bug 32: `NamedSpectrum.copy()` (and `Spectrum`, `SpectralRange`, `SpectralDomain`) keeps the uncertainty and `sample_index`; copies are deep | None found that relies on the lossy copy | — |

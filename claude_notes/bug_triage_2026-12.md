@@ -27,10 +27,10 @@ Fix now is about two days in all.
 | 5 | `fluorescence_effect/timing` fails "Units not commensurate" | Done (`73dc66a9`) | F0 (step 9's table) | Not known until the cause is found | M | Cause not looked at. Its unit string is the same as the passing `apply_effect` case's (`fluorescence_effect_test.cc:64,133`), so the error is elsewhere. Only runs with `L2_FP_TIMING_CHECK` (about 50 s); its skip reason doesn't name the bug |
 | 13 | `expandvars_test/basic` builds a `std::string` from a null `getenv("abs_top_srcdir")` | Done (`015a3487`) | F0 (step 9's table) | No (test) | S | Still at `expandvars_test.cc:13`; `REFRACTOR_SKIP_UNLESS` is the pattern |
 | 21 | Component `clone()` gives wrong copies (maps twice, drops members) | Delete | F1 step 2b (DR1) | No | in F1 | Plan's 2b list has DR1 and its steps |
-| 27 | Unit label of thermal and Chapman RT results is `sr^-1` | Phase, with a question | FD4 (Q38) | Yes (labels; Chapman's result refused by `SolarModel` if relabelled) | L | Strict xfail `thermal_rt_test.py:108`. Questions 15a/b |
+| 27 | Unit label of thermal and Chapman RT results is `sr^-1` | Phase, with a question | FD4 (Q38) | Yes (labels; Chapman's result refused by `SolarModel` if relabelled) | L | Strict xfail `thermal_rt_test.py:108`. Questions 15a/b **Fixed in FD4, 2026-12-29** |
 | 28 | Two creators set attributes C++ never sees | Phase | F5 step 5a (DR7) | No | S | Still there, lines moved: `creator/forward_model.py:504`, `creator/cloud.py:109` |
-| 29 | `RamanSiorisEffect` layer temperatures lag one update or never refresh | Phase | FD3 item 2 (DR24) | Yes (Raman with the Lua attach order) | M | Confirmed by probe; two strict xfails in `raman_sioris_test.py` |
-| 30 | `TemperatureLevel` cache not invalidated by a pressure change | Phase | FD3 item 2 ("looked at") | Yes if fixed (only when pressure changes alone) | M | Expected failure `temperature_level/pressure_changed_alone` (2) |
+| 29 | `RamanSiorisEffect` layer temperatures lag one update or never refresh | Phase | FD3 item 2 (DR24) | Yes (Raman with the Lua attach order) | M | Confirmed by probe; two strict xfails in `raman_sioris_test.py` **Fixed (`a8901ce0`)** |
+| 30 | `TemperatureLevel` cache not invalidated by a pressure change | Phase | FD3 item 2 ("looked at") | Yes if fixed (only when pressure changes alone) | M | Expected failure `temperature_level/pressure_changed_alone` (2) **Fixed in FD3, 2026-12-29** |
 | 32 | `copy.copy`/`deepcopy` of `AutoDerivativeDouble` (rest of the row) | Phase | F5 step 5a (DR31) | No | S | The spectral `copy()` half fixed in `9ea7c77c` |
 | 33 | `None` for a pointer argument crashes | Phase | F5 step 5 (DR32) | No | L | 20 subprocess tests in `none_argument_test.py` pin the crash |
 | 35 | Three C++ cases that checked nothing | Done (row closed, `67383145`) | done in FT4 `6f24c7fa` | No | none | Row not updated: `fp_logger_test.cc` and `absco_aer_test.cc` (`read_o2`, `full_wn_range`) now check values, with `Origin: plan FT4, bug 35`. The driver `serialization` cases check through `run_test` |
@@ -48,7 +48,7 @@ Fix now is about two days in all.
 | 72 | Default element of a spectral vector segfaults | Phase | F5 | No | S | Subprocess crash test |
 | 73 | `push_back` of a derived instance aborts (`own` assert) | Phase | F5 | No | S | Subprocess crash test |
 | 74 | Slice past the end returns the whole vector | Phase | F5 | No | S | Strict xfail |
-| 75 | Erasing from `vector_ArrayAd_*` changes arrays pushed earlier | Accept | FD7 (DR26: `ArrayAd` stays shallow, documented) | No | S | The xfail becomes a test of the documented sharing at FD7; recheck under nanobind's vector at F5 |
+| 75 | Erasing from `vector_ArrayAd_*` changes arrays pushed earlier | Accept | FD7 (DR26: `ArrayAd` stays shallow, documented) | No | S | The xfail becomes a test of the documented sharing at FD7; recheck under nanobind's vector at F5 **Documented in FD7, 2026-12-29** |
 | 76 | `vector_spectrum.push_back` raises `TypeError` | Phase | F5 | No | S | Strict xfails |
 | 84 | `*_Brdf_Sup_Accessories` can't be read back (null input pointers) | Phase | F1 step 2a (templates), not "F2/F3" | No | M | Same owner error as 66 |
 | 87 | `LRadRt` Jacobian 1 to 4% off finite differences | Accept (ruled 2026-12-08) | JPL #131 | No | S | Status should read "accepted". The expected failure's comment (`derivative_all_test.cc:375-383`) still says "the maintainer decides": cite the ruling and #131, and say it in `LRadRt`'s class comment |
@@ -66,8 +66,8 @@ Fix now is about two days in all.
 | 124 | `nonuniform_lsi_rt` asks for more than LSI gives | Question | question 5 | No (test only) | S once ruled | Fails when `L2_FP_REALLY_LONG_CHECK` is set; its skip reason doesn't name the bug |
 | 156 | `PCARt` Jacobian leaves out d(corr)/dx | Accept (ruled 2026-12-08) | JPL #132 | No | S | Status should read "accepted"; say it in `PCARt`'s class comment (nothing there now) |
 | 157 | Surface pressure Jacobian off finite differences by 5e-4 | Accept, if the maintainer agrees | question 14 | No | S | Understood (derivative of the exact integral). Say it in `AbsorberAbsco`'s comment and beside `derivative_all`'s wider tolerance |
-| 165 | Jacobian widths can mix (JPL #63) | Phase | FD1 (its #63 test, ruled 2026-12-08) | Maybe | M | |
-| 166 | `Skip_jacobian` reaches only the RT (JPL #83) | Phase | FD4 (ruled 2026-12-08, plan FD4 "Also for FD4") | No (cost only) | M | Row's status still says "a question for the maintainer": stale |
+| 165 | Jacobian widths can mix (JPL #63) | Phase | FD1 (its #63 test, ruled 2026-12-08) | Maybe | M | **Fixed in FD1, 2026-12-29** |
+| 166 | `Skip_jacobian` reaches only the RT (JPL #83) | Phase | FD4 (ruled 2026-12-08, plan FD4 "Also for FD4") | No (cost only) | M | Row's status still says "a question for the maintainer": stale **Fixed in FD4, 2026-12-29** |
 | 167 | `Time::time_pgs` may be off by the leap seconds | Phase | FB (item on `time_pgs`'s offset) | Yes if wrong | M | |
 | 176 | `lua_test.py::test_config` surface pressure 102911.6, expected 96716.6249 | Done (`7ea58c56`) | F0 | No (test value, if stale) | M | Needs the `debug-lua` build. Do with the build's two other failures: `test_callback` (bug 175, fixed but not run there) and `swig_smoke_test.py::test_every_class_accounted_for` (no row: its `NOT_IN_MODULE` lists the five Lua classes as "not built", so in a Lua build they are stale) |
 | 184 | ~20 classes under a serialized interface have no serialization | Question | question 7 | No | S each | |
