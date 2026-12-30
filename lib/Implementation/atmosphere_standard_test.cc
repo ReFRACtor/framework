@@ -474,6 +474,39 @@ BOOST_AUTO_TEST_CASE(legacy)
                                tot_pf_wrt_rt_calc_2.jacobian(), 1e-10);
 }
 
+// The values the older separate calculation of the same quantities
+// (AtmosphereLegacy) gave too, to 1e-10: written while the test above
+// compared the two.
+// Origin: FD5, the end of phase FD
+BOOST_AUTO_TEST_CASE(values)
+{
+  const double wn = 13179.0;
+  const Range ra = Range::all();
+  check_snapshot_ad("optical_depth_wrt_rt", atm->optical_depth_wrt_rt(wn, 0));
+  check_snapshot_ad("optical_depth_wrt_state_vector",
+                    atm->optical_depth_wrt_state_vector(wn, 0));
+  check_snapshot_ad("single_scattering_albedo_wrt_rt",
+                    atm->single_scattering_albedo_wrt_rt(wn, 0));
+  check_snapshot_ad("single_scattering_albedo_wrt_state_vector",
+                    atm->single_scattering_albedo_wrt_state_vector(wn, 0));
+  check_snapshot_ad("column_optical_depth",
+                    atm->column_optical_depth(wn, 0, "O2"));
+  // The first moments, all the scattering matrix elements for the RT
+  // variables and one for the state vector
+  ArrayAd<double, 3> pf_rt = atm->phase_function_moments_wrt_rt(wn, 0);
+  REFRACTOR_CHECK_SNAPSHOT(
+      "phase_function_moments_wrt_rt_value",
+      (Array<double, 3>(pf_rt.value()(Range(0, 4), ra, ra))));
+  REFRACTOR_CHECK_SNAPSHOT(
+      "phase_function_moments_wrt_rt_jacobian",
+      (Array<double, 4>(pf_rt.jacobian()(Range(0, 4), ra, ra, ra))));
+  ArrayAd<double, 3> pf_sv =
+      atm->phase_function_moments_wrt_state_vector(wn, 0, 200, 1);
+  REFRACTOR_CHECK_SNAPSHOT(
+      "phase_function_moments_wrt_state_vector_jacobian",
+      (Array<double, 4>(pf_sv.jacobian()(Range(0, 2), ra, ra, ra))));
+}
+
 // Origin: F0 step 9, bug 99
 BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
 {
