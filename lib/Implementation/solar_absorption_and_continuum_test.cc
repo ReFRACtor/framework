@@ -14,8 +14,6 @@
 #include "old_constant.h"
 
 using namespace FullPhysics;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 using namespace blitz;
 using namespace units;
 
@@ -54,7 +52,7 @@ BOOST_AUTO_TEST_CASE(solspec_comparison)
   Array<double, 1> max_rms_diff(3);
   max_rms_diff = 0.0073, 0.016, 0.0065;
 
-  ptime time(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  Time time = Time::parse_time("2006-09-14T12:27:22.001Z");
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit solar_zen(74.128288269, units::deg);
   DoubleWithUnit solar_az(167.495071411, units::deg);

@@ -1,10 +1,11 @@
 #include "fp_time.h"
+#include "fp_exception.h"
 #include "unit_test_support.h"
+#include <chrono>
+#include <limits>
 #include <locale>
 
 using namespace FullPhysics;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 
 BOOST_FIXTURE_TEST_SUITE(fp_time, GlobalFixture)
 BOOST_AUTO_TEST_CASE(basic_test)
@@ -23,10 +24,112 @@ BOOST_AUTO_TEST_CASE(basic_test)
   Time r = Time::parse_time("1996-07-03T04:13:57.987654Z");
   BOOST_CHECK_CLOSE(r.unix_time(), 836367237.987654, 1e-6);
   BOOST_CHECK_EQUAL(r.to_string(), std::string("1996-07-03T04:13:57.987654Z"));
-  ptime pt(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
-  Time t3(pt);
-  ptime pt2(t3);
-  BOOST_CHECK_EQUAL((pt - pt2).total_microseconds(), 0);
+}
+
+// Origin: modernization plan F2, std::chrono in place of Boost.DateTime
+BOOST_AUTO_TEST_CASE(chrono_time_point)
+{
+  using namespace std::chrono;
+  using TimePoint = sys_time<microseconds>;
+  const TimePoint tp =
+      sys_days(2006y / September / 14) + 12h + 27min + 22s + microseconds(1000);
+  const Time t(tp);
+  BOOST_CHECK_EQUAL(t.unix_time(), 1158236842.001);
+  BOOST_CHECK(TimePoint(t) == tp);
+  BOOST_CHECK_EQUAL(t.to_string(), "2006-09-14T12:27:22.001000Z");
+  // Rounded to the nearest microsecond, before 1970 also
+  BOOST_CHECK_EQUAL(
+      TimePoint(Time::time_unix(0.0000016)).time_since_epoch().count(), 2);
+  BOOST_CHECK_EQUAL(
+      TimePoint(Time::time_unix(-0.0000016)).time_since_epoch().count(), -2);
+  BOOST_CHECK_EQUAL(Time::time_unix(-0.25).to_string(),
+                    "1969-12-31T23:59:59.750000Z");
+  // The first and last second, and just outside
+  const double first = -17987443200.0;
+  const double end = 253402300800.0;
+  BOOST_CHECK_EQUAL(Time::time_unix(first).to_string(), "1400-01-01T00:00:00Z");
+  BOOST_CHECK_EQUAL(Time::time_unix(end - 1).to_string(),
+                    "9999-12-31T23:59:59Z");
+  for(double bad :
+      {first - 1, end, 1e300, -1e300, std::numeric_limits<double>::infinity(),
+       std::numeric_limits<double>::quiet_NaN()})
+    BOOST_CHECK_EXCEPTION(Time::time_unix(bad).to_string(), Exception,
+                          [](const Exception& e) {
+                            return std::string(e.what()).contains(
+                                "not in the years 1400 to 9999");
+                          });
+}
+
+// Origin: modernization plan F2, the forms Boost's parser accepted and
+// that are kept
+BOOST_AUTO_TEST_CASE(parse_time_accepted)
+{
+  const std::pair<const char*, const char*> cases[] = {
+      {"1996-07-03T04:13:57", "1996-07-03T04:13:57Z"},
+      {"1996-07-03 04:13:57", "1996-07-03T04:13:57Z"},
+      {"1996/07/03 04:13:57Z", "1996-07-03T04:13:57Z"},
+      {"1996-7-3T4:3:7Z", "1996-07-03T04:03:07Z"},
+      {"1996-07-03T04:13Z", "1996-07-03T04:13:00Z"},
+      {"1996-07-03T04Z", "1996-07-03T04:00:00Z"},
+      {"1996-07-03T04:13:57.Z", "1996-07-03T04:13:57Z"},
+      {"1996-07-03T04:13:57.9Z", "1996-07-03T04:13:57.900000Z"},
+      {"1996-07-03T04:13:57.000001Z", "1996-07-03T04:13:57.000001Z"},
+      // Digits after the microseconds are dropped
+      {"1996-07-03T04:13:57.9876549999999999Z", "1996-07-03T04:13:57.987654Z"},
+      {"1996-07-03T04:13:57Zjunk", "1996-07-03T04:13:57Z"},
+      {"1996-12-31T24:00:00Z", "1997-01-01T00:00:00Z"},
+      // A leap second
+      {"2016-12-31T23:59:60.5Z", "2017-01-01T00:00:00.500000Z"},
+      {"2000-02-29T00:00:00Z", "2000-02-29T00:00:00Z"},
+      {"1960-01-01T00:00:00.25Z", "1960-01-01T00:00:00.250000Z"},
+      {"1400-01-01T00:00:00Z", "1400-01-01T00:00:00Z"},
+      {"9999-12-31T23:59:59Z", "9999-12-31T23:59:59Z"}};
+  for(const auto& [s, expected] : cases)
+    BOOST_CHECK_EQUAL(Time::parse_time(s).to_string(), expected);
+}
+
+// Origin: modernization plan F2 (maintainer 2026-12-30). Boost's parser
+// read the first six wrongly without an error, and accepted the next four
+BOOST_AUTO_TEST_CASE(parse_time_refused)
+{
+  for(const char* s : {"1996-07-03T04:13:57-01:00",
+                       "1996-07-03T-04:13:57Z",
+                       "1996-07-03T25:61:61Z",
+                       "1996-07-03T24:00:01Z",
+                       "1996-07-03T04:60:00Z",
+                       "1996-07-03T04:13:61Z",
+                       "1996-Jul-03T04:13:57Z",
+                       "1996-07-03T04.13.57Z",
+                       "1996.07.03T04:13:57Z",
+                       "1996-07-03T04:13:57,5Z",
+                       "1996-07-03T04:13:57+01:00",
+                       "1996-07/03T04:13:57Z",
+                       "1996-13-03T04:13:57Z",
+                       "1996-00-03T04:13:57Z",
+                       "1996-02-30T04:13:57Z",
+                       "1900-02-29T04:13:57Z",
+                       "1399-12-31T23:59:59Z",
+                       "96-07-03T04:13:57Z",
+                       "11996-07-03T04:13:57Z",
+                       "1996-007-03T04:13:57Z",
+                       "19960703T041357Z",
+                       "1996-07-03",
+                       "1996-07-03Z",
+                       "1996-07-03T",
+                       "1996-07-03T04:",
+                       "1996-07-03T04:13:",
+                       " 1996-07-03T04:13:57Z",
+                       "1996-07-03T04:13:57 Z",
+                       "1996-07-03T 04:13:57Z",
+                       "1996-07-03T04:13:57.5.7Z",
+                       "1996-07-03T04:13:57junk",
+                       "",
+                       "Z",
+                       "garbage"})
+    BOOST_CHECK_EXCEPTION(
+        Time::parse_time(s), Exception, [s](const Exception& e) {
+          return std::string(e.what()).contains("'" + std::string(s) + "'");
+        });
 }
 
 BOOST_AUTO_TEST_CASE(serialization)

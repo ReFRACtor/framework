@@ -6,8 +6,6 @@
 #include "default_constant.h"
 
 using namespace FullPhysics;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(solar_doppler_shift_polyomial, GlobalFixture)
@@ -149,8 +147,8 @@ BOOST_AUTO_TEST_CASE(compare_horizons)
     // Use J2000 (2451545.0) for conversion)
     double jd = horiz_data(test_idx, 0);
     double off_secs = (jd - 2451545.0) * 24.0 * 60.0 * 60.0;
-    Time test_time(
-        ptime(date(2000, 1, 1), hours(12) + seconds(long(off_secs))));
+    Time test_time =
+        Time::parse_time("2000-01-01T12:00:00Z") + std::trunc(off_secs);
     SolarDopplerShiftPolynomial dopp_p(test_time, lat, solar_zen, solar_az,
                                        elevation);
     calc_dist(test_idx) = dopp_p.solar_distance().value;

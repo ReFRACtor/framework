@@ -20,8 +20,6 @@
 
 using namespace FullPhysics;
 using namespace blitz;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 using namespace units;
 
 BOOST_FIXTURE_TEST_SUITE(standard_forward_model, LidortLowHighLambertianFixture)
@@ -43,7 +41,7 @@ BOOST_AUTO_TEST_CASE(radiance)
                       "expected/standard_forward_model/radiance_and_jacobian");
   HdfFile cfg(test_data_dir() + "lua/example_static_input.h5");
   boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(low_rt, high_rt, cfg));
-  ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit solar_zen(74.128288269, units::deg);
   DoubleWithUnit solar_az(167.495071411, units::deg);
@@ -103,7 +101,7 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
                       "expected/standard_forward_model/radiance_and_jacobian");
   HdfFile cfg(test_data_dir() + "lua/example_static_input.h5");
   boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(low_rt, high_rt, cfg));
-  ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit solar_zen(74.128288269, units::deg);
   DoubleWithUnit solar_az(167.495071411, units::deg);
@@ -172,7 +170,7 @@ BOOST_AUTO_TEST_CASE(serialization)
                       "expected/standard_forward_model/radiance_and_jacobian");
   HdfFile cfg(test_data_dir() + "lua/example_static_input.h5");
   boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(low_rt, high_rt, cfg));
-  ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit solar_zen(74.128288269, units::deg);
   DoubleWithUnit solar_az(167.495071411, units::deg);
@@ -260,7 +258,7 @@ quick_lsi_forward_model(LidortLowHighLambertianFixture& F)
   F.config_instrument = F.instrument_with_extension(0, ext);
   HdfFile cfg(F.test_data_dir() + "lua/example_static_input.h5");
   boost::shared_ptr<RadiativeTransfer> rt(new LsiRt(F.low_rt, F.high_rt, cfg));
-  ptime t(date(2006, 9, 14), time_duration(12, 27, 22, 1000));
+  Time t = Time::parse_time("2006-09-14T12:27:22.001Z");
   DoubleWithUnit lat(77.1828918457, units::deg);
   DoubleWithUnit solar_zen(74.128288269, units::deg);
   DoubleWithUnit solar_az(167.495071411, units::deg);

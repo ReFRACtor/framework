@@ -8,7 +8,6 @@
 
 using namespace FullPhysics;
 using namespace blitz;
-using namespace boost::posix_time;
 
 /// Inter-hemispheric gradients
 /// Positive values imply more in the NH than the SH than
@@ -341,7 +340,8 @@ ReferenceVmrApriori::apply_seasonal_cycle(const blitz::Array<double, 1>& vmr,
   double twopi = 2.0 * OldConstant::pi;
 
   // Remove year just to get how far into the year
-  double obs_year_frac = obs_time.frac_year() - ptime(obs_time).date().year();
+  const double obs_frac_year = obs_time.frac_year();
+  double obs_year_frac = obs_frac_year - std::floor(obs_frac_year);
 
   double amplitude;
   try {

@@ -1,7 +1,8 @@
 #pragma once
 #include "printable.h"
 #include <boost/operators.hpp>
-#include <boost/date_time/posix_time/posix_time.hpp>
+#include <chrono>
+#include <string>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -23,6 +24,9 @@ namespace FullPhysics {
   We also supply methods for converting to and from a string
   representation of the time. We support the standard CCSDS format 
   (e.g., "1996-07-03T04:13:57.987654Z").
+
+  A time point of std::chrono::system_clock converts to and from a
+  Time, to the microsecond, for the years 1400 to 9999.
 *******************************************************************/
 
 class Time : public Printable<Time>,
@@ -38,9 +42,9 @@ public:
   Time() { unix_time_ = 0; }
 
   // NOLINTNEXTLINE(google-explicit-constructor)
-  Time(const boost::posix_time::ptime& t);
+  Time(const std::chrono::sys_time<std::chrono::microseconds>& t);
   // NOLINTNEXTLINE(google-explicit-constructor)
-  operator boost::posix_time::ptime() const;
+  operator std::chrono::sys_time<std::chrono::microseconds>() const;
 
   //-----------------------------------------------------------------------
   /// Return time from given Unix time (epoch of 1970-01-01).

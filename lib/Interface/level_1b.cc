@@ -1,6 +1,7 @@
 #include "level_1b.h"
 #include "fe_disable_exception.h"
 #include "fp_serialize_support.h"
+#include <chrono>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -111,48 +112,60 @@ double level_1b_relative_velocity(const Level1b& Lev1, int i)
   return Lev1.relative_velocity(i).value;
 }
 
+namespace {
+using TimePoint = std::chrono::sys_time<std::chrono::microseconds>;
+
+std::chrono::year_month_day level_1b_date(const Level1b& Lev1, int i)
+{
+  const TimePoint t = Lev1.time(i);
+  return std::chrono::floor<std::chrono::days>(t);
+}
+
+std::chrono::hh_mm_ss<std::chrono::microseconds>
+level_1b_time_of_day(const Level1b& Lev1, int i)
+{
+  const TimePoint t = Lev1.time(i);
+  return std::chrono::hh_mm_ss(t - std::chrono::floor<std::chrono::days>(t));
+}
+}
+
 int level_1b_year(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  // +1900 since value is years since 1900
-  return 1900 + to_tm(t).tm_year;
+  return static_cast<int>(level_1b_date(Lev1, i).year());
 }
 
 int level_1b_month(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  // +1 because tm_mon goes from 0 to 11. We want 1 to 12.
-  return to_tm(t).tm_mon + 1;
+  return static_cast<int>(
+      static_cast<unsigned>(level_1b_date(Lev1, i).month()));
 }
 
 int level_1b_day(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  return to_tm(t).tm_mday;
+  return static_cast<int>(static_cast<unsigned>(level_1b_date(Lev1, i).day()));
 }
 
 int level_1b_hour(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  return to_tm(t).tm_hour;
+  return static_cast<int>(level_1b_time_of_day(Lev1, i).hours().count());
 }
 
 int level_1b_minute(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  return to_tm(t).tm_min;
+  return static_cast<int>(level_1b_time_of_day(Lev1, i).minutes().count());
 }
 
 int level_1b_second(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  return to_tm(t).tm_sec;
+  return static_cast<int>(level_1b_time_of_day(Lev1, i).seconds().count());
 }
 
+/// Counted from 0, as tm_yday is
 int level_1b_dayofyear(const Level1b& Lev1, int i)
 {
-  boost::posix_time::ptime t = Lev1.time(i);
-  return to_tm(t).tm_yday;
+  const std::chrono::year_month_day date = level_1b_date(Lev1, i);
+  const std::chrono::sys_days new_year = date.year() / std::chrono::January / 1;
+  return static_cast<int>((std::chrono::sys_days(date) - new_year).count());
 }
 
 DoubleWithUnit l1b_signal_no_indexes(const boost::shared_ptr<Level1b>& l1b,

@@ -6,8 +6,6 @@
 #include "default_constant.h"
 
 using namespace FullPhysics;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(solar_doppler_shift_distance_velocity, GlobalFixture)

@@ -7,8 +7,6 @@
 #include <vector>
 
 using namespace FullPhysics;
-using namespace boost::posix_time;
-using namespace boost::gregorian;
 using namespace units;
 using namespace blitz;
 
@@ -182,11 +180,7 @@ void SolarDopplerShiftPolynomial::calc_solar_distance(const Constant& constant,
   std::vector<double> solar_distance_param_v(sdp.begin(), sdp.end());
   // The polynomial is relative to day of the year, with midnight at the
   // start of January 1 set to 1.5 (noon is 2).
-  ptime pt(t);
-  double doy = pt.date().day_of_year() +
-               (static_cast<double>(pt.time_of_day().total_nanoseconds())) /
-                   static_cast<double>(hours(24).total_nanoseconds()) +
-               0.5;
+  double doy = t.frac_day_of_year() + 0.5;
 
   // The "0" here refers to the "0th" derivative, e.g., we just return
   // the results of the polynomial.
