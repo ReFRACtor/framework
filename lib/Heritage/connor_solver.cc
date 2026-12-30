@@ -225,6 +225,22 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
                                            step_diverged);
     if(convergence_failed) { // Return failure to converge if check
                              // tells us to.
+      if(step_diverged && x_i_last.rows() > 0) {
+        // The solution is the last good point, not the one refused
+        x_i.resize(x_i_last.shape());
+        se.resize(se_last.shape());
+        residual_.resize(residual_last.shape());
+        k.resize(k_last.shape());
+        x_i = x_i_last;
+        se = se_last;
+        residual_ = residual_last;
+        k = k_last;
+        do_inversion();
+        fstat_last.outcome = fstat.outcome;
+        fstat_last.number_iteration = fstat.number_iteration;
+        fstat_last.number_divergent = fstat.number_divergent;
+        fstat = fstat_last;
+      }
       fstat.fit_succeeded = false;
       notify_update_do(*this);
       return false;

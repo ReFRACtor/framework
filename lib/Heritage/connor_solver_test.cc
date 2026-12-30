@@ -470,6 +470,10 @@ BOOST_AUTO_TEST_CASE(exceed_max_divergent)
   BOOST_CHECK_EQUAL(cs.outcome_flag(),
                     static_cast<int>(FitStatistic::EXCEED_MAX_DIVERGENT));
   BOOST_CHECK(!cs.fit_statistic().fit_succeeded);
+  // The first step diverged, so we are where we started
+  // Origin: bug 316, the review of Phase FD
+  BOOST_CHECK_CLOSE(cs.x_solution()(0), -3.0, 1e-10);
+  BOOST_CHECK_CLOSE(cs.fit_statistic().chisq_apriori, 3.5 * 3.5 / 100, 1e-8);
 }
 
 BOOST_AUTO_TEST_CASE(gamma_initial)
