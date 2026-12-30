@@ -1587,3 +1587,20 @@ def test_override_returning_a_bad_array_is_a_type_error(bad):
         nlls.cost  # noqa: B018 (the property calls residual() from C++)
     nlls.result = np.ones(5)
     assert nlls.cost == pytest.approx(2.5)
+
+
+# Origin: the review of Phase FD, 2026-12-29: with deep copies in C++ an
+# effect written in Python changed a temporary object
+def test_python_effect_changes_the_spectrum():
+    class Doubles(PyEffect):
+        def apply_effect(self, spec, grid):
+            data = spec.spectral_range.data_ad
+            for i in range(data.rows):
+                data[i] = data[i] * 2.0
+
+    # Kept, as the forward model has no reference to the Python side
+    e, e2 = PyEffect(), Doubles()
+    once = mini_model(effect=e).radiance(0).value.copy()
+    twice = mini_model(effect=e2).radiance(0).value.copy()
+    assert np.all(once != 0)
+    np.testing.assert_allclose(twice, 2 * once, rtol=1e-12)

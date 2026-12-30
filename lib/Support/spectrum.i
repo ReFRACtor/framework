@@ -3,6 +3,7 @@
 
 %{
 #include "spectrum.h"
+#include <boost/make_shared.hpp>
 %}
 %base_import(generic_object)
 %import "spectral_domain.i"
@@ -18,9 +19,21 @@ public:
   Spectrum(const SpectralDomain& Spec_domain, 
            const SpectralRange& Spec_range);
   %python_attribute(spectral_domain, SpectralDomain)
-  %python_attribute(spectral_range, SpectralRange)
+  // The data of the spectrum itself, not a copy, so that a SpectrumEffect
+  // written in Python can change the spectrum it is given.
+  %extend {
+    boost::shared_ptr<FullPhysics::SpectralRange> _v_spectral_range() const {
+      const FullPhysics::SpectralRange& r = $self->spectral_range();
+      return boost::make_shared<FullPhysics::SpectralRange>
+        (r.data_ad(), r.units(), r.uncertainty());
+    }
+  }
   %pickle_serialization();
   %pythoncode {
+@property
+def spectral_range(self):
+    return self._v_spectral_range()
+
 @property
 def wavenumber(self):
     return self.spectral_domain.wavenumber()
