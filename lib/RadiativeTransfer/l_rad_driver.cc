@@ -1,6 +1,7 @@
 #include "l_rad_driver.h"
 
 #include <algorithm>
+#include <utility>
 #include "fp_serialize_support.h"
 #include "wgs84_constant.h"
 #include "linear_algebra.h"
@@ -78,14 +79,15 @@ template<class Archive>
 void LRadDriver::load([[maybe_unused]] Archive& ar,
                       [[maybe_unused]] const unsigned int version)
 {
-  lr_init(&nstream, &nstokes, &surface_type_, &l_rad_struct);
+  const int surftype = std::to_underlying(surface_type_);
+  lr_init(&nstream, &nstokes, &surftype, &l_rad_struct);
 }
 
 FP_IMPLEMENT(LRadDriver);
 
-LRadDriver::LRadDriver(int Number_stream, int Number_stokes, int Surface_type,
-                       bool Tms_correction, bool Pure_nadir,
-                       const PsMode ps_mode)
+LRadDriver::LRadDriver(int Number_stream, int Number_stokes,
+                       BrdfType Surface_type, bool Tms_correction,
+                       bool Pure_nadir, const PsMode ps_mode)
   : nstream(Number_stream), nstokes(Number_stokes), surface_type_(Surface_type),
     use_tms_correction(Tms_correction), pure_nadir(Pure_nadir)
 {
@@ -97,9 +99,10 @@ LRadDriver::LRadDriver(int Number_stream, int Number_stokes, int Surface_type,
   initialize(ps_mode);
 }
 
-void LRadDriver::surface_type(int stype)
+void LRadDriver::surface_type(BrdfType stype)
 {
-  lr_update_surftype(&stype, &l_rad_struct);
+  const int surftype = std::to_underlying(stype);
+  lr_update_surftype(&surftype, &l_rad_struct);
   surface_type_ = stype;
 }
 
@@ -118,7 +121,8 @@ void LRadDriver::initialize(const PsMode ps_mode)
   // Initially we are not using jacobians until linear inputs are setup
   need_jacobians_i = 0;
 
-  lr_init(&nstream, &nstokes, &surface_type_, &l_rad_struct);
+  const int surftype = std::to_underlying(surface_type_);
+  lr_init(&nstream, &nstokes, &surftype, &l_rad_struct);
 }
 
 //-----------------------------------------------------------------------
@@ -196,11 +200,13 @@ void LRadDriver::setup_surface_params(const Array<double, 1>& surface_param)
 {
   // What l_rad reads: the albedo; wind speed, refractive index, albedo and
   // shadow flag of Cox-Munk; the five of the vegetation and soil BPDFs
-  const int needed = (surface_type_ == 1 ? 1 : (surface_type_ == 2 ? 4 : 5));
+  const int needed =
+      (surface_type_ == LAMBERTIAN ? 1 : (surface_type_ == COXMUNK ? 4 : 5));
   if(surface_param.rows() < needed) {
     Exception e;
     e << "l_rad needs " << needed << " surface parameters for surface type "
-      << surface_type_ << ", there are " << surface_param.rows();
+      << std::to_underlying(surface_type_) << ", there are "
+      << surface_param.rows();
     throw e;
   }
   if(surface_param_f.rows() != surface_param.rows()) {
@@ -592,7 +598,7 @@ void LRadDriver::print(std::ostream& Os, [[maybe_unused]] bool Short_form) const
   Os << "LRadDriver:\n";
   Os << "  Number stream: " << nstream << "\n"
      << "  Number stokes: " << nstokes << "\n"
-     << "  Surface type: " << surface_type_ << "\n"
+     << "  Surface type: " << std::to_underlying(surface_type_) << "\n"
      << "  Use TMS Correction: " << (use_tms_correction ? "True\n" : "False\n")
      << "  Pure nadir mode: " << (pure_nadir ? "True" : "False") << "\n";
 }

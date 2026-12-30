@@ -17,10 +17,14 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   VLidort_Pars tst_obj = VLidort_Pars::instance();
   // Test that the value obtained from fortran is as expected
   BOOST_CHECK_EQUAL(tst_obj.bigexp(), 32.0e0);
-  BOOST_CHECK_EQUAL(tst_obj.bpdfndvi_idx(), BPDFNDVI);
-  BOOST_CHECK_EQUAL(tst_obj.bpdfsoil_idx(), BREONSOIL);
-  BOOST_CHECK_EQUAL(tst_obj.bpdfvegn_idx(), BREONVEG);
-  BOOST_CHECK_EQUAL(tst_obj.coxmunk_idx(), COXMUNK);
+  BOOST_CHECK_EQUAL(tst_obj.bpdfndvi_idx(),
+                    static_cast<int>(SpurrBrdfType::BPDFNDVI));
+  BOOST_CHECK_EQUAL(tst_obj.bpdfsoil_idx(),
+                    static_cast<int>(SpurrBrdfType::BREONSOIL));
+  BOOST_CHECK_EQUAL(tst_obj.bpdfvegn_idx(),
+                    static_cast<int>(SpurrBrdfType::BREONVEG));
+  BOOST_CHECK_EQUAL(tst_obj.coxmunk_idx(),
+                    static_cast<int>(SpurrBrdfType::COXMUNK));
   BOOST_CHECK_EQUAL(tst_obj.deg_to_rad(), 1.7453292519943e-02);
   BOOST_CHECK_EQUAL(tst_obj.dnidx(), 2);
   BOOST_CHECK_EQUAL(tst_obj.eps3(), 0.001e0);
@@ -30,11 +34,15 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.gisscoxmunk_cri_idx(), 18);
   BOOST_CHECK_EQUAL(tst_obj.gisscoxmunk_idx(), 17);
   BOOST_CHECK_EQUAL(tst_obj.half(), 0.5e0);
-  BOOST_CHECK_EQUAL(tst_obj.hapke_idx(), HAPKE);
+  BOOST_CHECK_EQUAL(tst_obj.hapke_idx(),
+                    static_cast<int>(SpurrBrdfType::HAPKE));
   BOOST_CHECK_EQUAL(tst_obj.hopital_tolerance(), tst_obj.eps3());
-  BOOST_CHECK_EQUAL(tst_obj.lambertian_idx(), LAMBERTIAN);
-  BOOST_CHECK_EQUAL(tst_obj.lidense_idx(), LIDENSE);
-  BOOST_CHECK_EQUAL(tst_obj.lisparse_idx(), LISPARSE);
+  BOOST_CHECK_EQUAL(tst_obj.lambertian_idx(),
+                    static_cast<int>(SpurrBrdfType::LAMBERTIAN));
+  BOOST_CHECK_EQUAL(tst_obj.lidense_idx(),
+                    static_cast<int>(SpurrBrdfType::LIDENSE));
+  BOOST_CHECK_EQUAL(tst_obj.lisparse_idx(),
+                    static_cast<int>(SpurrBrdfType::LISPARSE));
   BOOST_CHECK_EQUAL(tst_obj.lisparse_scaled_idx(), 21);
   BOOST_CHECK_EQUAL(tst_obj.max_allstrms(),
                     tst_obj.max_user_streams() + tst_obj.maxstreams());
@@ -98,8 +106,10 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
                     tst_obj.maxlayers() * tst_obj.maxstrmstks_2());
   BOOST_CHECK_EQUAL(tst_obj.minus_one(), -tst_obj.one());
   BOOST_CHECK_EQUAL(tst_obj.minus_two(), -tst_obj.two());
-  BOOST_CHECK_EQUAL(tst_obj.modfresnel_idx(), MODFRESNEL);
-  BOOST_CHECK_EQUAL(tst_obj.newcmglint_idx(), NEWCMGLINT);
+  BOOST_CHECK_EQUAL(tst_obj.modfresnel_idx(),
+                    static_cast<int>(SpurrBrdfType::MODFRESNEL));
+  BOOST_CHECK_EQUAL(tst_obj.newcmglint_idx(),
+                    static_cast<int>(SpurrBrdfType::NEWCMGLINT));
   BOOST_CHECK_EQUAL(tst_obj.newgcmglint_idx(), 19);
   BOOST_CHECK_EQUAL(tst_obj.omega_smallnum(), 1.0e-15);
   BOOST_CHECK_EQUAL(tst_obj.one(), 1.0e0);
@@ -110,14 +120,20 @@ BOOST_AUTO_TEST_CASE(vlidort_pars)
   BOOST_CHECK_EQUAL(tst_obj.pio2(), tst_obj.half() * tst_obj.pie());
   BOOST_CHECK_EQUAL(tst_obj.pio4(), tst_obj.quarter() * tst_obj.pie());
   BOOST_CHECK_EQUAL(tst_obj.quarter(), 0.25e0);
-  BOOST_CHECK_EQUAL(tst_obj.rahman_idx(), RAHMAN);
-  BOOST_CHECK_EQUAL(tst_obj.rossthick_idx(), ROSSTHICK);
+  BOOST_CHECK_EQUAL(tst_obj.rahman_idx(),
+                    static_cast<int>(SpurrBrdfType::RAHMAN));
+  BOOST_CHECK_EQUAL(tst_obj.rossthick_idx(),
+                    static_cast<int>(SpurrBrdfType::ROSSTHICK));
   BOOST_CHECK_EQUAL(tst_obj.rossthick_scaled_idx(), 20);
-  BOOST_CHECK_EQUAL(tst_obj.rossthin_idx(), ROSSTHIN);
-  BOOST_CHECK_EQUAL(tst_obj.roujean_idx(), ROUJEAN);
-  BOOST_CHECK_EQUAL(tst_obj.rtkhotspot_idx(), RTKHOTSPOT);
+  BOOST_CHECK_EQUAL(tst_obj.rossthin_idx(),
+                    static_cast<int>(SpurrBrdfType::ROSSTHIN));
+  BOOST_CHECK_EQUAL(tst_obj.roujean_idx(),
+                    static_cast<int>(SpurrBrdfType::ROUJEAN));
+  BOOST_CHECK_EQUAL(tst_obj.rtkhotspot_idx(),
+                    static_cast<int>(SpurrBrdfType::RTKHOTSPOT));
   BOOST_CHECK_EQUAL(tst_obj.smallnum(), 1.0e-9);
-  BOOST_CHECK_EQUAL(tst_obj.snowbrdf_idx(), SNOWBRDF);
+  BOOST_CHECK_EQUAL(tst_obj.snowbrdf_idx(),
+                    static_cast<int>(SpurrBrdfType::SNOWBRDF));
   BOOST_CHECK_EQUAL(tst_obj.taylor_large(), 1.0e+04);
   BOOST_CHECK_EQUAL(tst_obj.taylor_small(), 1.0e-04);
   BOOST_CHECK_EQUAL(tst_obj.three(), 3.0e0);

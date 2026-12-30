@@ -37,7 +37,7 @@ class Unit : public Printable<Unit>,
              boost::dividable<Unit>,
              boost::dividable<Unit, double> {
 public:
-  enum { number_base_unit = 11 };
+  static constexpr int number_base_unit = 11;
   Unit(const std::string& Name, double Conversion_to_si,
        const boost::rational<int>& Length_power,
        const boost::rational<int>& Mass_power,

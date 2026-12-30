@@ -1,6 +1,7 @@
 #include "l_rad_rt.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
+#include <utility>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -264,7 +265,7 @@ void LRadRtBase::initialize(const SpectralBound& Spec_bound,
   atm_->add_observer(*this);
 }
 
-int LRadRtBase::surface_type() const
+LRadRtBase::BrdfType LRadRtBase::surface_type() const
 {
   if(!ground_)
     throw Exception("Need to have a ground to determine surface_type");
@@ -280,7 +281,7 @@ int LRadRtBase::surface_type() const
   // LRadRt has no implementation of the Ross-thick / Li-sparse kernels
   // (ROSSLI). Use LIDORT, VLIDORT or First Order for that surface.
   Exception e;
-  e << "Unrecognized SpurrBrdfType: " << b;
+  e << "Unrecognized SpurrBrdfType: " << std::to_underlying(b);
   throw e;
 }
 

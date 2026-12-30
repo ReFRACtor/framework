@@ -12,13 +12,13 @@ BOOST_FIXTURE_TEST_SUITE(spurr_brdf_driver, GlobalFixture)
 BOOST_AUTO_TEST_CASE(surface_parameters_of_the_caller)
 {
   LidortBrdfDriver d(4, 16);
-  d.initialize_brdf_inputs(COXMUNK);
+  d.initialize_brdf_inputs(SpurrBrdfType::COXMUNK);
   d.setup_geometry(40, 30, 20);
   Array<double, 1> v(4);
   v = 7, 1.334, 0.02, 0;
   const Array<double, 1> expect(v.copy());
   ArrayAd<double, 1> p(v);
-  d.setup_brdf_inputs(COXMUNK, p);
+  d.setup_brdf_inputs(SpurrBrdfType::COXMUNK, p);
   BOOST_CHECK_MATRIX_CLOSE(p.value(), expect);
 }
 
@@ -27,10 +27,10 @@ BOOST_AUTO_TEST_CASE(kernels_start_over)
 {
   LidortBrdfDriver d(4, 16);
   for(int i = 0; i < 3; ++i) {
-    d.initialize_brdf_inputs(COXMUNK);
+    d.initialize_brdf_inputs(SpurrBrdfType::COXMUNK);
     BOOST_CHECK_EQUAL(d.n_brdf_kernels(), 2);
     BOOST_CHECK_EQUAL(d.n_surface_wfs(), 3);
-    d.initialize_brdf_inputs(LAMBERTIAN);
+    d.initialize_brdf_inputs(SpurrBrdfType::LAMBERTIAN);
     BOOST_CHECK_EQUAL(d.n_brdf_kernels(), 1);
     BOOST_CHECK_EQUAL(d.n_surface_wfs(), 1);
   }
@@ -40,13 +40,13 @@ BOOST_AUTO_TEST_CASE(kernels_start_over)
 // factor of 0 was 0/0
 BOOST_AUTO_TEST_CASE(zero_kernel_factor)
 {
-  TwostreamBrdfDriver twostream(COXMUNK);
+  TwostreamBrdfDriver twostream(SpurrBrdfType::COXMUNK);
   auto derivative = [](SpurrBrdfDriver& D, double Albedo) {
-    D.initialize_brdf_inputs(COXMUNK);
+    D.initialize_brdf_inputs(SpurrBrdfType::COXMUNK);
     D.setup_geometry(40, 30, 20);
     Array<double, 1> v(4);
     v = 7, 1.334, Albedo, 0;
-    D.setup_brdf_inputs(COXMUNK, ArrayAd<double, 1>(v));
+    D.setup_brdf_inputs(SpurrBrdfType::COXMUNK, ArrayAd<double, 1>(v));
   };
   twostream.brdf_interface()->do_surface_emission(true);
   twostream.brdf_interface()->stream_value(0.5);

@@ -2,6 +2,7 @@
 #include "logger.h"
 #include "unit_test_support.h"
 #include <iostream>
+#include <utility>
 using namespace FullPhysics;
 
 class LogImpTest : public LogImp {
@@ -38,12 +39,12 @@ BOOST_AUTO_TEST_CASE(timer_and_fortran_wrapper)
   boost::shared_ptr<LogImpTest> i(new LogImpTest);
   Logger::set_implementation(i);
   Logger::create_timer("logger timer");
-  int level = LogImp::INFO;
+  int level = std::to_underlying(LogImp::INFO);
   const char* msg = "from fortran";
   int len = 12;
   lg_write_log_wrap(&level, msg, &len);
   BOOST_CHECK_EQUAL(i->res, "from fortran\n");
-  level = LogImp::FATAL;
+  level = std::to_underlying(LogImp::FATAL);
   CHECK_THROW_EXCEPTION_CONTAINS(lg_write_log_wrap(&level, msg, &len),
                                  "from fortran");
 }

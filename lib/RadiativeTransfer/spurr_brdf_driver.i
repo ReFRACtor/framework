@@ -11,13 +11,16 @@
 %fp_shared_ptr(FullPhysics::SpurrBrdfDriver);
 
 namespace FullPhysics {
+// Declared, not defined, here: ground.i has the constants
+enum class SpurrBrdfType : int;
+
 
 class SpurrBrdfDriver : public GenericObject {
 public:
   std::string print_to_string() const;
-  virtual void initialize_brdf_inputs(int surface_type);
+  virtual void initialize_brdf_inputs(SpurrBrdfType surface_type);
   virtual void setup_geometry(double sza, double azm, double zen) = 0;
-  virtual ArrayAd<double, 1> setup_brdf_inputs(int surface_type, const ArrayAd<double, 1>& surface_parameters);
+  virtual ArrayAd<double, 1> setup_brdf_inputs(SpurrBrdfType surface_type, const ArrayAd<double, 1>& surface_parameters);
 
   %python_attribute_abstract(n_brdf_kernels, int)
   %python_attribute_abstract(n_kernel_factor_wfs, int)

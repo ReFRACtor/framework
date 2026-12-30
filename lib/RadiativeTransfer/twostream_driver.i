@@ -13,7 +13,7 @@
 namespace FullPhysics {
 class TwostreamBrdfDriver : public SpurrBrdfDriver {
 public:
-  TwostreamBrdfDriver(int surface_type);
+  TwostreamBrdfDriver(SpurrBrdfType surface_type);
   virtual ~TwostreamBrdfDriver();
 
   virtual void setup_geometry(double sza, double azm, double zen);
@@ -33,7 +33,7 @@ public:
 
 class TwostreamRtDriver : public SpurrRtDriver {
 public:
-  TwostreamRtDriver(int nlayers, int surface_type, bool do_fullquadrature = true,
+  TwostreamRtDriver(int nlayers, SpurrBrdfType surface_type, bool do_fullquadrature = true,
           bool do_solar = true, bool do_thermal = false);
 
   void setup_height_grid(const blitz::Array<double, 1>& height_grid);
@@ -62,7 +62,7 @@ public:
   %python_attribute(twostream_interface, boost::shared_ptr<Twostream_Lps_Master>)
 
   %python_attribute(do_full_quadrature, bool)
-  %python_attribute(surface_type, int)
+  %python_attribute(surface_type, SpurrBrdfType)
   %pickle_serialization();
 };
 }

@@ -20,33 +20,32 @@ namespace FullPhysics {
 %template(ObservableGround) FullPhysics::Observable<FullPhysics::Ground>;
 %template(ObserverGround) FullPhysics::Observer<FullPhysics::Ground>;
 
-enum SpurrBrdfType : int {
-  LAMBERTIAN  = 1,
-  ROSSTHIN    = 2,
-  ROSSTHICK   = 3,
-  LISPARSE    = 4,
-  LIDENSE     = 5,
-  HAPKE       = 6,
-  ROUJEAN     = 7,
-  RAHMAN      = 8,
-  COXMUNK     = 9,
-  BREONSOIL   = 10,
-  BREONVEG    = 11,
-  BPDFNDVI    = 12,
-  NEWCMGLINT  = 13,
-  RTKHOTSPOT  = 14,
-  MODFRESNEL  = 15,
-  SNOWBRDF    = 16,
-  EMISSIVITY  = 100, // Not a real index from LIDORT family, but
-                     // included to meet interface
-  ROSSLI      = 101, // Lambertian + Ross-thick + Li-sparse (MODIS-type BRDF), framework only
-  ROSSLI_SCALED = 102, // Lambertian + scaled Ross-thick + scaled Li-sparse (sRTLS), framework only
-  ROSSTHICK_SCALED = 20,
-  LISPARSE_SCALED  = 21,
-  UNKNOWN = -999     // Type that will trigger an error, if we
-                     // have a ground type that doesn't map to
-                     // the spurr BRDF
-};
+// SpurrBrdfType is a scoped enum in C++. Python has its values as integer
+// constants of the module, and its functions take and return plain integers.
+// (NOT_SET is left out: only a C++ driver without a surface type returns it.)
+enum class SpurrBrdfType : int;
+%constant int LAMBERTIAN = static_cast<int>(FullPhysics::SpurrBrdfType::LAMBERTIAN);
+%constant int ROSSTHIN = static_cast<int>(FullPhysics::SpurrBrdfType::ROSSTHIN);
+%constant int ROSSTHICK = static_cast<int>(FullPhysics::SpurrBrdfType::ROSSTHICK);
+%constant int LISPARSE = static_cast<int>(FullPhysics::SpurrBrdfType::LISPARSE);
+%constant int LIDENSE = static_cast<int>(FullPhysics::SpurrBrdfType::LIDENSE);
+%constant int HAPKE = static_cast<int>(FullPhysics::SpurrBrdfType::HAPKE);
+%constant int ROUJEAN = static_cast<int>(FullPhysics::SpurrBrdfType::ROUJEAN);
+%constant int RAHMAN = static_cast<int>(FullPhysics::SpurrBrdfType::RAHMAN);
+%constant int COXMUNK = static_cast<int>(FullPhysics::SpurrBrdfType::COXMUNK);
+%constant int BREONSOIL = static_cast<int>(FullPhysics::SpurrBrdfType::BREONSOIL);
+%constant int BREONVEG = static_cast<int>(FullPhysics::SpurrBrdfType::BREONVEG);
+%constant int BPDFNDVI = static_cast<int>(FullPhysics::SpurrBrdfType::BPDFNDVI);
+%constant int NEWCMGLINT = static_cast<int>(FullPhysics::SpurrBrdfType::NEWCMGLINT);
+%constant int RTKHOTSPOT = static_cast<int>(FullPhysics::SpurrBrdfType::RTKHOTSPOT);
+%constant int MODFRESNEL = static_cast<int>(FullPhysics::SpurrBrdfType::MODFRESNEL);
+%constant int SNOWBRDF = static_cast<int>(FullPhysics::SpurrBrdfType::SNOWBRDF);
+%constant int EMISSIVITY = static_cast<int>(FullPhysics::SpurrBrdfType::EMISSIVITY);
+%constant int ROSSLI = static_cast<int>(FullPhysics::SpurrBrdfType::ROSSLI);
+%constant int ROSSLI_SCALED = static_cast<int>(FullPhysics::SpurrBrdfType::ROSSLI_SCALED);
+%constant int ROSSTHICK_SCALED = static_cast<int>(FullPhysics::SpurrBrdfType::ROSSTHICK_SCALED);
+%constant int LISPARSE_SCALED = static_cast<int>(FullPhysics::SpurrBrdfType::LISPARSE_SCALED);
+%constant int UNKNOWN = static_cast<int>(FullPhysics::SpurrBrdfType::UNKNOWN);
   
 class Ground : public Observable<Ground> {
 public:

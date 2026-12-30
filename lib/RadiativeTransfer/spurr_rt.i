@@ -11,6 +11,9 @@
 %fp_shared_ptr(FullPhysics::SpurrRt);
 
 namespace FullPhysics {
+// Declared, not defined, here: ground.i has the constants
+enum class SpurrBrdfType : int;
+
 %nodefaultctor SpurrRt;
   
 class SpurrRt : public RadiativeTransferSingleWn,
@@ -25,7 +28,7 @@ public:
   //         bool do_thermal = false);
 
   %python_attribute(number_stokes, virtual int)
-  %python_attribute(surface_type, virtual int)
+  %python_attribute(surface_type, virtual SpurrBrdfType)
 
    // Not sure why, but swig mangles the static variable here.
    // I think the problem is that classproperty isn't really a direct

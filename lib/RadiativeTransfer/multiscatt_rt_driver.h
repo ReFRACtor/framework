@@ -27,7 +27,7 @@ public:
 
   virtual int number_moment() const;
   virtual int number_stream() const;
-  int surface_type() const override { return surface_type_; }
+  SpurrBrdfType surface_type() const override { return surface_type_; }
   virtual bool do_multi_scatt_only() const { return do_multi_scatt_only_; }
   virtual bool do_thermal_scattering() const;
   virtual bool pure_nadir() const { return pure_nadir_; }
@@ -75,7 +75,7 @@ public:
 protected:
   virtual void initialize_interface(int nstream, int nmoment) = 0;
 
-  virtual void initialize_brdf(int surface_type);
+  virtual void initialize_brdf(SpurrBrdfType surface_type);
   void set_number_surface_wfs();
   virtual void initialize_rt(int nstream, int nmoment, bool do_solar_sources,
                              bool do_thermal_emission,
@@ -98,7 +98,7 @@ protected:
   boost::shared_ptr<Spurr_Pars_Base> rt_pars_;
 
 private:
-  int surface_type_ = 0;
+  SpurrBrdfType surface_type_ = SpurrBrdfType::NOT_SET;
   bool do_multi_scatt_only_ = false;
   bool pure_nadir_ = false;
 

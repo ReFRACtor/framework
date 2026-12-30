@@ -27,7 +27,17 @@ public:
   // value, so the check for a value that is none of these is defined.
   enum PsMode : int { REGULAR, ENHANCED, PLANE_PARALLEL, DETECT };
 
-  LRadDriver(int Number_stream, int Number_stokes, int surface_type,
+  /// The surface types of the l_rad Fortran code. The numbers are l_rad's own:
+  /// SpurrBrdfType has other numbers for the same surfaces.
+  enum class BrdfType : int {
+    LAMBERTIAN = 1,
+    COXMUNK = 2,
+    BPDFVEGN = 3,
+    BPDFSOIL = 4
+  };
+  using enum BrdfType;
+
+  LRadDriver(int Number_stream, int Number_stokes, BrdfType surface_type,
              bool Tms_Correction = false, bool Pure_nadir = false,
              const PsMode ps_mode = DETECT);
 
@@ -35,8 +45,8 @@ public:
   LRadDriver(const LRadDriver&) = delete;
   LRadDriver& operator=(const LRadDriver&) = delete;
 
-  int surface_type() const { return surface_type_; }
-  void surface_type(int s);
+  BrdfType surface_type() const { return surface_type_; }
+  void surface_type(BrdfType s);
   virtual int number_stokes() const { return nstokes; }
   virtual int number_stream() const { return nstream; }
 
@@ -131,7 +141,7 @@ private:
   // Options configured at construction
   int nstream = 0;
   int nstokes = 0;
-  int surface_type_ = 0;
+  BrdfType surface_type_{};
   bool use_tms_correction = false;
   bool pure_nadir = false;
   bool regular_ps = false;

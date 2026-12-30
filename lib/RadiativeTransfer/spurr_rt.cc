@@ -2,6 +2,7 @@
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 #include <cmath>
+#include <utility>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -357,7 +358,8 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
 
   bool do_surface_pd = !surface_parameters.is_constant();
   if(dump_data && fabs(Wn - 13050.47) < 0.005)
-    std::cout << "# Surface type:\n " << surface_type() << "\n"
+    std::cout << "# Surface type:\n " << std::to_underlying(surface_type())
+              << "\n"
               << "# Surface paramters:\n"
               << surface_parameters << "\n"
               << "# Od:\n"

@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(unsupported_number_of_stokes)
   Array<double, 1> zen0(1);
   zen0 = 35.0;
   CHECK_THROW_EXCEPTION_CONTAINS(
-      VLidortRtDriver(4, 8, false, LAMBERTIAN, zen0, false, 2),
+      VLidortRtDriver(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false, 2),
       "VLIDORT nstokes must be 1, 3 or 4");
 }
 
@@ -416,16 +416,16 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
   Fixture1 t;
   Array<double, 1> zen(1);
   zen = 0.0;
-  VLidortRtDriver d(t.nstreams, t.nmoms, false, COXMUNK, zen, false, 1, false,
-                    true);
+  VLidortRtDriver d(t.nstreams, t.nmoms, false, SpurrBrdfType::COXMUNK, zen,
+                    false, 1, false, true);
   d.vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(false);
   d.set_plane_parallel();
-  check_thermal_jacobians_fd(d, t.pf.value(), COXMUNK, coxmunk_test_surfaces(),
-                             {0, 1, 2});
+  check_thermal_jacobians_fd(d, t.pf.value(), SpurrBrdfType::COXMUNK,
+                             coxmunk_test_surfaces(), {0, 1, 2});
 
   LidortDriverLambertianThermalFixture lt;
-  LidortRtDriver l(lt.nstreams, lt.nmoms, false, COXMUNK, zen, false, false,
-                   true);
+  LidortRtDriver l(lt.nstreams, lt.nmoms, false, SpurrBrdfType::COXMUNK, zen,
+                   false, false, true);
   l.lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(false);
   l.set_plane_parallel();
   double bb = planck(568.69, 290.0);
@@ -435,12 +435,12 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
   od = 0.5;
   ssa = 0.02;
   for(auto& sp : coxmunk_test_surfaces()) {
-    Array<double, 1> rv(d.reflectance_calculate(t.heights, t.sza(0), t.azm(0),
-                                                t.zen(0), COXMUNK, sp, od, ssa,
-                                                t.pf.value(), bb, bb_atm));
+    Array<double, 1> rv(d.reflectance_calculate(
+        t.heights, t.sza(0), t.azm(0), t.zen(0), SpurrBrdfType::COXMUNK, sp, od,
+        ssa, t.pf.value(), bb, bb_atm));
     Array<double, 1> rl(l.reflectance_calculate(
-        lt.heights, lt.sza(0), lt.azm(0), lt.zen(0), COXMUNK, sp, od, ssa,
-        lt.pf.value(), bb, bb_atm));
+        lt.heights, lt.sza(0), lt.azm(0), lt.zen(0), SpurrBrdfType::COXMUNK, sp,
+        od, ssa, lt.pf.value(), bb, bb_atm));
     BOOST_CHECK_CLOSE(rv(0), rl(0), 1e-4);
     // Thermal radiance must lie between the black-surface limits
     BOOST_CHECK(rv(0) > 0 && rv(0) < bb);
@@ -727,8 +727,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
   const int nstream = 8, nmoms = 16;
   Array<double, 1> zen(1);
   zen = 35.0;
-  boost::shared_ptr<VLidortRtDriver> driver(
-      new VLidortRtDriver(nstream, nmoms, false, LAMBERTIAN, zen, false, 3));
+  boost::shared_ptr<VLidortRtDriver> driver(new VLidortRtDriver(
+      nstream, nmoms, false, SpurrBrdfType::LAMBERTIAN, zen, false, 3));
   driver->vlidort_interface()->vlidort_modin().mbool().ts_do_deltam_scaling(
       false);
   driver->set_plane_parallel();
@@ -751,7 +751,8 @@ BOOST_AUTO_TEST_CASE(eigensolver_converges_for_absorbing_layer)
   pf(2, 0, 4) = 1.1741944765321404e+00;
 
   Array<double, 1> stokes(driver->reflectance_calculate(
-      heights, 45.0, 60.0, 35.0, LAMBERTIAN, surface_params, od, ssa, pf));
+      heights, 45.0, 60.0, 35.0, SpurrBrdfType::LAMBERTIAN, surface_params, od,
+      ssa, pf));
   BOOST_CHECK_EQUAL(stokes.rows(), 3);
   Array<double, 1> expected(3);
   expected = 7.403625140295395e-04, -6.605276620484950e-05,
@@ -954,7 +955,7 @@ const std::string multi_view_skip_reason =
 
 class MultiViewScene {
 public:
-  MultiViewScene(int Nstokes, int Surface_type)
+  MultiViewScene(int Nstokes, SpurrBrdfType Surface_type)
     : nstokes(Nstokes), surface_type(Surface_type)
 
   {
@@ -995,7 +996,7 @@ public:
     for(int l = 1; l < nmom; ++l)
       pf.value()(l, nlay - 1, 0) = (2 * l + 1) * pow(g, l);
 
-    if(surface_type == COXMUNK) {
+    if(surface_type == SpurrBrdfType::COXMUNK) {
       // windspeed, refractive index, Lambertian weight, shadowing
       surface.resize(4, 4);
       surface.value() = 7.0, 1.334, 0.02, 1.0;
@@ -1061,7 +1062,9 @@ public:
     }
   }
 
-  int nstokes, surface_type, nstream{8}, nmom{16}, nlay{3};
+  int nstokes;
+  SpurrBrdfType surface_type;
+  int nstream{8}, nmom{16}, nlay{3};
   boost::shared_ptr<VLidortRtDriver> driver;
   Array<double, 1> heights, sza, zen, azm;
   ArrayAd<double, 1> od, ssa, surface;
@@ -1078,7 +1081,7 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_driver_multi_view, GlobalFixture)
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_plane_parallel();
   s.check(multi_view_tol);
 }
@@ -1086,7 +1089,7 @@ BOOST_AUTO_TEST_CASE(plane_parallel)
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }
@@ -1094,7 +1097,7 @@ BOOST_AUTO_TEST_CASE(pseudo_spherical)
 BOOST_AUTO_TEST_CASE(line_of_sight)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_line_of_sight();
   s.check(multi_view_tol);
 }
@@ -1102,7 +1105,7 @@ BOOST_AUTO_TEST_CASE(line_of_sight)
 BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(1, COXMUNK);
+  MultiViewScene s(1, SpurrBrdfType::COXMUNK);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }
@@ -1112,7 +1115,7 @@ BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 // geometry again
 BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 {
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> r1(s.driver->reflectance_calculate(
       s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
@@ -1147,7 +1150,7 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
   REFRACTOR_SKIP_UNLESS(
       VLidort_Pars::instance().max_szangles() >= 2,
       "VLIDORT built with one solar zenith angle (VLIDORT_MAX_SZANGLES < 2)");
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);
   sza = 30.0, 60.0;
@@ -1174,7 +1177,8 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 {
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  VLidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false, 1, false, true);
+  VLidortRtDriver d(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false, 1,
+                    false, true);
   Array<double, 1> sza(1), zen(2), azm(2);
   sza = 30.0;
   zen = 10.0, 20.0;
@@ -1185,7 +1189,7 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 // More geometries than VLIDORT was built for
 BOOST_AUTO_TEST_CASE(too_many_views)
 {
-  MultiViewScene s(1, LAMBERTIAN);
+  MultiViewScene s(1, SpurrBrdfType::LAMBERTIAN);
   int n = VLidort_Pars::instance().max_user_vzangles() + 1;
   Array<double, 1> zen(n), azm(n);
   zen = 10.0;
@@ -1203,7 +1207,7 @@ BOOST_FIXTURE_TEST_SUITE(vlidort_driver_multi_view_vector, GlobalFixture)
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(3, LAMBERTIAN);
+  MultiViewScene s(3, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_plane_parallel();
   s.check(multi_view_tol);
 }
@@ -1211,7 +1215,7 @@ BOOST_AUTO_TEST_CASE(plane_parallel)
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(3, LAMBERTIAN);
+  MultiViewScene s(3, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }
@@ -1219,7 +1223,7 @@ BOOST_AUTO_TEST_CASE(pseudo_spherical)
 BOOST_AUTO_TEST_CASE(line_of_sight)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(3, LAMBERTIAN);
+  MultiViewScene s(3, SpurrBrdfType::LAMBERTIAN);
   s.driver->set_line_of_sight();
   s.check(multi_view_tol);
 }
@@ -1227,7 +1231,7 @@ BOOST_AUTO_TEST_CASE(line_of_sight)
 BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 {
   REFRACTOR_SKIP_UNLESS(multi_view_built(), multi_view_skip_reason);
-  MultiViewScene s(3, COXMUNK);
+  MultiViewScene s(3, SpurrBrdfType::COXMUNK);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }

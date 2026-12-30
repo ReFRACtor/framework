@@ -40,17 +40,17 @@ public:
   virtual void notify_update([[maybe_unused]] const RtAtmosphere& atm) {}
 
   //-----------------------------------------------------------------------
-  /// Surface type (SpurrBrdfType) the driver is set up for, or -1 for a
+  /// Surface type the driver is set up for, or NOT_SET for a
   /// driver that isn't set up for one. SpurrRt compares it with the
   /// ground's, and calls notify_update when they differ.
   //-----------------------------------------------------------------------
 
-  virtual int surface_type() const { return -1; }
+  virtual SpurrBrdfType surface_type() const { return SpurrBrdfType::NOT_SET; }
 
   /// Computes reflectance without jacobians
   virtual const blitz::Array<double, 1> reflectance_calculate(
       const blitz::Array<double, 1>& height_grid, double sza, double azm,
-      double zen, int surface_type,
+      double zen, SpurrBrdfType surface_type,
       const blitz::Array<double, 1>& surface_parameters,
       const blitz::Array<double, 1>& od, const blitz::Array<double, 1>& ssa,
       const blitz::Array<double, 3>& pf, double surface_bb = 0,
@@ -59,10 +59,11 @@ public:
   // Computes reflectance and jacobians for profiles as well as surface
   virtual void reflectance_and_jacobian_calculate(
       const blitz::Array<double, 1>& height_grid, double sza, double azm,
-      double zen, int surface_type, ArrayAd<double, 1>& surface_parameters,
-      const ArrayAd<double, 1>& od, const ArrayAd<double, 1>& ssa,
-      const ArrayAd<double, 3>& pf, blitz::Array<double, 1>& reflectance,
-      blitz::Array<double, 3>& jac_atm, blitz::Array<double, 2>& jac_surf_param,
+      double zen, SpurrBrdfType surface_type,
+      ArrayAd<double, 1>& surface_parameters, const ArrayAd<double, 1>& od,
+      const ArrayAd<double, 1>& ssa, const ArrayAd<double, 3>& pf,
+      blitz::Array<double, 1>& reflectance, blitz::Array<double, 3>& jac_atm,
+      blitz::Array<double, 2>& jac_surf_param,
       blitz::Array<double, 1>& jac_surf_temp,
       blitz::Array<double, 2>& jac_atm_temp, double surface_bb = 0,
       const blitz::Array<double, 1>& atmosphere_bb = blitz::Array<double, 1>());
@@ -73,7 +74,7 @@ public:
   virtual const blitz::Array<double, 2> reflectance_multi_view_calculate(
       const blitz::Array<double, 1>& height_grid,
       const blitz::Array<double, 1>& sza, const blitz::Array<double, 1>& azm,
-      const blitz::Array<double, 1>& zen, int surface_type,
+      const blitz::Array<double, 1>& zen, SpurrBrdfType surface_type,
       const blitz::Array<double, 1>& surface_parameters,
       const blitz::Array<double, 1>& od, const blitz::Array<double, 1>& ssa,
       const blitz::Array<double, 3>& pf);
@@ -84,7 +85,7 @@ public:
   virtual void reflectance_and_jacobian_multi_view_calculate(
       const blitz::Array<double, 1>& height_grid,
       const blitz::Array<double, 1>& sza, const blitz::Array<double, 1>& azm,
-      const blitz::Array<double, 1>& zen, int surface_type,
+      const blitz::Array<double, 1>& zen, SpurrBrdfType surface_type,
       ArrayAd<double, 1>& surface_parameters, const ArrayAd<double, 1>& od,
       const ArrayAd<double, 1>& ssa, const ArrayAd<double, 3>& pf,
       blitz::Array<double, 2>& reflectance, blitz::Array<double, 4>& jac_atm,

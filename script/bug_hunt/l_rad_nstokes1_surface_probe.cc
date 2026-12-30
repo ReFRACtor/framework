@@ -13,7 +13,7 @@
 // Build and run from the top of the source tree, in the framework pixi
 // environment of the build, against the build directory's library:
 //   B=../framework-build/build-debug; R=lib
-//   $CXX -std=gnu++17 -g -pthread -I$B -I$R -I$R/Support -I$R/Interface \
+//   $CXX -std=c++23 -g -pthread -I$B -I$R -I$R/Support -I$R/Interface \
 //     -I$R/Implementation -I$R/RadiativeTransfer -I$CONDA_PREFIX/include \
 //     script/bug_hunt/l_rad_nstokes1_surface_probe.cc \
 //     -L$B/lib -lrefractor -lblitz -Wl,-rpath,$B/lib \
@@ -65,7 +65,8 @@ int main(int argc, char** argv)
   ssa.value() = omega;
   od.jacobian() = 0;
   ssa.jacobian() = 0;
-  LRadDriver d(nstream, nstokes, stype, false, false, LRadDriver::REGULAR);
+  LRadDriver d(nstream, nstokes, static_cast<LRadDriver::BrdfType>(stype),
+               false, false, LRadDriver::REGULAR);
   d.setup_geometry(heights, 50.0, 30.0, 40.0);
   d.setup_surface_params(spar);
   ArrayAd<double, 2> z = d.z_matrix(pf);

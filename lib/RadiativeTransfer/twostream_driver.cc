@@ -1,6 +1,7 @@
 #include "twostream_driver.h"
 
 #include <algorithm>
+#include <utility>
 #include "fp_serialize_support.h"
 #include "old_constant.h"
 #include "wgs84_constant.h"
@@ -80,7 +81,8 @@ FP_IMPLEMENT(TwostreamRtDriver);
 /// Initialize Twostream BRDF interface
 //-----------------------------------------------------------------------
 
-TwostreamBrdfDriver::TwostreamBrdfDriver([[maybe_unused]] int surface_type)
+TwostreamBrdfDriver::TwostreamBrdfDriver(
+    [[maybe_unused]] SpurrBrdfType surface_type)
 {
   int nbeams = 1;
   int n_user_streams = 1;
@@ -259,12 +261,12 @@ void TwostreamBrdfDriver::do_shadow_effect(bool do_shadow) const
 }
 
 void TwostreamBrdfDriver::initialize_kernel_parameters(
-    int kernel_index, int which_brdf, bool lambertian_flag,
+    int kernel_index, SpurrBrdfType which_brdf, bool lambertian_flag,
     int n_brdf_parameters, bool do_factor_wfs,
     const blitz::Array<bool, 1>& do_params_wfs)
 {
   Array<int, 1> ts_which_brdf(twostream_brdf_->which_brdf());
-  ts_which_brdf(kernel_index) = which_brdf;
+  ts_which_brdf(kernel_index) = std::to_underlying(which_brdf);
 
   Array<bool, 1> ts_lambertian_flag = twostream_brdf_->lambertian_kernel_flag();
   ts_lambertian_flag(kernel_index) = lambertian_flag;
@@ -290,7 +292,7 @@ void TwostreamBrdfDriver::initialize_kernel_parameters(
 /// Use do_fullquadratures = false only for comparison against LIDORT
 //=======================================================================
 
-TwostreamRtDriver::TwostreamRtDriver(int nlayers, int surface_type,
+TwostreamRtDriver::TwostreamRtDriver(int nlayers, SpurrBrdfType surface_type,
                                      bool do_fullquadrature, bool do_solar,
                                      bool do_thermal)
   : SpurrRtDriver(do_solar, do_thermal), surface_type_(surface_type),
@@ -757,7 +759,7 @@ void TwostreamRtDriver::notify_update(const RtAtmosphere& atm)
     twostream_interface_->nlayers(atm.number_layer());
     twostream_interface_->ntotal(2 * atm.number_layer());
   }
-  int stype = atm.ground()->spurr_brdf_type();
+  SpurrBrdfType stype = atm.ground()->spurr_brdf_type();
   if(stype != surface_type()) {
     surface_type_ = stype;
     brdf_driver()->initialize_brdf_inputs(surface_type_);

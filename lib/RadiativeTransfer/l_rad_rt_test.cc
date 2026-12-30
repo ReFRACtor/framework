@@ -5,6 +5,7 @@
 #include "snapshot_test_support.h"
 #include "ground_ross_li.h"
 #include "atmosphere_standard.h"
+#include <utility>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -661,6 +662,18 @@ BOOST_AUTO_TEST_SUITE_END()
 // --------- coxmunk ----------- //
 
 BOOST_FIXTURE_TEST_SUITE(l_rad_rt_coxmunk, LRadCoxmunkFixture)
+
+// Origin: FD7, DR28
+BOOST_AUTO_TEST_CASE(surface_type_number)
+{
+  // l_rad and LIDORT number the same ground differently
+  LRadRt rt(lidort_rt->stokes_coefficient(), config_atmosphere,
+            config_spectral_window->spectral_bound(), sza, zen, azm, pure_nadir,
+            3);
+  BOOST_CHECK_EQUAL(std::to_underlying(rt.surface_type()), 2);
+  BOOST_CHECK_EQUAL(std::to_underlying(rt.l_rad_driver()->surface_type()), 2);
+  BOOST_CHECK_EQUAL(std::to_underlying(lidort_rt->surface_type()), 9);
+}
 
 BOOST_AUTO_TEST_CASE(reflectance_first_order)
 {

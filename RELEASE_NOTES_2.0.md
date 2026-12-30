@@ -363,6 +363,13 @@ from the plan's table when the bindings change.
 * Copies of `SpectralDomain`, `SpectralRange`, `Spectrum` and `NamedSpectrum` in C++ have their own data, however they are made. Copy
   construction shared it for a `SpectralRange`, and for the sample index of a `SpectralDomain`, while assignment copied. They can be
   moved. `ArrayAd` and `blitz::Array` still share their data when copied, so a spectrum made from an array shares it with that array.
+* C++: `SpurrBrdfType` is an `enum class`: write `SpurrBrdfType::LAMBERTIAN`, not `LAMBERTIAN`. The Spurr drivers, their BRDF drivers and
+  `SpurrRt::surface_type` take and return it in place of `int`, so a class that overrides `surface_type`, `initialize_brdf_inputs`,
+  `setup_brdf_inputs`, `initialize_brdf_kernel`, `initialize_kernel_parameters` or one of the `reflectance_` functions changes its signature.
+  A driver without a surface type returns `SpurrBrdfType::NOT_SET` (still -1). `LRadDriver` and `LRadRtBase::surface_type` have L-Rad's
+  own type, `LRadDriver::BrdfType` (also `LRadRtBase::BrdfType`), where Cox-Munk is 2 and not 9. `LogImp::log_level` is an `enum class`
+  too; `LogImp::DEBUG` still works. Use `std::to_underlying` where the number is needed. The indexes of `GroundBrdf` and `GroundRossLi`
+  and `Unit::number_base_unit` are `int` constants, so the type `ParamIndex` is gone. Python and archives don't change.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million
   points takes 24 MB in place of 160 MB and is interpolated two to six times faster. Archives from earlier versions can still be read.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and

@@ -105,14 +105,14 @@ void MultiScattRtDriver::set_downwelling(bool do_downwelling)
 
 void MultiScattRtDriver::notify_update(const RtAtmosphere& atm)
 {
-  int stype = atm.ground()->spurr_brdf_type();
+  SpurrBrdfType stype = atm.ground()->spurr_brdf_type();
   if(stype != surface_type()) {
     initialize_brdf(stype);
     set_number_surface_wfs();
   }
 }
 
-void MultiScattRtDriver::initialize_brdf(int surface_type)
+void MultiScattRtDriver::initialize_brdf(SpurrBrdfType surface_type)
 {
   // Initialize BRDF data structure
   brdf_driver()->initialize_brdf_inputs(surface_type);

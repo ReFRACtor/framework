@@ -365,7 +365,7 @@ BOOST_AUTO_TEST_CASE(lambertian_solar)
   bool do_solar = true;
   bool do_thermal = false;
   bool debug_output = false;
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
   int nlayer = 2;
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
@@ -383,11 +383,11 @@ BOOST_AUTO_TEST_CASE(brdf_flags)
 {
   // The flags of the 2stream BRDF supplement after the kernels are set up
   // (do_kparams_derivs is only set by 2stream itself, from the kernels)
-  TwostreamRtDriver d(2, COXMUNK);
+  TwostreamRtDriver d(2, SpurrBrdfType::COXMUNK);
   boost::shared_ptr<SpurrBrdfDriver> b = d.brdf_driver();
   ArrayAd<double, 1> sp(4, 0);
   sp.value() = 1.0e-6, 1.334, 0.0, 0.0;
-  b->setup_brdf_inputs(COXMUNK, sp);
+  b->setup_brdf_inputs(SpurrBrdfType::COXMUNK, sp);
   BOOST_CHECK(!b->do_shadow_effect());
   BOOST_CHECK_EQUAL(b->do_kparams_derivs(0), true);
   BOOST_CHECK_EQUAL(b->do_kparams_derivs(1), false);
@@ -398,7 +398,7 @@ BOOST_AUTO_TEST_CASE(lambertian_solar_serialization)
   bool do_solar = true;
   bool do_thermal = false;
   bool debug_output = false;
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
   int nlayer = 2;
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
@@ -421,7 +421,7 @@ BOOST_AUTO_TEST_CASE(lambertian_thermal)
   bool do_solar = false;
   bool do_thermal = true;
   bool debug_output = false;
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
   int nlayer = 2;
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
@@ -439,7 +439,7 @@ BOOST_AUTO_TEST_CASE(lambertian_thermal_serialization)
   bool do_solar = false;
   bool do_thermal = true;
   bool debug_output = false;
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
   int nlayer = 2;
   boost::shared_ptr<TwostreamRtDriver> twostream_driver =
       boost::make_shared<TwostreamRtDriver>(nlayer, surface_type, false,
@@ -471,7 +471,7 @@ BOOST_AUTO_TEST_CASE(coxmunk)
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = COXMUNK;
+  SpurrBrdfType surface_type = SpurrBrdfType::COXMUNK;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -519,7 +519,7 @@ BOOST_AUTO_TEST_CASE(coxmunk_serialization)
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = COXMUNK;
+  SpurrBrdfType surface_type = SpurrBrdfType::COXMUNK;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -574,7 +574,7 @@ BOOST_AUTO_TEST_CASE(brdf)
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = BREONVEG;
+  SpurrBrdfType surface_type = SpurrBrdfType::BREONVEG;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -621,7 +621,7 @@ namespace {
 // linearization, as LIDORT has had since 2012) and the scaled kernels are there. The 2stream
 // of the conda package lidort-twostream does not have them, and gives an unscaled
 // Lambertian surface for ROSSLI_SCALED.
-void check_twostream_ross_li(int surface_type)
+void check_twostream_ross_li(SpurrBrdfType surface_type)
 {
   Array<double, 1> heights(3);
   heights = 100.0, 50.0, 0.0;
@@ -674,21 +674,21 @@ void check_twostream_ross_li(int surface_type)
 
 BOOST_AUTO_TEST_CASE(ross_li)
 {
-  check_twostream_ross_li(ROSSLI);
+  check_twostream_ross_li(SpurrBrdfType::ROSSLI);
 }
 
 BOOST_AUTO_TEST_CASE(ross_li_scaled)
 {
-  check_twostream_ross_li(ROSSLI_SCALED);
+  check_twostream_ross_li(SpurrBrdfType::ROSSLI_SCALED);
 }
 
 BOOST_AUTO_TEST_CASE(ross_li_jacobian)
 {
   // The Jacobians with respect to Kiso, Kvol and Kgeo against LIDORT and finite differences,
   // all three weights on, for both surfaces
-  for(int surface_type :
-      {static_cast<int>(ROSSLI), static_cast<int>(ROSSLI_SCALED)}) {
-    BOOST_TEST_CONTEXT("surface type " << surface_type)
+  for(SpurrBrdfType surface_type :
+      {SpurrBrdfType::ROSSLI, SpurrBrdfType::ROSSLI_SCALED}) {
+    BOOST_TEST_CONTEXT("surface type " << std::to_underlying(surface_type))
     {
       int nlayer = 2, nparam = 2;
       ArrayAd<double, 1> surface_params(3, 1);
@@ -720,8 +720,8 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
   double sza = 50.0, zen = 20.0, azm = 40.0;
   double taur = 0.2, taug = 1.0e-4, pert = 1.0e-5;
   boost::shared_ptr<TwostreamRtDriver> d =
-      boost::make_shared<TwostreamRtDriver>(nlayer, LAMBERTIAN, false, true,
-                                            false);
+      boost::make_shared<TwostreamRtDriver>(nlayer, SpurrBrdfType::LAMBERTIAN,
+                                            false, true, false);
   d->twostream_interface()->do_plane_parallel(true);
   Array<double, 1> heights(nlayer + 1);
   heights = 100.0, 50.0, 0.0;
@@ -736,8 +736,8 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
       od(i) = taur + g;
       ssa(i) = taur / od(i);
     }
-    return d->reflectance_calculate(heights, sza, azm, zen, LAMBERTIAN, sp, od,
-                                    ssa, pf)(0);
+    return d->reflectance_calculate(
+        heights, sza, azm, zen, SpurrBrdfType::LAMBERTIAN, sp, od, ssa, pf)(0);
   };
   BOOST_CHECK(taur / (taur + taug) > 0.999);
   ArrayAd<double, 1> od(nlayer, 1), ssa(nlayer, 1), surf(1, 1);
@@ -757,8 +757,8 @@ BOOST_AUTO_TEST_CASE(jacobian_follows_the_limited_albedo)
   Array<double, 2> jac_surf_param, jac_atm_temp;
   Array<double, 1> jac_surf_temp;
   d->reflectance_and_jacobian_calculate(
-      heights, sza, azm, zen, LAMBERTIAN, surf, od, ssa, pfad, refl, jac_atm,
-      jac_surf_param, jac_surf_temp, jac_atm_temp);
+      heights, sza, azm, zen, SpurrBrdfType::LAMBERTIAN, surf, od, ssa, pfad,
+      refl, jac_atm, jac_surf_param, jac_surf_temp, jac_atm_temp);
   double fd = (radiance(taug + pert) - radiance(taug - pert)) / (2 * pert);
   BOOST_CHECK_CLOSE(jac_atm(0, 0, 0) + jac_atm(0, 1, 0), fd, 1.0);
 }
@@ -777,7 +777,7 @@ BOOST_AUTO_TEST_CASE(brdf_serialization)
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = BREONVEG;
+  SpurrBrdfType surface_type = SpurrBrdfType::BREONVEG;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -830,8 +830,9 @@ BOOST_AUTO_TEST_CASE(valgrind_problem)
 
   IfstreamCs captured_input(test_data_dir() +
                             "expected/twostream/valgrind_problem");
-  int nlayer, nparm, surface_type, do_fullquadrature;
-  captured_input >> nlayer >> nparm >> surface_type >> do_fullquadrature;
+  int nlayer, nparm, surface_type_number, do_fullquadrature;
+  captured_input >> nlayer >> nparm >> surface_type_number >> do_fullquadrature;
+  const auto surface_type = static_cast<SpurrBrdfType>(surface_type_number);
   TwostreamRtDriver d(nlayer, surface_type, (do_fullquadrature == 1));
 
   Array<double, 1> refl;
@@ -844,7 +845,7 @@ BOOST_AUTO_TEST_CASE(valgrind_problem)
   ArrayAd<double, 2> pf_in;
   double sza, zen, azm;
 
-  captured_input >> height >> sza >> azm >> zen >> surface_type >>
+  captured_input >> height >> sza >> azm >> zen >> surface_type_number >>
       surface_param >> od >> ssa >> pf_in;
 
   // Resize pf data for interface
@@ -888,7 +889,8 @@ int twostream_multi_view_max()
 }
 
 // Compare one multi-view call with one call per geometry
-void check_twostream_multi_view(int surface_type, bool plane_parallel, int nsza)
+void check_twostream_multi_view(SpurrBrdfType surface_type, bool plane_parallel,
+                                int nsza)
 {
   FeDisableException disable_fp;
   int nlay = 3;
@@ -916,7 +918,7 @@ void check_twostream_multi_view(int surface_type, bool plane_parallel, int nsza)
   pf.value()(2, Range::all(), 0) = 0.5;
 
   ArrayAd<double, 1> surface;
-  if(surface_type == COXMUNK) {
+  if(surface_type == SpurrBrdfType::COXMUNK) {
     surface.resize(4, 4);
     surface.value() = 7.0, 1.334, 0.02, 1.0;
   } else {
@@ -982,17 +984,17 @@ BOOST_FIXTURE_TEST_SUITE(twostream_driver_multi_view, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
-  check_twostream_multi_view(LAMBERTIAN, true, 1);
+  check_twostream_multi_view(SpurrBrdfType::LAMBERTIAN, true, 1);
 }
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
-  check_twostream_multi_view(LAMBERTIAN, false, 1);
+  check_twostream_multi_view(SpurrBrdfType::LAMBERTIAN, false, 1);
 }
 
 BOOST_AUTO_TEST_CASE(coxmunk)
 {
-  check_twostream_multi_view(COXMUNK, false, 1);
+  check_twostream_multi_view(SpurrBrdfType::COXMUNK, false, 1);
 }
 
 BOOST_AUTO_TEST_CASE(two_solar_angles)
@@ -1002,7 +1004,7 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
       "2stream built for fewer than 2 geometries (smallest of LIDORT_MAXBEAMS, "
       "LIDORT_MAX_USER_STREAMS, LIDORT_MAX_USER_RELAZMS, "
       "LIDORT_MAX_USER_OBSGEOMS < 2)");
-  check_twostream_multi_view(LAMBERTIAN, false, 2);
+  check_twostream_multi_view(SpurrBrdfType::LAMBERTIAN, false, 2);
 }
 
 // A multi-view call, then a single geometry call: it gives its own geometry
@@ -1010,8 +1012,8 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 {
   int nlay = 2;
   boost::shared_ptr<TwostreamRtDriver> d =
-      boost::make_shared<TwostreamRtDriver>(nlay, LAMBERTIAN, false, true,
-                                            false);
+      boost::make_shared<TwostreamRtDriver>(nlay, SpurrBrdfType::LAMBERTIAN,
+                                            false, true, false);
   d->twostream_interface()->do_plane_parallel(false);
   Array<double, 1> heights(nlay + 1), od(nlay), ssa(nlay), sp(1);
   heights = 100.0, 50.0, 0.0;
@@ -1022,8 +1024,8 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
   pf = 0.0;
   pf(0, Range::all(), 0) = 1.0;
   pf(2, Range::all(), 0) = 0.5;
-  Array<double, 1> r1(d->reflectance_calculate(heights, 45.0, 82.5, 19.0,
-                                               LAMBERTIAN, sp, od, ssa, pf));
+  Array<double, 1> r1(d->reflectance_calculate(
+      heights, 45.0, 82.5, 19.0, SpurrBrdfType::LAMBERTIAN, sp, od, ssa, pf));
   int n = std::min(3, twostream_multi_view_max());
   Array<double, 1> sza(1), zen_all(3), azm_all(3);
   sza = 45.0;
@@ -1032,10 +1034,10 @@ BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
   Array<double, 1> zen(zen_all(Range(0, n - 1)).copy()),
       azm(azm_all(Range(0, n - 1)).copy());
   Array<double, 2> rmv(d->reflectance_multi_view_calculate(
-      heights, sza, azm, zen, LAMBERTIAN, sp, od, ssa, pf));
+      heights, sza, azm, zen, SpurrBrdfType::LAMBERTIAN, sp, od, ssa, pf));
   BOOST_CHECK_EQUAL(d->number_geometry(), n);
-  Array<double, 1> r2(d->reflectance_calculate(heights, 45.0, 82.5, 19.0,
-                                               LAMBERTIAN, sp, od, ssa, pf));
+  Array<double, 1> r2(d->reflectance_calculate(
+      heights, 45.0, 82.5, 19.0, SpurrBrdfType::LAMBERTIAN, sp, od, ssa, pf));
   BOOST_CHECK_EQUAL(d->number_geometry(), 1);
   // The counts set for the multi-view call are back to one geometry
   BOOST_CHECK_EQUAL(d->twostream_interface()->nbeams(), 1);
@@ -1056,7 +1058,8 @@ bool message_has(const std::exception& e, const char* text)
 BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 {
   boost::shared_ptr<TwostreamRtDriver> d =
-      boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false, true, true);
+      boost::make_shared<TwostreamRtDriver>(2, SpurrBrdfType::LAMBERTIAN, false,
+                                            true, true);
   Array<double, 1> sza(1), zen(2), azm(2);
   sza = 30.0;
   zen = 10.0, 20.0;
@@ -1070,7 +1073,8 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 BOOST_AUTO_TEST_CASE(too_many_views)
 {
   boost::shared_ptr<TwostreamRtDriver> d =
-      boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false, true, false);
+      boost::make_shared<TwostreamRtDriver>(2, SpurrBrdfType::LAMBERTIAN, false,
+                                            true, false);
   int n = twostream_multi_view_max() + 1;
   Array<double, 1> sza(1), zen(n), azm(n);
   sza = 30.0;
@@ -1086,7 +1090,7 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
 {
   // More layers than the driver was set up for is refused before the
   // linearization is turned on
-  TwostreamRtDriver d(3, LAMBERTIAN, false, true, false);
+  TwostreamRtDriver d(3, SpurrBrdfType::LAMBERTIAN, false, true, false);
   boost::shared_ptr<Twostream_Lps_Master> t = d.twostream_interface();
   bool profile0 = t->do_profile_wfs();
   bool surface0 = t->do_surface_wfs();
@@ -1110,8 +1114,8 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
 BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
 {
   // Both the surface and the RT part check the sizes of the angles
-  TwostreamBrdfDriver b(LAMBERTIAN);
-  TwostreamRtDriver d(2, LAMBERTIAN, false, true, false);
+  TwostreamBrdfDriver b(SpurrBrdfType::LAMBERTIAN);
+  TwostreamRtDriver d(2, SpurrBrdfType::LAMBERTIAN, false, true, false);
   Array<double, 1> sza(1), zen(2), azm(1), none(0);
   sza = 30.0;
   zen = 10.0, 20.0;
@@ -1143,7 +1147,7 @@ BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(height_grid_and_jacobian_count)
 {
-  TwostreamRtDriver d(3, LAMBERTIAN, false, true, false);
+  TwostreamRtDriver d(3, SpurrBrdfType::LAMBERTIAN, false, true, false);
   Array<double, 1> heights(3);
   heights = 100.0, 50.0, 0.0;
   CHECK_THROW_EXCEPTION_CONTAINS(d.setup_height_grid(heights),

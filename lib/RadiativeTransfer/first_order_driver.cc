@@ -28,7 +28,8 @@ FP_IMPLEMENT(FirstOrderDriver);
 /// Construct FirstOrderDriver
 //-----------------------------------------------------------------------
 
-FirstOrderDriver::FirstOrderDriver(int number_layers, int surface_type,
+FirstOrderDriver::FirstOrderDriver(int number_layers,
+                                   SpurrBrdfType surface_type,
                                    int number_streams, int number_moments,
                                    bool do_solar, bool do_thermal)
   : SpurrRtDriver(do_solar, do_thermal), num_moments_(number_moments),
@@ -44,7 +45,7 @@ FirstOrderDriver::FirstOrderDriver(int number_layers, int surface_type,
 void FirstOrderDriver::notify_update(const RtAtmosphere& atm)
 {
   int nlayers = atm.number_layer();
-  int stype = atm.ground()->spurr_brdf_type();
+  SpurrBrdfType stype = atm.ground()->spurr_brdf_type();
   if(nlayers != number_layers() || stype != surface_type()) {
     // The interfaces are made again, with the settings they had
     const bool planpar = geometry->do_planpar();
@@ -62,7 +63,7 @@ void FirstOrderDriver::notify_update(const RtAtmosphere& atm)
   }
 }
 
-void FirstOrderDriver::init_interfaces(int nlayers, int surface_type)
+void FirstOrderDriver::init_interfaces(int nlayers, SpurrBrdfType surface_type)
 {
 
   // Use LIDORT parameters to have consistent sizes for maximum values

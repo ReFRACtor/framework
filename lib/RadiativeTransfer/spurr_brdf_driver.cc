@@ -1,6 +1,7 @@
 #include "spurr_brdf_driver.h"
 #include "spurr_brdf_types.h"
 #include "fp_serialize_support.h"
+#include <utility>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -37,7 +38,7 @@ FP_IMPLEMENT(SpurrBrdfDriver);
 /// integer. A surface type might consist of multiple kernels.
 //----------------------------------------------------------------------
 
-void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
+void SpurrBrdfDriver::initialize_brdf_inputs(SpurrBrdfType surface_type)
 {
   // initialize_brdf_kernel adds to these, so a change of surface type
   // starts over
@@ -48,36 +49,36 @@ void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
   do_shadow_effect(false);
 
   switch(surface_type) {
-  case LAMBERTIAN:
-  case EMISSIVITY:
-    initialize_brdf_kernel(LAMBERTIAN);
+  case SpurrBrdfType::LAMBERTIAN:
+  case SpurrBrdfType::EMISSIVITY:
+    initialize_brdf_kernel(SpurrBrdfType::LAMBERTIAN);
     break;
-  case COXMUNK:
-    initialize_brdf_kernel(COXMUNK);
-    initialize_brdf_kernel(LAMBERTIAN);
+  case SpurrBrdfType::COXMUNK:
+    initialize_brdf_kernel(SpurrBrdfType::COXMUNK);
+    initialize_brdf_kernel(SpurrBrdfType::LAMBERTIAN);
     break;
-  case BREONVEG:
-  case BREONSOIL:
-    initialize_brdf_kernel(RAHMAN);
+  case SpurrBrdfType::BREONVEG:
+  case SpurrBrdfType::BREONSOIL:
+    initialize_brdf_kernel(SpurrBrdfType::RAHMAN);
     initialize_brdf_kernel(surface_type);
     break;
-  case ROSSLI:
+  case SpurrBrdfType::ROSSLI:
     // MODIS-type BRDF. The Spurr supplements require the Ross and Li
     // kernels together and with a Lambertian (or Cox-Munk) kernel.
     // Kernel order is fixed: 0 Lambertian, 1 Ross-thick, 2 Li-sparse.
-    initialize_brdf_kernel(LAMBERTIAN);
-    initialize_brdf_kernel(ROSSTHICK);
-    initialize_brdf_kernel(LISPARSE);
+    initialize_brdf_kernel(SpurrBrdfType::LAMBERTIAN);
+    initialize_brdf_kernel(SpurrBrdfType::ROSSTHICK);
+    initialize_brdf_kernel(SpurrBrdfType::LISPARSE);
     break;
-  case ROSSLI_SCALED:
+  case SpurrBrdfType::ROSSLI_SCALED:
     // The same, with the scaled Ross-thick and Li-sparse kernels of the sRTLS model
-    initialize_brdf_kernel(LAMBERTIAN);
-    initialize_brdf_kernel(ROSSTHICK_SCALED);
-    initialize_brdf_kernel(LISPARSE_SCALED);
+    initialize_brdf_kernel(SpurrBrdfType::LAMBERTIAN);
+    initialize_brdf_kernel(SpurrBrdfType::ROSSTHICK_SCALED);
+    initialize_brdf_kernel(SpurrBrdfType::LISPARSE_SCALED);
     break;
   default:
     Exception e("Unhandled BRDF type index: ");
-    e << surface_type;
+    e << std::to_underlying(surface_type);
     throw e;
   }
 }
@@ -88,7 +89,7 @@ void SpurrBrdfDriver::initialize_brdf_inputs(int surface_type)
 /// multiple calls are set up by successive calls to this method.
 //----------------------------------------------------------------------
 
-void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
+void SpurrBrdfDriver::initialize_brdf_kernel(SpurrBrdfType which_brdf)
 {
   // Increment kernel index
   int kernel_index = n_brdf_kernels();
@@ -99,7 +100,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
   bool do_factor_wfs;
   Array<bool, 1> do_params_wfs;
   switch(which_brdf) {
-  case LAMBERTIAN:
+  case SpurrBrdfType::LAMBERTIAN:
     lambertian_flag = true;
     n_brdf_parameters = 1;
 
@@ -108,7 +109,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     do_params_wfs.resize(n_brdf_parameters);
     do_params_wfs(0) = false;
     break;
-  case COXMUNK:
+  case SpurrBrdfType::COXMUNK:
     n_brdf_parameters = 3;
 
     do_factor_wfs = false;
@@ -118,7 +119,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     do_params_wfs(1) = true;
     do_params_wfs(2) = false;
     break;
-  case RAHMAN:
+  case SpurrBrdfType::RAHMAN:
     n_brdf_parameters = 3;
 
     do_factor_wfs = true;
@@ -126,10 +127,10 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     do_params_wfs.resize(n_brdf_parameters);
     do_params_wfs = true;
     break;
-  case BREONVEG:
-  case BREONSOIL:
-  case ROSSTHICK:
-  case ROSSTHICK_SCALED:
+  case SpurrBrdfType::BREONVEG:
+  case SpurrBrdfType::BREONSOIL:
+  case SpurrBrdfType::ROSSTHICK:
+  case SpurrBrdfType::ROSSTHICK_SCALED:
     // No free parameters. The solver code still wants one slot
     // for the parameter array, so ask for one that is not used.
     n_brdf_parameters = 1;
@@ -139,8 +140,8 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     do_params_wfs.resize(n_brdf_parameters);
     do_params_wfs(0) = false;
     break;
-  case LISPARSE:
-  case LISPARSE_SCALED:
+  case SpurrBrdfType::LISPARSE:
+  case SpurrBrdfType::LISPARSE_SCALED:
     // Two shape parameters, h/b and b/r, held fixed (no derivatives). The scaled kernel
     // has them built in and does not read them.
     n_brdf_parameters = 2;
@@ -152,7 +153,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
     break;
   default:
     Exception e("Unhandled BRDF kernel type: ");
-    e << which_brdf;
+    e << std::to_underlying(which_brdf);
     throw e;
   }
 
@@ -178,7 +179,7 @@ void SpurrBrdfDriver::initialize_brdf_kernel(int which_brdf)
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 1>
-SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
+SpurrBrdfDriver::setup_brdf_inputs(SpurrBrdfType surface_type,
                                    const ArrayAd<double, 1>& surface_parameters)
 {
   // Copy input surface parameters as the returned value may
@@ -192,12 +193,12 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
   Array<int, 1> parameter_indexes;
 
   switch(surface_type) {
-  case LAMBERTIAN:
-  case EMISSIVITY:
+  case SpurrBrdfType::LAMBERTIAN:
+  case SpurrBrdfType::EMISSIVITY:
     parameter_indexes.resize(1);
     parameter_indexes(0) = 0;
 
-    if(surface_type == EMISSIVITY) {
+    if(surface_type == SpurrBrdfType::EMISSIVITY) {
       // LIDORT can compute emissivity for any BRDF, but if it is the explicitly
       // set up as a surface type then set up lambertian surface as 1.0 - emissivity value
       // Value must be modified in place to make jacobians work correctly
@@ -207,7 +208,7 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
     setup_lambertian_inputs(0, rt_surf_params, parameter_indexes);
 
     break;
-  case COXMUNK:
+  case SpurrBrdfType::COXMUNK:
     parameter_indexes.resize(3);
     parameter_indexes(0) = 0;
     parameter_indexes(1) = 1;
@@ -219,8 +220,8 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
     parameter_indexes(0) = 2;
     setup_lambertian_inputs(1, rt_surf_params, parameter_indexes);
     break;
-  case BREONVEG:
-  case BREONSOIL:
+  case SpurrBrdfType::BREONVEG:
+  case SpurrBrdfType::BREONSOIL:
     parameter_indexes.resize(4);
     parameter_indexes(0) = 0; // rahman kernel factor
     parameter_indexes(1) = 1; // hotspot parameter
@@ -232,8 +233,8 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
     parameter_indexes(0) = 4; // breon kernel factor
     setup_breon_inputs(1, rt_surf_params, parameter_indexes);
     break;
-  case ROSSLI_SCALED:
-  case ROSSLI:
+  case SpurrBrdfType::ROSSLI_SCALED:
+  case SpurrBrdfType::ROSSLI:
     // surface_parameters from GroundRossLi are, in order:
     //   0: Kiso, the weight of the Lambertian kernel (isotropic)
     //   1: Kvol, the weight of the Ross-thick kernel (volumetric)
@@ -250,7 +251,7 @@ SpurrBrdfDriver::setup_brdf_inputs(int surface_type,
     break;
   default:
     Exception e("Unhandled BRDF type index: ");
-    e << surface_type;
+    e << std::to_underlying(surface_type);
     throw e;
   }
 

@@ -2,6 +2,7 @@
 #include "derivative_test_support.h"
 #include "l_rad_driver.h"
 #include "l_rad_rt.h"
+#include "spurr_brdf_types.h"
 #include "pressure_sigma.h"
 #include "rayleigh_greek_moment.h"
 #include "serialized_configuration_fixture.h"
@@ -9,11 +10,25 @@
 #include "aerosol_property_hdf.h"
 #include "fp_serialize_support.h"
 
+#include <type_traits>
+#include <utility>
+
 #include <boost/assign/std/vector.hpp> // for vector 'operator+=()'
 using namespace boost::assign;         // bring 'operator+=()' into scope
 
 using namespace FullPhysics;
 using namespace blitz;
+
+// The two enums number the same surfaces differently (Cox-Munk is 2 here and 9
+// for LIDORT), so neither may be taken for the other, nor for a plain int.
+// Origin: FD7, DR28
+static_assert(!std::is_convertible_v<SpurrBrdfType, LRadDriver::BrdfType>);
+static_assert(!std::is_convertible_v<LRadDriver::BrdfType, SpurrBrdfType>);
+static_assert(!std::is_convertible_v<SpurrBrdfType, int>);
+static_assert(!std::is_convertible_v<int, SpurrBrdfType>);
+static_assert(!std::is_convertible_v<int, LRadDriver::BrdfType>);
+static_assert(!std::is_constructible_v<LRadDriver, int, int, SpurrBrdfType>);
+static_assert(std::is_same_v<LRadRtBase::BrdfType, LRadDriver::BrdfType>);
 
 BOOST_FIXTURE_TEST_SUITE(l_rad_driver, LambertianConfigurationFixture)
 
@@ -30,7 +45,7 @@ BOOST_AUTO_TEST_CASE(lambertian_first_order)
   LRadDriver::PsMode ps_mode = LRadDriver::REGULAR;
 
   // Lambertian surface type
-  int surface_type = 1;
+  LRadDriver::BrdfType surface_type = LRadDriver::LAMBERTIAN;
 
   bool tms_correction = false;
   bool pure_nadir = false;
@@ -196,8 +211,7 @@ BOOST_AUTO_TEST_CASE(simple_brdf)
   int nstokes = 3;
   LRadDriver::PsMode ps_mode = LRadDriver::REGULAR;
 
-  // Lambertian surface type
-  int surface_type = 3; // BPDFVEGN
+  LRadDriver::BrdfType surface_type = LRadDriver::BPDFVEGN;
   Array<double, 1> surface_params(5);
 
   bool tms_correction = false;
@@ -340,7 +354,7 @@ public:
 
 // The geometry and surface of one run.
 struct LRadCase {
-  int surface_type;
+  LRadDriver::BrdfType surface_type;
   Array<double, 1> spar;
   double sza, zen, azm;
 };
@@ -433,27 +447,27 @@ std::string mode_name(LRadDriver::PsMode M)
 std::vector<LRadCase> lrad_cases()
 {
   std::vector<LRadCase> res;
-  res.push_back(LRadCase{.surface_type = 1,
+  res.push_back(LRadCase{.surface_type = LRadDriver::LAMBERTIAN,
                          .spar = lambertian_param(),
                          .sza = 50.0,
                          .zen = 30.0,
                          .azm = 40.0});
-  res.push_back(LRadCase{.surface_type = 2,
+  res.push_back(LRadCase{.surface_type = LRadDriver::COXMUNK,
                          .spar = coxmunk_param(0.0),
                          .sza = 50.0,
                          .zen = 30.0,
                          .azm = 160.0});
-  res.push_back(LRadCase{.surface_type = 2,
+  res.push_back(LRadCase{.surface_type = LRadDriver::COXMUNK,
                          .spar = coxmunk_param(1.0),
                          .sza = 50.0,
                          .zen = 30.0,
                          .azm = 160.0});
-  res.push_back(LRadCase{.surface_type = 3,
+  res.push_back(LRadCase{.surface_type = LRadDriver::BPDFVEGN,
                          .spar = brdf_param(),
                          .sza = 50.0,
                          .zen = 30.0,
                          .azm = 40.0});
-  res.push_back(LRadCase{.surface_type = 4,
+  res.push_back(LRadCase{.surface_type = LRadDriver::BPDFSOIL,
                          .spar = brdf_param(),
                          .sza = 50.0,
                          .zen = 30.0,
@@ -568,7 +582,8 @@ void compare_intensity_only(const LRadTestAtmosphere& A, const LRadCase& C,
 std::string case_name(const LRadCase& C, LRadDriver::PsMode Mode)
 {
   std::ostringstream msg;
-  msg << "surface type " << C.surface_type << ", " << mode_name(Mode)
+  msg << "surface type " << std::to_underlying(C.surface_type) << ", "
+      << mode_name(Mode)
       << (C.spar.rows() == 4 && C.spar(3) != 0 ? ", shadow" : "");
   return msg.str();
 }
@@ -595,13 +610,14 @@ BOOST_FIXTURE_TEST_CASE(intensity_only_matches_polarized, GlobalFixture)
       {
         compare_intensity_only(a, c, mode, true);
       }
-      if(c.surface_type == 1)
+      if(c.surface_type == LRadDriver::LAMBERTIAN)
         BOOST_TEST_CONTEXT(case_name(c, mode)
                            << ", the second order is computed")
         {
           // The second order changes the intensity (so it was computed).
-          LRadDriver d1(a.nstream, 1, 1, false, false, mode),
-              df(a.nstream, 1, 1, false, false, mode);
+          LRadDriver d1(a.nstream, 1, LRadDriver::LAMBERTIAN, false, false,
+                        mode),
+              df(a.nstream, 1, LRadDriver::LAMBERTIAN, false, false, mode);
           Array<double, 1> s1, sf;
           Array<double, 3> ja;
           Array<double, 2> js;
@@ -647,7 +663,7 @@ BOOST_FIXTURE_TEST_CASE(low_sun_enhanced, GlobalFixture)
   LRadTestAtmosphere a(6);
   for(double sza : {80.0, 88.0, 89.9})
     for(double zen : {0.0, 60.0}) {
-      LRadCase c{.surface_type = 1,
+      LRadCase c{.surface_type = LRadDriver::LAMBERTIAN,
                  .spar = lambertian_param(),
                  .sza = sza,
                  .zen = zen,
@@ -677,12 +693,13 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
   a.tau = 0.2;
   a.omega = 0.8;
   for(double azm : {0.0, 70.0, 180.0}) {
-    LRadCase c{.surface_type = 1,
+    LRadCase c{.surface_type = LRadDriver::LAMBERTIAN,
                .spar = lambertian_param(),
                .sza = 40.0,
                .zen = 25.0,
                .azm = azm};
-    LRadDriver d(a.nstream, 1, 1, false, false, LRadDriver::PLANE_PARALLEL);
+    LRadDriver d(a.nstream, 1, LRadDriver::LAMBERTIAN, false, false,
+                 LRadDriver::PLANE_PARALLEL);
     Array<double, 1> s;
     Array<double, 3> ja;
     Array<double, 2> js;
@@ -705,8 +722,8 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
 // Origin: plan FT9 step 4d
 BOOST_AUTO_TEST_CASE(surface_type_accessor)
 {
-  LRadDriver d(4, 1, 1);
-  BOOST_CHECK_EQUAL(d.surface_type(), 1);
+  LRadDriver d(4, 1, LRadDriver::LAMBERTIAN);
+  BOOST_CHECK(d.surface_type() == LRadDriver::LAMBERTIAN);
   std::ostringstream os;
   os << d;
   BOOST_CHECK(os.str().contains("Surface type: 1"));
@@ -715,7 +732,7 @@ BOOST_AUTO_TEST_CASE(surface_type_accessor)
 // Origin: plan FT9 step 4g
 BOOST_AUTO_TEST_CASE(jacobians_before_linear_inputs)
 {
-  LRadDriver d(4, 1, 1);
+  LRadDriver d(4, 1, LRadDriver::LAMBERTIAN);
   CHECK_THROW_EXCEPTION_CONTAINS(d.atmospheric_jacobian(),
                                  "Atmospheric jacobians array has not yet been "
                                  "allocated. Set up linear inputs first.");
@@ -731,15 +748,17 @@ BOOST_AUTO_TEST_CASE(jacobians_before_linear_inputs)
 BOOST_AUTO_TEST_CASE(unknown_ps_mode_is_detect)
 {
   LRadTestAtmosphere a;
-  LRadCase c{.surface_type = 1,
+  LRadCase c{.surface_type = LRadDriver::LAMBERTIAN,
              .spar = lambertian_param(),
              .sza = 50.0,
              .zen = 30.0,
              .azm = 40.0};
-  LRadDriver dbad(a.nstream, 3, 1, false, false,
+  LRadDriver dbad(a.nstream, 3, LRadDriver::LAMBERTIAN, false, false,
                   static_cast<LRadDriver::PsMode>(99));
-  LRadDriver denh(a.nstream, 3, 1, false, false, LRadDriver::ENHANCED);
-  LRadDriver dpp(a.nstream, 3, 1, false, false, LRadDriver::PLANE_PARALLEL);
+  LRadDriver denh(a.nstream, 3, LRadDriver::LAMBERTIAN, false, false,
+                  LRadDriver::ENHANCED);
+  LRadDriver dpp(a.nstream, 3, LRadDriver::LAMBERTIAN, false, false,
+                 LRadDriver::PLANE_PARALLEL);
   Array<double, 1> sbad, senh, spp;
   Array<double, 3> ja;
   Array<double, 2> js;
@@ -757,9 +776,9 @@ BOOST_FIXTURE_TEST_CASE(surface_type_after_a_load, GlobalFixture)
   auto d = boost::make_shared<LRadDriver>(4, 3, LRadRtBase::LAMBERTIAN, false,
                                           false);
   d->surface_type(LRadRtBase::COXMUNK);
-  BOOST_CHECK_EQUAL(d->surface_type(), LRadRtBase::COXMUNK);
+  BOOST_CHECK(d->surface_type() == LRadRtBase::COXMUNK);
   auto r = serialize_read_string<LRadDriver>(serialize_write_string(d));
-  BOOST_CHECK_EQUAL(r->surface_type(), LRadRtBase::COXMUNK);
+  BOOST_CHECK(r->surface_type() == LRadRtBase::COXMUNK);
   Array<double, 1> p(2);
   p = 7, 1.334;
   CHECK_THROW_EXCEPTION_CONTAINS(

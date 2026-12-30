@@ -37,7 +37,7 @@ LidortDriverCommonFixture::LidortDriverCommonFixture() : sza(3), zen(3), azm(3)
   pf(2, all, 0) = 0.5;
 
   surface_params = 0.0;
-  surface_type = -1;
+  surface_type = SpurrBrdfType::NOT_SET;
   od = 0.0;
   ssa = 0.0;
 
@@ -49,7 +49,7 @@ LidortDriverLambertianFixture::LidortDriverLambertianFixture()
   : LidortDriverCommonFixture()
 {
   surface_params.resize(1);
-  surface_type = LAMBERTIAN;
+  surface_type = SpurrBrdfType::LAMBERTIAN;
 
   lidort_driver.reset(new LidortRtDriver(nstreams, nmoms,
                                          do_multiple_scattering_only,
@@ -69,7 +69,7 @@ LidortDriverLambertianThermalFixture::LidortDriverLambertianThermalFixture()
   : LidortDriverCommonFixture()
 {
   surface_params.resize(1);
-  surface_type = LAMBERTIAN;
+  surface_type = SpurrBrdfType::LAMBERTIAN;
 
   bool do_solar = false;
   bool do_thermal = true;
@@ -92,7 +92,7 @@ LidortDriverCoxmunkFixture::LidortDriverCoxmunkFixture()
   : LidortDriverCommonFixture()
 {
   surface_params.resize(4);
-  surface_type = COXMUNK;
+  surface_type = SpurrBrdfType::COXMUNK;
 
   lidort_driver.reset(new LidortRtDriver(nstreams, nmoms,
                                          do_multiple_scattering_only,
@@ -112,7 +112,7 @@ LidortDriverRossLiFixture::LidortDriverRossLiFixture()
   : LidortDriverCommonFixture()
 {
   surface_params.resize(3);
-  surface_type = ROSSLI;
+  surface_type = SpurrBrdfType::ROSSLI;
 
   lidort_driver.reset(new LidortRtDriver(nstreams, nmoms,
                                          do_multiple_scattering_only,
@@ -132,7 +132,7 @@ LidortDriverBrdfVegFixture::LidortDriverBrdfVegFixture()
   : LidortDriverCommonFixture()
 {
   surface_params.resize(5);
-  surface_type = BREONVEG;
+  surface_type = SpurrBrdfType::BREONVEG;
 
   lidort_driver.reset(new LidortRtDriver(nstreams, nmoms,
                                          do_multiple_scattering_only,

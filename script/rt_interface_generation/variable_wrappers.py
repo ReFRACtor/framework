@@ -130,7 +130,9 @@ def fix_var_init(var_obj, init_str, use_enum_values=False):
 
     # Change BRDF index values to spurr_brdf_types.h values
     if use_enum_values and re.search('_idx$', var_obj.name):
-        init_str = BRDF_ENUM_INIT_VALUES.get(var_obj.name, init_str)
+        enum_name = BRDF_ENUM_INIT_VALUES.get(var_obj.name)
+        if enum_name:
+            init_str = f"static_cast<int>(SpurrBrdfType::{enum_name})"
 
     # Change single quotes to doubles, since single quotes
     # in C/C++ means char not string

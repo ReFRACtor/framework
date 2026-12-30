@@ -83,9 +83,10 @@ FP_IMPLEMENT(VLidortRtDriver);
 //=======================================================================
 
 VLidortRtDriver::VLidortRtDriver(
-    int nstream, int nmoment, bool do_multi_scatt_only, int surface_type,
-    const blitz::Array<double, 1>& zen, bool pure_nadir, int nstokes,
-    bool Do_solar_sources, bool Do_thermal_emission, bool Do_thermal_scattering)
+    int nstream, int nmoment, bool do_multi_scatt_only,
+    SpurrBrdfType surface_type, const blitz::Array<double, 1>& zen,
+    bool pure_nadir, int nstokes, bool Do_solar_sources,
+    bool Do_thermal_emission, bool Do_thermal_scattering)
   : MultiScattRtDriver(Do_solar_sources, Do_thermal_emission), nstokes_(nstokes)
 {
   range_check(nstokes, 1, 5);

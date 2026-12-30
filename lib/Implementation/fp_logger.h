@@ -14,10 +14,12 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  explicit FpLogger(int Verbosity_level = LogImp::DEBUG)
-    : verbosity_level_(Verbosity_level)
+  explicit FpLogger(log_level Verbosity_level = LogImp::DEBUG)
+    : FpLogger(static_cast<int>(Verbosity_level))
   {
   }
+  // The level as a number, for Lua and Python
+  explicit FpLogger(int Verbosity_level) : verbosity_level_(Verbosity_level) {}
   void flush(log_level l) override;
   std::ostream* stream() override { return &std::cout; }
 private:

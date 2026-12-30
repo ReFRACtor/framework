@@ -154,9 +154,9 @@ BOOST_FIXTURE_TEST_SUITE(ross_li_lidort, GlobalFixture)
 
 class RossLiLidort : public LidortDriverRossLiFixture {
 public:
-  explicit RossLiLidort(int stype = ROSSLI)
+  explicit RossLiLidort(SpurrBrdfType stype = SpurrBrdfType::ROSSLI)
   {
-    if(stype != ROSSLI) {
+    if(stype != SpurrBrdfType::ROSSLI) {
       surface_type = stype;
       lidort_driver.reset(new LidortRtDriver(nstreams, nmoms,
                                              do_multiple_scattering_only,
@@ -314,7 +314,7 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values)
   for(const Geom& g : geoms) {
     BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm)
     {
-      RossLiLidort t(ROSSLI_SCALED);
+      RossLiLidort t(SpurrBrdfType::ROSSLI_SCALED);
       t.sza = g.sza;
       t.zen = g.vza;
       t.azm = g.azm;
@@ -384,7 +384,7 @@ BOOST_AUTO_TEST_CASE(scaled_kernel_values_lyapustin_2023)
   for(const Geom& g : geoms) {
     BOOST_TEST_CONTEXT("sza=" << g.sza << " vza=" << g.vza << " azm=" << g.azm)
     {
-      RossLiLidort t(ROSSLI_SCALED);
+      RossLiLidort t(SpurrBrdfType::ROSSLI_SCALED);
       t.sza = g.sza;
       t.zen = g.vza;
       t.azm = g.azm;
@@ -413,7 +413,7 @@ BOOST_AUTO_TEST_CASE(scaled_equals_standard_li_sparse_below_60_degrees)
   // hot-spot factor, so it differs from the standard one.) The two formulas agree to 1e-16
   // when evaluated directly. In the solver the reflectance differs by about 3e-6 percent,
   // from the different order of the operations before the quadrature.
-  RossLiLidort std_(ROSSLI), scl(ROSSLI_SCALED);
+  RossLiLidort std_(SpurrBrdfType::ROSSLI), scl(SpurrBrdfType::ROSSLI_SCALED);
   for(double azm : {20.0, 100.0, 250.0}) {
     std_.azm = azm;
     scl.azm = azm;
@@ -428,7 +428,7 @@ BOOST_AUTO_TEST_CASE(scaled_equals_standard_li_sparse_below_60_degrees)
 BOOST_AUTO_TEST_CASE(scaled_ross_thick_differs_from_standard)
 {
   // The hot-spot factor is not small anywhere near the hot spot
-  RossLiLidort std_(ROSSLI), scl(ROSSLI_SCALED);
+  RossLiLidort std_(SpurrBrdfType::ROSSLI), scl(SpurrBrdfType::ROSSLI_SCALED);
   std_.zen = 30.0;
   scl.zen = 30.0;
   std_.azm = 175.0;
@@ -441,7 +441,7 @@ BOOST_AUTO_TEST_CASE(scaled_ross_thick_differs_from_standard)
 
 BOOST_AUTO_TEST_CASE(scaled_surface_jacobian_fd)
 {
-  RossLiLidort t(ROSSLI_SCALED);
+  RossLiLidort t(SpurrBrdfType::ROSSLI_SCALED);
   t.sza = 58.5;
   t.zen = 65.0;
   t.azm = 100.0;
@@ -525,7 +525,7 @@ class RossLiVlidortScaled : public VLidortDriverRossLiFixture {
 public:
   RossLiVlidortScaled() : VLidortDriverRossLiFixture(1)
   {
-    surface_type = ROSSLI_SCALED;
+    surface_type = SpurrBrdfType::ROSSLI_SCALED;
     vlidort_driver.reset(
         new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,
                             surface_type, zen, pure_nadir, nstokes));
@@ -545,7 +545,7 @@ public:
 BOOST_AUTO_TEST_CASE(scaled_agrees_with_vlidort)
 {
   RossLiVlidortScaled tv;
-  RossLiLidort tl(ROSSLI_SCALED);
+  RossLiLidort tl(SpurrBrdfType::ROSSLI_SCALED);
   for(int i = 0; i < 2; ++i) {
     double sza = i == 0 ? 30.0 : 58.5, vza = i == 0 ? 20.0 : 68.0,
            azm = i == 0 ? 40.0 : 222.0;
@@ -570,10 +570,11 @@ BOOST_FIXTURE_TEST_SUITE(ross_li_vlidort, GlobalFixture)
 
 class RossLiVlidort : public VLidortDriverRossLiFixture {
 public:
-  explicit RossLiVlidort(int ns = 1, int stype = ROSSLI)
+  explicit RossLiVlidort(int ns = 1,
+                         SpurrBrdfType stype = SpurrBrdfType::ROSSLI)
     : VLidortDriverRossLiFixture(ns)
   {
-    if(stype != ROSSLI) {
+    if(stype != SpurrBrdfType::ROSSLI) {
       surface_type = stype;
       vlidort_driver.reset(
           new VLidortRtDriver(nstreams, nmoms, do_multiple_scattering_only,

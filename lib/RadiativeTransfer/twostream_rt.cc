@@ -1,6 +1,7 @@
 #include "twostream_rt.h"
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
+#include <utility>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -93,7 +94,7 @@ TwostreamRt::TwostreamRt(
     std::cout << "# Nlayer:\n"
               << atm->number_layer() << "\n"
               << "# Surface type:\n"
-              << surface_type() << "\n"
+              << std::to_underlying(surface_type()) << "\n"
               << "# do_fullquadrature:\n"
               << do_fullquadrature << "\n";
 }

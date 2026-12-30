@@ -13,9 +13,9 @@ namespace FullPhysics {
 class VLidortRtDriver : public MultiScattRtDriver {
 public:
   VLidortRtDriver(int nstream, int nmoment, bool do_multi_scatt_only,
-                  int surface_type, const blitz::Array<double, 1>& zen,
-                  bool pure_nadir, int nstokes = 3,
-                  bool do_solar_sources = true,
+                  SpurrBrdfType surface_type,
+                  const blitz::Array<double, 1>& zen, bool pure_nadir,
+                  int nstokes = 3, bool do_solar_sources = true,
                   bool do_thermal_emission = false,
                   bool do_thermal_scattering = true);
 

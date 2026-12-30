@@ -1,4 +1,5 @@
 #include "multiscatt_brdf_driver.h"
+#include <utility>
 
 #include "fp_serialize_support.h"
 #include "fp_exception.h"
@@ -255,9 +256,9 @@ void MultiScattBrdfDriver::do_shadow_effect(const bool do_shadow) const
 }
 
 void MultiScattBrdfDriver::initialize_kernel_parameters(
-    const int kernel_index, const int which_brdf, const bool lambertian_flag,
-    const int n_brdf_parameters, const bool do_factor_wfs,
-    const blitz::Array<bool, 1>& do_params_wfs)
+    const int kernel_index, const SpurrBrdfType which_brdf,
+    const bool lambertian_flag, const int n_brdf_parameters,
+    const bool do_factor_wfs, const blitz::Array<bool, 1>& do_params_wfs)
 {
   Spurr_Brdf_Sup_Inputs_Base& brdf_inputs =
       brdf_interface()->brdf_sup_inputs_base();
@@ -265,7 +266,7 @@ void MultiScattBrdfDriver::initialize_kernel_parameters(
       brdf_interface()->brdf_linsup_inputs_base();
 
   Array<int, 1> bs_which_brdf(brdf_inputs.bs_which_brdf());
-  bs_which_brdf(kernel_index) = which_brdf;
+  bs_which_brdf(kernel_index) = std::to_underlying(which_brdf);
 
   Array<bool, 1> bs_lambertian_flag = brdf_inputs.bs_lambertian_kernel_flag();
   bs_lambertian_flag(kernel_index) = lambertian_flag;

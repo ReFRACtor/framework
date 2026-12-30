@@ -17,15 +17,13 @@ namespace FullPhysics {
 *******************************************************************/
 class GroundBrdf : public GroundImpBase {
 public:
-  enum ParamIndex {
-    RAHMAN_KERNEL_FACTOR_INDEX = 0,
-    RAHMAN_OVERALL_AMPLITUDE_INDEX = 1,
-    RAHMAN_ASYMMETRY_FACTOR_INDEX = 2,
-    RAHMAN_GEOMETRIC_FACTOR_INDEX = 3,
-    BREON_KERNEL_FACTOR_INDEX = 4,
-    BRDF_WEIGHT_INTERCEPT_INDEX = 5,
-    BRDF_WEIGHT_SLOPE_INDEX = 6
-  };
+  static constexpr int RAHMAN_KERNEL_FACTOR_INDEX = 0;
+  static constexpr int RAHMAN_OVERALL_AMPLITUDE_INDEX = 1;
+  static constexpr int RAHMAN_ASYMMETRY_FACTOR_INDEX = 2;
+  static constexpr int RAHMAN_GEOMETRIC_FACTOR_INDEX = 3;
+  static constexpr int BREON_KERNEL_FACTOR_INDEX = 4;
+  static constexpr int BRDF_WEIGHT_INTERCEPT_INDEX = 5;
+  static constexpr int BRDF_WEIGHT_SLOPE_INDEX = 6;
 
   GroundBrdf(const blitz::Array<double, 2>& Coeffs,
              const ArrayWithUnit<double, 1>& Ref_points,

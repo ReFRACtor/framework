@@ -10,17 +10,19 @@
 namespace FullPhysics {
 class LRadDriver : public GenericObject {
 public:
+  // Python uses the numbers of BrdfType, which has no names there
+  enum class BrdfType : int;
   enum PsMode : int {REGULAR, ENHANCED, PLANE_PARALLEL, DETECT};
 
   LRadDriver(int Number_stream, int Number_stokes,
-	     int surface_type,
+	     BrdfType surface_type,
 	     bool Tms_Correction = false,
 	     bool Pure_nadir = false,
 	     const PsMode ps_mode = DETECT);
   
   %python_attribute(number_stokes, virtual int);
   %python_attribute(number_stream, virtual int);
-  %python_attribute_with_set(surface_type, int);
+  %python_attribute_with_set(surface_type, BrdfType);
 
   ArrayAd<double, 2> z_matrix(const ArrayAd<double, 3>& pf) const;
 

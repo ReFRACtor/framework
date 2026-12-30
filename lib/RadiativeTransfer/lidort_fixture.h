@@ -30,7 +30,7 @@ public:
   blitz::Array<double, 1> heights;
 
   blitz::Array<double, 1> surface_params;
-  int surface_type;
+  SpurrBrdfType surface_type;
 
   ArrayAd<double, 1> od;
   ArrayAd<double, 1> ssa;

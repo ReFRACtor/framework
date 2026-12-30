@@ -369,12 +369,12 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_jacobian_fd)
   Fixture1 t;
   Array<double, 1> zen(1);
   zen = 0.0;
-  LidortRtDriver d(t.nstreams, t.nmoms, false, COXMUNK, zen, false, false,
-                   true);
+  LidortRtDriver d(t.nstreams, t.nmoms, false, SpurrBrdfType::COXMUNK, zen,
+                   false, false, true);
   d.lidort_interface()->lidort_modin().mbool().ts_do_deltam_scaling(false);
   d.set_plane_parallel();
-  check_thermal_jacobians_fd(d, t.pf.value(), COXMUNK, coxmunk_test_surfaces(),
-                             {0, 1, 2});
+  check_thermal_jacobians_fd(d, t.pf.value(), SpurrBrdfType::COXMUNK,
+                             coxmunk_test_surfaces(), {0, 1, 2});
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -429,14 +429,14 @@ BOOST_AUTO_TEST_CASE(brdf_flags)
   boost::shared_ptr<SpurrBrdfDriver> b = f.lidort_driver->brdf_driver();
   ArrayAd<double, 1> sp(4, 0);
   sp.value() = 1.0e-6, 1.334, 0.0, 0.0;
-  b->setup_brdf_inputs(COXMUNK, sp);
+  b->setup_brdf_inputs(SpurrBrdfType::COXMUNK, sp);
   BOOST_CHECK(!b->do_shadow_effect());
   // The Cox-Munk kernel has derivatives of its wind speed and refractive
   // index parameters, the Lambertian one has none
   BOOST_CHECK(b->do_kparams_derivs(0));
   BOOST_CHECK(!b->do_kparams_derivs(1));
   sp.value()(3) = 1.0;
-  b->setup_brdf_inputs(COXMUNK, sp);
+  b->setup_brdf_inputs(SpurrBrdfType::COXMUNK, sp);
   BOOST_CHECK(b->do_shadow_effect());
 }
 
@@ -806,7 +806,8 @@ int multi_view_count()
 
 class MultiViewScene {
 public:
-  explicit MultiViewScene(int Surface_type) : surface_type(Surface_type)
+  explicit MultiViewScene(SpurrBrdfType Surface_type)
+    : surface_type(Surface_type)
   {
     Array<double, 1> zen0(1);
     zen0 = 35.0;
@@ -840,7 +841,7 @@ public:
     for(int l = 1; l < nmom; ++l)
       pf.value()(l, nlay - 1, 0) = (2 * l + 1) * pow(g, l);
 
-    if(surface_type == COXMUNK) {
+    if(surface_type == SpurrBrdfType::COXMUNK) {
       // windspeed, refractive index, Lambertian weight, shadowing
       surface.resize(4, 4);
       surface.value() = 7.0, 1.334, 0.02, 1.0;
@@ -906,7 +907,8 @@ public:
     }
   }
 
-  int surface_type, nstream{8}, nmom{16}, nlay{3};
+  SpurrBrdfType surface_type;
+  int nstream{8}, nmom{16}, nlay{3};
   boost::shared_ptr<LidortRtDriver> driver;
   Array<double, 1> heights, sza, zen, azm;
   ArrayAd<double, 1> od, ssa, surface;
@@ -922,28 +924,28 @@ BOOST_FIXTURE_TEST_SUITE(lidort_driver_multi_view, GlobalFixture)
 
 BOOST_AUTO_TEST_CASE(plane_parallel)
 {
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   s.driver->set_plane_parallel();
   s.check(multi_view_tol);
 }
 
 BOOST_AUTO_TEST_CASE(pseudo_spherical)
 {
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }
 
 BOOST_AUTO_TEST_CASE(line_of_sight)
 {
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   s.driver->set_line_of_sight();
   s.check(multi_view_tol);
 }
 
 BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 {
-  MultiViewScene s(COXMUNK);
+  MultiViewScene s(SpurrBrdfType::COXMUNK);
   s.driver->set_pseudo_spherical();
   s.check(multi_view_tol);
 }
@@ -952,7 +954,7 @@ BOOST_AUTO_TEST_CASE(coxmunk_pseudo_spherical)
 // geometry again
 BOOST_AUTO_TEST_CASE(single_geometry_after_multi_view)
 {
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> r1(s.driver->reflectance_calculate(
       s.heights, s.sza(0), s.azm(1), s.zen(1), s.surface_type,
@@ -983,7 +985,7 @@ BOOST_AUTO_TEST_CASE(two_solar_angles)
   REFRACTOR_SKIP_UNLESS(
       Lidort_Pars::instance().maxbeams() >= 2,
       "LIDORT built with one solar zenith angle (LIDORT_MAXBEAMS < 2)");
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   s.driver->set_pseudo_spherical();
   Array<double, 1> sza(2);
   sza = 30.0, 60.0;
@@ -1015,7 +1017,8 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 {
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false, false, true);
+  LidortRtDriver d(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false, false,
+                   true);
   Array<double, 1> sza(1), zen(2), azm(2);
   sza = 30.0;
   zen = 10.0, 20.0;
@@ -1028,7 +1031,7 @@ BOOST_AUTO_TEST_CASE(thermal_not_allowed)
 // More geometries than LIDORT was built for
 BOOST_AUTO_TEST_CASE(too_many_views)
 {
-  MultiViewScene s(LAMBERTIAN);
+  MultiViewScene s(SpurrBrdfType::LAMBERTIAN);
   Lidort_Pars p = Lidort_Pars::instance();
   int n = std::min(p.max_user_streams(), p.max_user_relazms()) + 1;
   Array<double, 1> zen(n), azm(n);
@@ -1046,7 +1049,7 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
   // linearization is turned on
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  LidortRtDriver d(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false);
   Spurr_Modified_Lincontrol_Base& mlin =
       d.rt_interface()->modified_lininputs_base().modified_lincontrol_base();
   Spurr_Fixed_Lincontrol_Base& lin =
@@ -1076,7 +1079,7 @@ BOOST_AUTO_TEST_CASE(multi_view_argument_checks)
   LidortBrdfDriver b(4, 8);
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  LidortRtDriver d(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false);
   Array<double, 1> sza(1), zen(2), azm(1), none(0);
   sza = 30.0;
   zen = 10.0, 20.0;
@@ -1106,7 +1109,7 @@ BOOST_AUTO_TEST_CASE(too_many_jacobians)
 {
   Array<double, 1> zen0(1);
   zen0 = 35.0;
-  LidortRtDriver d(4, 8, false, LAMBERTIAN, zen0, false);
+  LidortRtDriver d(4, 8, false, SpurrBrdfType::LAMBERTIAN, zen0, false);
   int nlay = 2;
   int njac = Lidort_Pars::instance().max_atmoswfs() + 1;
   ArrayAd<double, 1> od(nlay, njac), ssa(nlay, njac);
@@ -1127,12 +1130,14 @@ BOOST_AUTO_TEST_CASE(unhandled_brdf_types)
 {
   // The BRDF driver refuses surface types and kernels it doesn't know
   LidortBrdfDriver b(4, 8);
-  CHECK_THROW_EXCEPTION_CONTAINS(b.initialize_brdf_inputs(999),
-                                 "Unhandled BRDF type index: 999");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      b.initialize_brdf_inputs(static_cast<SpurrBrdfType>(999)),
+      "Unhandled BRDF type index: 999");
   ArrayAd<double, 1> sp(1, 0);
   sp.value() = 0.1;
-  CHECK_THROW_EXCEPTION_CONTAINS(b.setup_brdf_inputs(999, sp),
-                                 "Unhandled BRDF type index: 999");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      b.setup_brdf_inputs(static_cast<SpurrBrdfType>(999), sp),
+      "Unhandled BRDF type index: 999");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

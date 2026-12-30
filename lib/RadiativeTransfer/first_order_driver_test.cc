@@ -13,7 +13,8 @@ using namespace blitz;
 
 BOOST_FIXTURE_TEST_SUITE(first_order_driver, GlobalFixture)
 
-void test_first_order(int surface_type, ArrayAd<double, 1>& surface_params,
+void test_first_order(SpurrBrdfType surface_type,
+                      ArrayAd<double, 1>& surface_params,
                       ArrayAd<double, 1>& taug, ArrayAd<double, 1>& taur,
                       ArrayAd<double, 1> taua, Array<double, 1>& pert_atm,
                       Array<double, 1>& pert_surf, bool do_solar,
@@ -348,7 +349,7 @@ void test_first_order_surface_only(bool do_solar, bool do_thermal,
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -417,12 +418,14 @@ void test_first_order_ross_li(bool debug_output)
   pert_surf = 1e-6, 1e-6, 1e-6;
 
   for(int sphericity : {0, 1, 2})
-    test_first_order(ROSSLI, surface_params, taug, taur, taua, pert_atm,
-                     pert_surf, true, false, sphericity, false, debug_output);
+    test_first_order(SpurrBrdfType::ROSSLI, surface_params, taug, taur, taua,
+                     pert_atm, pert_surf, true, false, sphericity, false,
+                     debug_output);
   // The scaled RTLS (sRTLS) kernels
   for(int sphericity : {0, 1, 2})
-    test_first_order(ROSSLI_SCALED, surface_params, taug, taur, taua, pert_atm,
-                     pert_surf, true, false, sphericity, false, debug_output);
+    test_first_order(SpurrBrdfType::ROSSLI_SCALED, surface_params, taug, taur,
+                     taua, pert_atm, pert_surf, true, false, sphericity, false,
+                     debug_output);
 }
 
 // Thermal emission over a Cox-Munk surface (gas absorbing atmosphere):
@@ -447,8 +450,9 @@ void test_first_order_coxmunk_thermal(bool debug_output)
     pert_atm = 1e-4, 1e-4;
     pert_surf = 1e-6, 1e-7, 1e-7;
     for(int sph = 0; sph < 3; ++sph)
-      test_first_order(COXMUNK, surface_params, taug, taur, taua, pert_atm,
-                       pert_surf, false, true, sph, false, debug_output);
+      test_first_order(SpurrBrdfType::COXMUNK, surface_params, taug, taur, taua,
+                       pert_atm, pert_surf, false, true, sph, false,
+                       debug_output);
   }
 }
 
@@ -463,7 +467,7 @@ void test_first_order_rayleigh_only(bool do_solar, bool do_thermal,
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -525,7 +529,7 @@ void test_first_order_gas_surface(bool do_solar, bool do_thermal,
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -591,7 +595,7 @@ void test_first_order_gas_surface_aerosol(bool do_solar, bool do_thermal,
   ArrayAd<double, 1> taua(nlayer, nparam);
 
   // Use simple lambertian throughout
-  int surface_type = LAMBERTIAN;
+  SpurrBrdfType surface_type = SpurrBrdfType::LAMBERTIAN;
 
   // Check jacobian using finite derivatives
   // od, ssa
@@ -746,9 +750,11 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_emissivity)
   for(double lamb : {0.0, 0.05}) {
     Array<double, 1> sp(4);
     sp = 7.0, 1.334, lamb, 0.0;
-    FirstOrderDriver fo(2, COXMUNK, 4, 8, false, true);
-    LidortRtDriver full(4, 8, false, COXMUNK, zen, false, false, true);
-    LidortRtDriver fo_only(4, 8, false, COXMUNK, zen, false, false, true);
+    FirstOrderDriver fo(2, SpurrBrdfType::COXMUNK, 4, 8, false, true);
+    LidortRtDriver full(4, 8, false, SpurrBrdfType::COXMUNK, zen, false, false,
+                        true);
+    LidortRtDriver fo_only(4, 8, false, SpurrBrdfType::COXMUNK, zen, false,
+                           false, true);
     fo.set_plane_parallel();
     full.set_plane_parallel();
     fo_only.set_plane_parallel();
@@ -757,17 +763,18 @@ BOOST_AUTO_TEST_CASE(thermal_coxmunk_emissivity)
         false);
     fo_only.lidort_interface()->lidort_modin().mbool().ts_do_focorr(true);
     fo_only.lidort_interface()->lidort_modin().mbool().ts_do_no_azimuth(false);
-    double e_fo = fo.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5, COXMUNK,
-                                           sp, od, ssa, pf, bb, bb_atm)(0) /
+    double e_fo = fo.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5,
+                                           SpurrBrdfType::COXMUNK, sp, od, ssa,
+                                           pf, bb, bb_atm)(0) /
                   bb;
-    double e_full =
-        full.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5, COXMUNK, sp, od,
-                                   ssa, pf, bb, bb_atm)(0) /
-        bb;
-    double e_lfo =
-        fo_only.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5, COXMUNK, sp,
-                                      od, ssa, pf, bb, bb_atm)(0) /
-        bb;
+    double e_full = full.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5,
+                                               SpurrBrdfType::COXMUNK, sp, od,
+                                               ssa, pf, bb, bb_atm)(0) /
+                    bb;
+    double e_lfo = fo_only.reflectance_calculate(heights, 1e-5, 1e-5, 1e-5,
+                                                 SpurrBrdfType::COXMUNK, sp, od,
+                                                 ssa, pf, bb, bb_atm)(0) /
+                   bb;
     BOOST_CHECK_CLOSE(e_fo, e_lfo, 1e-6);
     BOOST_CHECK_CLOSE(e_fo, e_full, 1e-5);
     // Nadir water emissivity ~0.98, reduced by the Lambertian component
@@ -803,26 +810,29 @@ BOOST_AUTO_TEST_CASE(thermal_jacobian_matrix_fd)
   pf = 0;
   pf(0, 0, 0) = 1.0;
   pf(2, 0, 0) = 0.5;
-  for(int stype : {LAMBERTIAN, COXMUNK}) {
-    BOOST_TEST_CONTEXT("surface type " << stype)
+  for(SpurrBrdfType stype :
+      {SpurrBrdfType::LAMBERTIAN, SpurrBrdfType::COXMUNK}) {
+    BOOST_TEST_CONTEXT("surface type " << std::to_underlying(stype))
     {
       FirstOrderDriver fo(2, stype, 1, 2, false, true);
       fo.do_deltam_scaling(false);
       check_thermal_jacobians_fd(
           fo, pf, stype,
-          stype == LAMBERTIAN ? lambertian_test_surfaces()
-                              : coxmunk_test_surfaces(),
-          stype == LAMBERTIAN ? std::vector<int>{0}
-                              : std::vector<int>{0, 1, 2});
+          stype == SpurrBrdfType::LAMBERTIAN ? lambertian_test_surfaces()
+                                             : coxmunk_test_surfaces(),
+          stype == SpurrBrdfType::LAMBERTIAN ? std::vector<int>{0}
+                                             : std::vector<int>{0, 1, 2});
     }
   }
 }
 
 BOOST_AUTO_TEST_CASE(downwelling_requires_thermal_only)
 {
-  FirstOrderDriver solar_driver(2, LAMBERTIAN, 1, 2, true, false);
+  FirstOrderDriver solar_driver(2, SpurrBrdfType::LAMBERTIAN, 1, 2, true,
+                                false);
   BOOST_CHECK_THROW(solar_driver.set_downwelling(true), Exception);
-  FirstOrderDriver thermal_driver(2, LAMBERTIAN, 1, 2, false, true);
+  FirstOrderDriver thermal_driver(2, SpurrBrdfType::LAMBERTIAN, 1, 2, false,
+                                  true);
   BOOST_CHECK(!thermal_driver.downwelling());
   thermal_driver.set_downwelling(true);
   BOOST_CHECK(thermal_driver.downwelling());
@@ -832,7 +842,7 @@ BOOST_AUTO_TEST_CASE(downwelling_requires_thermal_only)
 // and 2stream drivers, which had the checks after the flags)
 BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
 {
-  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, false);
+  FirstOrderDriver d(3, SpurrBrdfType::LAMBERTIAN, 4, 8, true, false);
   bool profile0 = d.solar_interface()->do_profilewfs();
   int nlay = d.solar_interface()->l_deltaus().rows() + 1;
   ArrayAd<double, 1> od(nlay, 1), ssa(nlay, 1);
@@ -850,7 +860,7 @@ BOOST_AUTO_TEST_CASE(too_many_layers_leaves_linearization)
 // Origin: plan FT9 step 4d
 BOOST_AUTO_TEST_CASE(interfaces)
 {
-  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, true);
+  FirstOrderDriver d(3, SpurrBrdfType::LAMBERTIAN, 4, 8, true, true);
   BOOST_CHECK(d.geometry_interface());
   BOOST_CHECK(d.solar_interface());
   BOOST_CHECK(d.thermal_geometry_interface());
@@ -861,7 +871,7 @@ BOOST_AUTO_TEST_CASE(interfaces)
 BOOST_AUTO_TEST_CASE(geometry_failure)
 {
   // The geometry code of first order refuses a Sun below the horizon
-  FirstOrderDriver d(3, LAMBERTIAN, 4, 8, true, false);
+  FirstOrderDriver d(3, SpurrBrdfType::LAMBERTIAN, 4, 8, true, false);
   CHECK_THROW_EXCEPTION_CONTAINS(d.setup_geometry(120.0, 0.0, 20.0),
                                  "Error in first order geometry calculation");
 }
@@ -873,11 +883,11 @@ BOOST_AUTO_TEST_CASE(layers_out_of_range)
   // with, at construction and when an atmosphere changes it
   int maxlayers = Lidort_Pars::instance().maxlayers();
   for(int n : {maxlayers + 1, 0, -3})
-    CHECK_THROW_EXCEPTION_CONTAINS(FirstOrderDriver(n, LAMBERTIAN, 1, 2),
-                                   "number of layers " + std::to_string(n) +
-                                       " is outside 1 to " +
-                                       std::to_string(maxlayers));
-  FirstOrderDriver d(maxlayers, LAMBERTIAN, 1, 2);
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        FirstOrderDriver(n, SpurrBrdfType::LAMBERTIAN, 1, 2),
+        "number of layers " + std::to_string(n) + " is outside 1 to " +
+            std::to_string(maxlayers));
+  FirstOrderDriver d(maxlayers, SpurrBrdfType::LAMBERTIAN, 1, 2);
   BOOST_CHECK_EQUAL(d.number_layers(), maxlayers);
   Array<double, 1> heights(maxlayers + 2);
   heights = 1;
@@ -890,7 +900,8 @@ BOOST_AUTO_TEST_CASE(layers_out_of_range)
 BOOST_AUTO_TEST_CASE(deltam_scaling_after_a_load)
 {
   for(bool scaling : {true, false}) {
-    auto fo = boost::make_shared<FirstOrderDriver>(3, LAMBERTIAN, 2, 4);
+    auto fo = boost::make_shared<FirstOrderDriver>(3, SpurrBrdfType::LAMBERTIAN,
+                                                   2, 4);
     BOOST_CHECK(fo->do_deltam_scaling());
     fo->do_deltam_scaling(scaling);
     auto r = serialize_read_binary_string<FirstOrderDriver>(
@@ -901,8 +912,10 @@ BOOST_AUTO_TEST_CASE(deltam_scaling_after_a_load)
 // Origin: review pass 1, R10 (bug 249)
 BOOST_AUTO_TEST_CASE(size_limits)
 {
-  BOOST_CHECK_THROW(FirstOrderDriver(3, LAMBERTIAN, 2, 5000), Exception);
-  BOOST_CHECK_THROW(FirstOrderDriver(3, LAMBERTIAN, 5000, 16), Exception);
+  BOOST_CHECK_THROW(FirstOrderDriver(3, SpurrBrdfType::LAMBERTIAN, 2, 5000),
+                    Exception);
+  BOOST_CHECK_THROW(FirstOrderDriver(3, SpurrBrdfType::LAMBERTIAN, 5000, 16),
+                    Exception);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

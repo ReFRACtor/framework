@@ -17,13 +17,8 @@ namespace FullPhysics {
 
 class LRadRtBase : public Observer<RtAtmosphere>, public boost::noncopyable {
 public:
-  // These match numbers used internal to the Fortran code for LRad
-  enum BrdfType : int {
-    LAMBERTIAN = 1,
-    COXMUNK = 2,
-    BPDFVEGN = 3,
-    BPDFSOIL = 4
-  };
+  using BrdfType = LRadDriver::BrdfType;
+  using enum LRadDriver::BrdfType;
 
   LRadRtBase(const boost::shared_ptr<RtAtmosphere>& Atm,
              const SpectralBound& Spec_bound,
@@ -38,8 +33,8 @@ public:
   virtual int number_stokes() const { return driver->number_stokes(); }
   virtual int number_stream() const { return driver->number_stream(); }
 
-  /// Returns an integer with l_rad's representation of surface type
-  virtual int surface_type() const;
+  /// Returns l_rad's representation of surface type
+  virtual BrdfType surface_type() const;
 
   /// Return an interpolated z_matrix value for use in offline testing
   ArrayAd<double, 2> interp_z_matrix(double Wn)

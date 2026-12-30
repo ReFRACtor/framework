@@ -48,8 +48,9 @@ protected:
   void do_shadow_effect(const bool do_shadow) const override;
 
   void initialize_kernel_parameters(
-      const int kernel_index, const int which_brdf, const bool lambertian_flag,
-      const int n_brdf_parameters, const bool do_factor_wfs,
+      const int kernel_index, const SpurrBrdfType which_brdf,
+      const bool lambertian_flag, const int n_brdf_parameters,
+      const bool do_factor_wfs,
       const blitz::Array<bool, 1>& do_params_wfs) override;
 
 private:

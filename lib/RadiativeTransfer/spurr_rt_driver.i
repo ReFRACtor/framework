@@ -25,7 +25,7 @@ public:
   virtual void notify_update(const RtAtmosphere& atm);
   virtual const blitz::Array<double, 1> reflectance_calculate(const blitz::Array<double, 1>& height_grid,
                                                               double sza, double azm, double zen,
-                                                              int surface_type,
+                                                              SpurrBrdfType surface_type,
                                                               const blitz::Array<double, 1>& surface_parameters,
                                                               const blitz::Array<double, 1>& od, 
                                                               const blitz::Array<double, 1>& ssa,
@@ -35,7 +35,7 @@ public:
 
   virtual void reflectance_and_jacobian_calculate(const blitz::Array<double, 1>& height_grid,
                                                   double sza, double azm, double zen,
-                                                  int surface_type,
+                                                  SpurrBrdfType surface_type,
                                                   ArrayAd<double, 1>& surface_parameters,
                                                   const ArrayAd<double, 1>& od, 
                                                   const ArrayAd<double, 1>& ssa,
@@ -59,7 +59,7 @@ public:
                                                                          const blitz::Array<double, 1>& sza,
                                                                          const blitz::Array<double, 1>& azm,
                                                                          const blitz::Array<double, 1>& zen,
-                                                                         int surface_type,
+                                                                         SpurrBrdfType surface_type,
                                                                          const blitz::Array<double, 1>& surface_parameters,
                                                                          const blitz::Array<double, 1>& od,
                                                                          const blitz::Array<double, 1>& ssa,

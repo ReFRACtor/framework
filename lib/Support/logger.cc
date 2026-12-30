@@ -2,6 +2,7 @@
 #include "accumulated_timer.h"
 #include "fp_exception.h"
 #include <boost/make_shared.hpp>
+#include <utility>
 
 using namespace FullPhysics;
 
@@ -67,11 +68,11 @@ void lg_write_log_wrap(const int* level, const char* s, const int* s_len);
 
 void lg_write_log_wrap(const int* level, const char* s, const int* s_len)
 {
-  Logger::log(LogImp::log_level(*level))
+  Logger::log(static_cast<LogImp::log_level>(*level))
       << std::string(s, static_cast<std::size_t>(*s_len)) << "\n";
 
   // Throw exception here since a FATAL from fortran code really indicates
   // that codes should have ended
-  if(*level == LogImp::FATAL)
+  if(*level == std::to_underlying(LogImp::FATAL))
     throw Exception(std::string(s, static_cast<std::size_t>(*s_len)));
 }

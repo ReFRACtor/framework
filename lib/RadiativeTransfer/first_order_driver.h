@@ -14,8 +14,8 @@ namespace FullPhysics {
 
 class FirstOrderDriver : public SpurrRtDriver {
 public:
-  FirstOrderDriver(int number_layers, int surface_type, int number_streams,
-                   int number_moments, bool do_solar = true,
+  FirstOrderDriver(int number_layers, SpurrBrdfType surface_type,
+                   int number_streams, int number_moments, bool do_solar = true,
                    bool do_thermal = false);
 
   void notify_update(const RtAtmosphere& atm) override;
@@ -23,7 +23,7 @@ public:
   int number_moment() const { return num_moments_; }
   int number_stream() const { return num_streams_; }
   int number_layers() const { return num_layers_; }
-  int surface_type() const override { return surface_type_; }
+  SpurrBrdfType surface_type() const override { return surface_type_; }
 
   void set_plane_parallel();
   void set_pseudo_spherical();
@@ -84,7 +84,7 @@ public:
   void set_downwelling(bool do_downwelling);
 
 private:
-  void init_interfaces(int nlayers, int surface_type);
+  void init_interfaces(int nlayers, SpurrBrdfType surface_type);
   void copy_geometry_flags();
   void setup_thermal_geometry();
 
@@ -96,7 +96,7 @@ private:
   int num_layers_ = 0;
   int num_moments_ = 0;
   int num_streams_ = 0;
-  int surface_type_ = 0;
+  SpurrBrdfType surface_type_ = SpurrBrdfType::NOT_SET;
   // On by default, as in LIDORT. Archives before version 1 don't have it.
   bool do_deltam_scaling_ = true;
 

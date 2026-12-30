@@ -1,5 +1,6 @@
 #pragma once
 
+#include "spurr_brdf_types.h"
 #include "spurr_rt_driver.h"
 #include "unit_test_support.h"
 #include "planck.h"
@@ -22,7 +23,8 @@ namespace FullPhysics {
 
 template<class Driver>
 inline void check_thermal_jacobians_fd(
-    Driver& driver, const blitz::Array<double, 3>& pf_layer, int surface_type,
+    Driver& driver, const blitz::Array<double, 3>& pf_layer,
+    SpurrBrdfType surface_type,
     const std::vector<blitz::Array<double, 1>>& surfaces,
     const std::vector<int>& surf_fd_index, bool do_downwelling = true,
     bool check_bb = true, double atm_tol = 1e-2, double surf_tol = 1e-6,

@@ -61,7 +61,9 @@ namespace FullPhysics {
 *******************************************************************/
 class GroundRossLi : public GroundImpBase {
 public:
-  enum ParamIndex { KISO_INDEX = 0, KVOL_INDEX = 1, KGEO_INDEX = 2 };
+  static constexpr int KISO_INDEX = 0;
+  static constexpr int KVOL_INDEX = 1;
+  static constexpr int KGEO_INDEX = 2;
   /// The number of parameters per band
   static const int NUMBER_PARAMS = 3;
 

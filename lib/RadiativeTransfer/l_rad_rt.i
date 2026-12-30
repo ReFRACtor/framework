@@ -46,7 +46,7 @@ public:
    const boost::shared_ptr<OpticalProperties>& Opt_prop = NULL);
   %python_attribute(number_stokes, virtual int)
   %python_attribute(number_stream, virtual int)
-  %python_attribute(surface_type, virtual int)
+  %python_attribute(surface_type, virtual LRadDriver::BrdfType)
   %python_attribute(l_rad_driver, boost::shared_ptr<LRadDriver>)
   ArrayAd<double, 2> interp_z_matrix(double Wn);
   %pickle_serialization();

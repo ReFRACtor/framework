@@ -75,7 +75,7 @@ void SpurrRtDriver::check_linear_inputs(const ArrayAd<double, 1>& od,
 
 const Array<double, 1> SpurrRtDriver::reflectance_calculate(
     const Array<double, 1>& height_grid, double sza, double azm, double zen,
-    int surface_type, const Array<double, 1>& surface_parameters,
+    SpurrBrdfType surface_type, const Array<double, 1>& surface_parameters,
     const Array<double, 1>& od, const Array<double, 1>& ssa,
     const Array<double, 3>& pf, double surface_bb,
     const Array<double, 1>& atmosphere_bb)
@@ -112,7 +112,7 @@ const Array<double, 1> SpurrRtDriver::reflectance_calculate(
 
 void SpurrRtDriver::reflectance_and_jacobian_calculate(
     const Array<double, 1>& height_grid, double sza, double azm, double zen,
-    int surface_type, ArrayAd<double, 1>& surface_parameters,
+    SpurrBrdfType surface_type, ArrayAd<double, 1>& surface_parameters,
     const ArrayAd<double, 1>& od, const ArrayAd<double, 1>& ssa,
     const ArrayAd<double, 3>& pf, Array<double, 1>& reflectance,
     Array<double, 3>& jac_atm, Array<double, 2>& jac_surf_param,
@@ -196,9 +196,10 @@ void SpurrRtDriver::copy_multi_view_jacobians(
 
 const Array<double, 2> SpurrRtDriver::reflectance_multi_view_calculate(
     const Array<double, 1>& height_grid, const Array<double, 1>& sza,
-    const Array<double, 1>& azm, const Array<double, 1>& zen, int surface_type,
-    const Array<double, 1>& surface_parameters, const Array<double, 1>& od,
-    const Array<double, 1>& ssa, const Array<double, 3>& pf)
+    const Array<double, 1>& azm, const Array<double, 1>& zen,
+    SpurrBrdfType surface_type, const Array<double, 1>& surface_parameters,
+    const Array<double, 1>& od, const Array<double, 1>& ssa,
+    const Array<double, 3>& pf)
 {
   setup_height_grid(height_grid);
   setup_multi_view_geometry(sza, azm, zen);
@@ -222,12 +223,12 @@ const Array<double, 2> SpurrRtDriver::reflectance_multi_view_calculate(
 
 void SpurrRtDriver::reflectance_and_jacobian_multi_view_calculate(
     const Array<double, 1>& height_grid, const Array<double, 1>& sza,
-    const Array<double, 1>& azm, const Array<double, 1>& zen, int surface_type,
-    ArrayAd<double, 1>& surface_parameters, const ArrayAd<double, 1>& od,
-    const ArrayAd<double, 1>& ssa, const ArrayAd<double, 3>& pf,
-    Array<double, 2>& reflectance, Array<double, 4>& jac_atm,
-    Array<double, 3>& jac_surf_param, Array<double, 2>& jac_surf_temp,
-    Array<double, 3>& jac_atm_temp)
+    const Array<double, 1>& azm, const Array<double, 1>& zen,
+    SpurrBrdfType surface_type, ArrayAd<double, 1>& surface_parameters,
+    const ArrayAd<double, 1>& od, const ArrayAd<double, 1>& ssa,
+    const ArrayAd<double, 3>& pf, Array<double, 2>& reflectance,
+    Array<double, 4>& jac_atm, Array<double, 3>& jac_surf_param,
+    Array<double, 2>& jac_surf_temp, Array<double, 3>& jac_atm_temp)
 {
   setup_height_grid(height_grid);
   setup_multi_view_geometry(sza, azm, zen);

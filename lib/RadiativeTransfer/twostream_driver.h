@@ -11,7 +11,7 @@ namespace FullPhysics {
 
 class TwostreamBrdfDriver : public SpurrBrdfDriver {
 public:
-  explicit TwostreamBrdfDriver(int surface_type);
+  explicit TwostreamBrdfDriver(SpurrBrdfType surface_type);
 
   void setup_geometry(double sza, double azm, double zen) override;
 
@@ -46,8 +46,9 @@ protected:
   void do_shadow_effect(const bool do_shadow) const override;
 
   void initialize_kernel_parameters(
-      const int kernel_index, const int which_brdf, const bool lambertian_flag,
-      const int n_brdf_parameters, const bool do_factor_wfs,
+      const int kernel_index, const SpurrBrdfType which_brdf,
+      const bool lambertian_flag, const int n_brdf_parameters,
+      const bool do_factor_wfs,
       const blitz::Array<bool, 1>& do_params_wfs) override;
 
   boost::shared_ptr<Twostream_Ls_Brdf_Supplement> twostream_brdf_;
@@ -61,7 +62,7 @@ protected:
 
 class TwostreamRtDriver : public SpurrRtDriver {
 public:
-  TwostreamRtDriver(int nlayers, int surface_type,
+  TwostreamRtDriver(int nlayers, SpurrBrdfType surface_type,
                     bool do_fullquadrature = true, bool do_solar = true,
                     bool do_thermal = false);
 
@@ -120,11 +121,11 @@ public:
   }
 
   bool do_full_quadrature() const { return do_fullquadrature_; };
-  int surface_type() const override { return surface_type_; }
+  SpurrBrdfType surface_type() const override { return surface_type_; }
 protected:
   void initialize_rt();
 
-  int surface_type_ = 0;
+  SpurrBrdfType surface_type_ = SpurrBrdfType::NOT_SET;
   bool do_fullquadrature_ = false;
 
   boost::shared_ptr<Twostream_Lps_Master> twostream_interface_;

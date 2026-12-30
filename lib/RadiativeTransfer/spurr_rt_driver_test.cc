@@ -20,8 +20,9 @@ public:
   explicit OneGeometryDriver(bool With_thermal = false)
     : with_thermal_(With_thermal)
   {
-    brdf_driver_ = boost::make_shared<TwostreamBrdfDriver>(LAMBERTIAN);
-    brdf_driver_->initialize_brdf_inputs(LAMBERTIAN);
+    brdf_driver_ =
+        boost::make_shared<TwostreamBrdfDriver>(SpurrBrdfType::LAMBERTIAN);
+    brdf_driver_->initialize_brdf_inputs(SpurrBrdfType::LAMBERTIAN);
   }
   void setup_height_grid(const Array<double, 1>&) override {}
   void setup_geometry(double sza, double azm, double zen) override
@@ -80,6 +81,10 @@ BOOST_AUTO_TEST_CASE(default_multi_view)
   OneGeometryDriver d;
   BOOST_CHECK_EQUAL(d.number_geometry(), 1);
   BOOST_CHECK_EQUAL(d.number_scattering_matrix_elements(), 1);
+  // Not set up for a surface type, which is not the type of a ground that has none
+  // Origin: FD7, DR28
+  BOOST_CHECK(d.surface_type() == SpurrBrdfType::NOT_SET);
+  static_assert(SpurrBrdfType::NOT_SET != SpurrBrdfType::UNKNOWN);
   // Nothing to do with the atmosphere by default
   d.notify_update(*config_atmosphere);
   Array<double, 1> sza(1), azm(1), zen(1);
@@ -165,8 +170,8 @@ DriverInput driver_input(int Number_layer, int Number_moment)
 Array<double, 1> driver_radiance(SpurrRtDriver& D, const DriverInput& I)
 {
   return D
-      .reflectance_calculate(I.heights, 40, 30, 20, LAMBERTIAN, I.surface, I.od,
-                             I.ssa, I.pf)
+      .reflectance_calculate(I.heights, 40, 30, 20, SpurrBrdfType::LAMBERTIAN,
+                             I.surface, I.od, I.ssa, I.pf)
       .copy();
 }
 
@@ -174,12 +179,14 @@ std::vector<boost::shared_ptr<SpurrRtDriver>> make_drivers(int Number_layer)
 {
   Array<double, 1> zen(1);
   zen = 20;
-  return {
-      boost::make_shared<LidortRtDriver>(4, 16, false, LAMBERTIAN, zen, false),
-      boost::make_shared<VLidortRtDriver>(4, 16, false, LAMBERTIAN, zen, false,
-                                          3),
-      boost::make_shared<FirstOrderDriver>(Number_layer, LAMBERTIAN, 4, 16),
-      boost::make_shared<TwostreamRtDriver>(Number_layer, LAMBERTIAN)};
+  return {boost::make_shared<LidortRtDriver>(
+              4, 16, false, SpurrBrdfType::LAMBERTIAN, zen, false),
+          boost::make_shared<VLidortRtDriver>(
+              4, 16, false, SpurrBrdfType::LAMBERTIAN, zen, false, 3),
+          boost::make_shared<FirstOrderDriver>(
+              Number_layer, SpurrBrdfType::LAMBERTIAN, 4, 16),
+          boost::make_shared<TwostreamRtDriver>(Number_layer,
+                                                SpurrBrdfType::LAMBERTIAN)};
 }
 } // namespace
 

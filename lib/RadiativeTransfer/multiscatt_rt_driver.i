@@ -19,7 +19,7 @@ public:
 
   %python_attribute(number_moment, int)
   %python_attribute(number_stream, int)
-  %python_attribute(surface_type, int)
+  %python_attribute(surface_type, SpurrBrdfType)
   %python_attribute(do_multi_scatt_only, bool)
   %python_attribute(do_thermal_scattering, bool)
   %python_attribute(pure_nadir, bool)

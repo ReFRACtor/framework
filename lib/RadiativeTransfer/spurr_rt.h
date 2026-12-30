@@ -60,8 +60,8 @@ public:
   /// Number of moments for scattering matrix.
   virtual int number_moment() const = 0;
 
-  /// Integer representing the surface type using the LIDORT indexing nomenclature
-  virtual int surface_type() const
+  /// The surface type, numbered as in LIDORT
+  virtual SpurrBrdfType surface_type() const
   {
     if(!ground_)
       throw Exception("Need to have a ground to determine surface_type");

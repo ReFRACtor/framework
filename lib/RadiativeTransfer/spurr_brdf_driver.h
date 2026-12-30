@@ -4,6 +4,7 @@
 #include <blitz/array.h>
 #include "array_ad.h"
 #include "generic_object.h"
+#include "spurr_brdf_types.h"
 
 /****************************************************************/ /**
   Contains classes to abstract away details in various Spurr
@@ -36,10 +37,10 @@ namespace FullPhysics {
 class SpurrBrdfDriver : public Printable<SpurrBrdfDriver> {
 
 public:
-  virtual void initialize_brdf_inputs(int surface_type);
+  virtual void initialize_brdf_inputs(SpurrBrdfType surface_type);
   virtual void setup_geometry(double sza, double azm, double zen) = 0;
   virtual ArrayAd<double, 1>
-  setup_brdf_inputs(int surface_type,
+  setup_brdf_inputs(SpurrBrdfType surface_type,
                     const ArrayAd<double, 1>& surface_parameters);
 
   virtual int n_brdf_kernels() const = 0;
@@ -51,7 +52,7 @@ public:
   virtual bool do_shadow_effect() const = 0;
   virtual void print(std::ostream& Os) const { Os << "SpurrBrdfDriver"; }
 protected:
-  virtual void initialize_brdf_kernel(int kernel_type);
+  virtual void initialize_brdf_kernel(SpurrBrdfType kernel_type);
 
   virtual void
   setup_lambertian_inputs(int kernel_index,
@@ -86,9 +87,9 @@ protected:
   virtual void do_shadow_effect(const bool do_shadow) const = 0;
 
   virtual void initialize_kernel_parameters(
-      const int kernel_index, const int which_brdf, const bool lambertian_flag,
-      const int n_brdf_parameters, const bool do_factor_wfs,
-      const blitz::Array<bool, 1>& do_params_wfs) = 0;
+      const int kernel_index, const SpurrBrdfType which_brdf,
+      const bool lambertian_flag, const int n_brdf_parameters,
+      const bool do_factor_wfs, const blitz::Array<bool, 1>& do_params_wfs) = 0;
 
   // To speed up brdf setup, ie reduce the number of function calls
   // These are set through attributes linked to a valid array by the implementing class.
