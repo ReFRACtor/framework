@@ -476,6 +476,21 @@ from the plan's table when the bindings change.
   import those either. C++ code or an `.i` file that got `Pressure`, `Temperature`, `Absorber`, `RelativeHumidity`
   or `ArrayWithUnit` that way includes (or imports) the one it uses.
 * The SDK no longer installs headers whose code isn't in the library: `golden_archive.h`, and `oss_*.h` unless built with `REFRACTOR_OSS`.
+* `Time.parse_time` refuses, with an error that shows the string, what it used to misread without one: a time zone
+  offset (`...T04:13:57-01:00` was read as 57.01 seconds), a negative hour, and an hour, minute or second out of range
+  (`T25:61:61` was a time on the next day). Month names (`1996-Jul-03`) and separators other than `-` or `/` in the
+  date and `:` in the time are refused also. The documented form (`1996-07-03T04:13:57.987654Z`) and its usual variants
+  (a blank for the `T`, no `Z`, single digits, no seconds or minutes, `24:00:00`, second 60) read as before. The error
+  is framework's exception (a `RuntimeError` in Python).
+* C++: Boost is replaced by the standard library where it isn't serialized or in the Python interface. `Time` converts
+  to and from `std::chrono::sys_time<std::chrono::microseconds>` in place of `boost::posix_time::ptime`; `Output`,
+  `GslIntegrate` and the `ImpBase` classes of `Temperature` and `AbsorberVmr` take a `std::function` in place of a
+  `boost::function`; `RadiativeTransfer::progress_display` returns framework's `ProgressDisplay`. Timers
+  (`AccumulatedTimer`) are finer than the 10 ms steps they had. Code that got a Boost header through one of framework's
+  includes it itself.
+* The SDK's CMake package asks only for Boost's `iostreams` and `serialization` libraries. A project that used
+  `Boost::filesystem`, `Boost::date_time`, `Boost::system` or `Boost::timer` through `find_package(Refractor)` finds
+  them itself.
 * `rf.Time` can be compared, sorted and hashed by value. `GenericObjectMap[key]` raises `KeyError` for a missing key; it returned `None`. `Level1bCache.number_spectrometer()` is a method, as in the other
   `Level1b` classes. `MaxAPosteriori.averaging_kernel` is available in Python.
 
