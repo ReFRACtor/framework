@@ -29,6 +29,15 @@ namespace FullPhysics {
   one column, even for constant values with the nvars = 0. We track if
   this is a constant separately.
 
+  Copies share, as those of a blitz::Array do: an ArrayAd made from another
+  one (also passed or returned by value) has the same data, and a change
+  of one is seen in the other. Assignment copies the elements into the
+  data the left side has, so everything sharing that data changes too
+  (e.g., erasing from a std::vector<ArrayAd>, which moves the elements by
+  assigning them, writes into the arrays the elements were made from). Use
+  copy() for data of its own, and reference() to share the data of
+  another one.
+
   We can get odd floating point errors (particularly on Ubuntu), 
   if we copy garbage values. So even though we don't use the
   Jacobian, if the data is constant, we initialize it to 0.

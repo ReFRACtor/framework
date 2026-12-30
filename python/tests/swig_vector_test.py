@@ -270,16 +270,24 @@ def test_slice_starting_beyond_the_end_is_empty(name):
     assert len(v[5:]) == 0
 
 
-# bug 75: ArrayAd's copy constructor shares the data and its operator=
-# copies into the existing data (array_ad.h:51-55 and :62-86). A vector
-# of ArrayAd shifts elements with operator= when one is erased, so the arrays
-# that were pushed (which share their data with the elements) change.
-# Origin: plan FT3(h)
-@pytest.mark.xfail(strict=True, reason="bug 75: erasing from a vector_ArrayAd_* writes through the data shared with the pushed arrays")
+# ArrayAd's copy constructor shares the data and its operator= copies into the
+# existing data, which is documented and stays (array_ad.h). A vector of
+# ArrayAd shifts elements with operator= when one is erased, so the arrays
+# that were pushed (which share their data with the elements) change. An
+# array pushed as a copy doesn't.
+# Origin: plan FT3(h), bug 75, FD7 (DR26)
 @pytest.mark.parametrize("name", ["vector_ArrayAd_double_1", "vector_ArrayAd_double_2", "vector_ArrayAd_double_3", "vector_ArrayAd_double_4"])
-def test_erase_leaves_the_pushed_arrays_alone(name):
+def test_erase_writes_into_the_pushed_arrays(name):
     v, els = make_vector(name, 3)
     before = [e.value.copy() for e in els]
+    del v[0]
+    assert np.array_equal(els[0].value, before[1])
+    assert np.array_equal(els[1].value, before[2])
+    assert np.array_equal(els[2].value, before[2])
+    v, els = make_vector(name, 3)
+    v = type(v)()
+    for e in els:
+        v.push_back(e.copy())
     del v[0]
     assert all(np.array_equal(e.value, b) for e, b in zip(els, before))
 

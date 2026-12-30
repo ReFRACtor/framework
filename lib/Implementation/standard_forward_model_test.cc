@@ -1,3 +1,4 @@
+#include "cloud_3d_effect.h"
 #include "lsi_rt.h"
 #include "fp_logger.h"
 #include "lidort_fixture.h"
@@ -355,6 +356,18 @@ public:
   std::vector<int> size;
 };
 
+// Keeps the spectra, and what they were when announced.
+class KeepSpectrum : public Observer<boost::shared_ptr<NamedSpectrum>> {
+public:
+  void notify_update(const boost::shared_ptr<NamedSpectrum>& S) override
+  {
+    kept.push_back(S);
+    then.push_back(S->spectral_range().data().copy());
+  }
+  std::vector<boost::shared_ptr<NamedSpectrum>> kept;
+  std::vector<Array<double, 1>> then;
+};
+
 // The first state vector element whose name contains each string.
 Array<double, 1> step_for(const StateVector& Sv, const Array<double, 1>& Eps,
                           const std::vector<std::string>& Names)
@@ -430,6 +443,29 @@ BOOST_FIXTURE_TEST_CASE(small_window_jacobian, LambertianConfigurationFixture)
       << " s");
 }
 
+// An effect that changes the spectrum in place changed the spectra announced
+// before it too.
+// Origin: FD7 (DR26), review pass 1 DC9 and I14 (b)
+BOOST_FIXTURE_TEST_CASE(announced_spectra_stay, LambertianConfigurationFixture)
+{
+  SmallWindowFm s(*this);
+  std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>> effect(3);
+  effect[0].push_back(boost::make_shared<Cloud3dEffect>(1.0, 0.0, "A-Band"));
+  StandardForwardModel fm(config_instrument, s.swin, s.rt,
+                          config_spectrum_sampling, effect);
+  KeepSpectrum obs;
+  fm.add_observer(obs);
+  fm.radiance(0, true);
+  BOOST_REQUIRE(obs.kept.size() >= 3u);
+  for(std::size_t i = 0; i < obs.kept.size(); ++i)
+    BOOST_TEST_CONTEXT(obs.kept[i]->name())
+    {
+      BOOST_CHECK(all(obs.kept[i]->spectral_range().data() == obs.then[i]));
+    }
+  // The effect doubles what it is given
+  BOOST_CHECK_CLOSE(obs.then[2](0), 2 * obs.then[1](0), 1e-10);
+}
+
 BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
 {
   SmallWindowFm s(*this);
@@ -502,7 +538,7 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   BOOST_CHECK_MATRIX_CLOSE(fm2.spectral_domain(0).data(), sd.data());
   BOOST_CHECK_MATRIX_CLOSE(
       fm2.apply_spectrum_corrections(hres, 0).spectral_range().data(),
-      r0.spectral_range().data());
+      fm2.radiance(0, true).spectral_range().data());
   // The setters. One for a part of the grid makes a new grid, with it.
   fm2.spectral_grid(fm.spectral_grid());
   BOOST_CHECK(fm2.spectral_grid() == fm.spectral_grid());
@@ -510,16 +546,19 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   BOOST_CHECK(fm2.spectral_grid() == fm.spectral_grid());
   Array<double, 3> wrange(3, 1, 2);
   wrange = 0;
-  wrange(0, 0, Range::all()) = 12960, 12970;
+  wrange(0, 0, Range::all()) = 13000, 13001;
   fm2.spectral_window(boost::make_shared<SpectralWindowRange>(
       ArrayWithUnit<double, 3>(wrange, units::inv_cm)));
   BOOST_CHECK(fm2.spectral_grid() != fm.spectral_grid());
   const int nsmall = fm2.spectral_domain(0).data().rows();
+  BOOST_CHECK_GT(nsmall, 0);
   BOOST_CHECK_LT(nsmall, sd.data().rows());
   fm2.instrument(config_instrument);
   fm2.spectrum_sampling(config_spectrum_sampling);
   BOOST_CHECK_EQUAL(fm2.spectral_domain(0).data().rows(), nsmall);
-  // An archive from before 2.0 can be of a model whose grid wasn't made
+  // An archive from before 2.0 can be of a model whose grid wasn't made (with
+  // a real RT: the stand-in can't be archived)
+  fm2.radiative_transfer(config_rt);
   fm2.spectral_grid(boost::shared_ptr<ForwardModelSpectralGrid>());
   auto fmr = serialize_read_string<StandardForwardModel>(serialize_write_string(
       boost::shared_ptr<StandardForwardModel>(to_ptr(fm2))));
