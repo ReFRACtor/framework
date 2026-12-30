@@ -55,3 +55,4 @@ private:
 }
 
 FP_EXPORT_KEY(LidortRt);
+FP_CLASS_VERSION(LidortRt, 1);

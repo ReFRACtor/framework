@@ -150,6 +150,9 @@ public:
   /// If you are doing something special where you have directly
   /// modified the SpurrRtDriver (e.g., directly changed
   /// LidortBrdfDriver), then you can elect to save the complete state.
+  /// What the driver's own functions set (e.g. set_plane_parallel) is
+  /// always saved. For the best known of the others there is a warning
+  /// when they would be lost.
   ///
   /// Note that this is pretty sizable, something like 80MB, but if
   /// you need it this can be pretty useful.

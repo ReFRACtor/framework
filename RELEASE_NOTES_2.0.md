@@ -384,6 +384,9 @@ from the plan's table when the bindings change.
 * `StandardForwardModel.radiance(i, True)` returns no Jacobian. Before, the instrument and the spectrum effects still calculated the
   one of their own parameters. `Instrument.apply_instrument_model` has a fourth argument `Skip_jacobian`, false by default; an
   instrument written in Python has to accept it.
+* An archive or pickle of `LidortRt`, `VlidortRt`, `FirstOrderRt`, and of what contains one, has what the driver's functions set
+  (`set_plane_parallel`, `set_downwelling`, ...). Before, the object that was read had the constructor's settings, without a message.
+  Settings written directly into the Fortran types are still not saved unless `SpurrRt.serialize_full_state` is set; saving gives a warning.
 * `SampleGrid.sample_grid` is removed, use `pixel_grid`, which had the same value. A sample grid written in Python defines
   `_v_pixel_grid` in place of `_v_sample_grid`. `IlsImpBase.sample_grid()`, which gives the `SampleGrid` object, is unchanged.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million

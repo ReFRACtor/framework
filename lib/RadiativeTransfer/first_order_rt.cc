@@ -22,7 +22,9 @@ void FirstOrderRt::save(Archive& ar,
     int number_stream_ = number_stream();
     int number_moment_ = number_moment();
     int number_layer_ = atm->number_layer();
-    ar& FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(number_layer);
+    std::vector<int> settings = rt_driver()->settings();
+    ar& FP_NVP_(number_stream) & FP_NVP_(number_moment) &
+        FP_NVP_(number_layer) & FP_NVP(settings);
   }
 }
 
@@ -43,6 +45,12 @@ void FirstOrderRt::load(Archive& ar, const unsigned int version)
     rt_driver_.reset(new FirstOrderDriver(
         number_layer_, surface_type(), number_stream_, number_moment_,
         do_solar_sources, do_thermal_emission));
+    // Before, what the driver's functions had set was lost
+    if(version >= 2) {
+      std::vector<int> settings;
+      ar& FP_NVP(settings);
+      rt_driver()->settings(settings);
+    }
   }
 }
 

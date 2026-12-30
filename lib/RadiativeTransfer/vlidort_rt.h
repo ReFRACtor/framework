@@ -58,3 +58,4 @@ private:
 }
 
 FP_EXPORT_KEY(VlidortRt);
+FP_CLASS_VERSION(VlidortRt, 1);

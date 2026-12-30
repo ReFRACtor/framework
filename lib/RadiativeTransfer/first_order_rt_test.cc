@@ -297,3 +297,41 @@ BOOST_AUTO_TEST_CASE(line_of_sight_no_deltam)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+// Origin: plan FD4 (ANALYSIS decision 5, B2). An RT read from an archive has
+// what the driver's functions had set; before, it had the constructor's
+// settings, and the radiance was off by half for plane parallel.
+BOOST_FIXTURE_TEST_SUITE(first_order_rt_archive_settings,
+                         LidortLambertianFixture)
+
+BOOST_AUTO_TEST_CASE(driver_functions)
+{
+  const double wn = wn_arr(0);
+  auto rt = boost::make_shared<FirstOrderRt>(config_atmosphere, stokes_coefs,
+                                             sza, zen, azm, 4, 8);
+  std::vector<double> value;
+  for(int mode = 0; mode < 5; ++mode) {
+    if(mode == 1)
+      rt->rt_driver()->set_plane_parallel();
+    if(mode == 2)
+      rt->rt_driver()->set_pseudo_spherical();
+    if(mode == 3)
+      rt->rt_driver()->set_line_of_sight();
+    if(mode == 4)
+      rt->rt_driver()->do_deltam_scaling(false);
+    auto rt2 = serialize_read_string<FirstOrderRt>(serialize_write_string(rt));
+    BOOST_CHECK(rt2->rt_driver()->settings() == rt->rt_driver()->settings());
+    Array<double, 1> v = rt->stokes_single_wn(wn, 0);
+    Array<double, 1> v2 = rt2->stokes_single_wn(wn, 0);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(v, v2, 1e-12);
+    value.push_back(v(0));
+    // A calculation isn't a change of the settings
+    BOOST_CHECK(!rt->rt_driver()->has_unsaved_settings());
+    BOOST_CHECK(!rt2->rt_driver()->has_unsaved_settings());
+  }
+  // The settings make a difference, or this would test nothing
+  BOOST_CHECK_GT(std::abs(value[0] - value[1]) / value[0], 1e-4);
+  BOOST_CHECK_THROW(rt->rt_driver()->settings(std::vector<int>(2)), Exception);
+}
+
+BOOST_AUTO_TEST_SUITE_END()

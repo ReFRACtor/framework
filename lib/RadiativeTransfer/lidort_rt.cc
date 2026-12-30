@@ -24,13 +24,15 @@ void LidortRt::save(Archive& ar,
     bool pure_nadir_ = rt_driver()->pure_nadir();
     bool do_multi_scatt_only_ = rt_driver()->do_multi_scatt_only();
     bool do_thermal_scattering_ = rt_driver()->do_thermal_scattering();
+    std::vector<int> settings = rt_driver()->settings();
     ar& FP_NVP_(number_stream) & FP_NVP_(number_moment) & FP_NVP_(pure_nadir) &
-        FP_NVP_(do_multi_scatt_only) & FP_NVP_(do_thermal_scattering);
+        FP_NVP_(do_multi_scatt_only) & FP_NVP_(do_thermal_scattering) &
+        FP_NVP(settings);
   }
 }
 
 template<class Archive>
-void LidortRt::load(Archive& ar, [[maybe_unused]] const unsigned int version)
+void LidortRt::load(Archive& ar, const unsigned int version)
 {
   if(!rt_driver_) {
     int number_stream_;
@@ -42,6 +44,12 @@ void LidortRt::load(Archive& ar, [[maybe_unused]] const unsigned int version)
         new LidortRtDriver(number_stream_, number_moment_, do_multi_scatt_only_,
                            surface_type(), zen, pure_nadir_, do_solar_sources,
                            do_thermal_emission, do_thermal_scattering_));
+    // Before, what the driver's functions had set was lost
+    if(version >= 1) {
+      std::vector<int> settings;
+      ar& FP_NVP(settings);
+      rt_driver()->settings(settings);
+    }
   }
 }
 

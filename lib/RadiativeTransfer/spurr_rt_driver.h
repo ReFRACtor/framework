@@ -2,6 +2,7 @@
 
 #include <boost/shared_ptr.hpp>
 #include <blitz/array.h>
+#include <vector>
 #include "array_ad.h"
 #include "generic_object.h"
 #include "rt_atmosphere.h"
@@ -178,6 +179,26 @@ public:
                             blitz::Array<double, 3>& jac_atm_temp) const;
   virtual void print(std::ostream& Os) const { Os << "SpurrRtDriver"; }
 
+  //-----------------------------------------------------------------------
+  /// The settings the driver's own functions change after construction
+  /// (e.g. set_plane_parallel, set_downwelling). The RT classes keep them
+  /// in an archive, and give them to the driver they make on a load.
+  /// Empty for a driver that has none.
+  //-----------------------------------------------------------------------
+
+  virtual std::vector<int> settings() const { return {}; }
+  virtual void settings(const std::vector<int>& V);
+
+  //-----------------------------------------------------------------------
+  /// True if a setting that is only in the Fortran types was changed after
+  /// construction, which an archive without the full state loses.
+  //-----------------------------------------------------------------------
+
+  bool has_unsaved_settings() const
+  {
+    return fortran_settings() != constructed_settings;
+  }
+
 protected:
   /// Check the sizes and values given to setup_optical_inputs, for a
   /// driver set up for Number_layer layers that reads Minimum_moment rows
@@ -193,11 +214,24 @@ protected:
                                   const ArrayAd<double, 1>& ssa,
                                   const ArrayAd<double, 3>& pf);
 
+  /// The settings that are only in the Fortran types, which users of the
+  /// interface objects change directly.
+  virtual std::vector<double> fortran_settings() const { return {}; }
+
+  /// For the end of a constructor, see has_unsaved_settings
+  void keep_constructed_settings()
+  {
+    constructed_settings = fortran_settings();
+  }
+
   bool do_solar_sources, do_thermal_emission;
 
   /// Spurr BRDF class interface class to use
   mutable boost::shared_ptr<SpurrBrdfDriver> brdf_driver_;
 private:
+  // Not in an archive: a driver read from one has settings nobody knows the
+  // origin of, so has_unsaved_settings is true for it
+  std::vector<double> constructed_settings;
   FP_SERIALIZABLE();
 };
 

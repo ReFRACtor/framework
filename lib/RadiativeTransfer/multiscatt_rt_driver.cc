@@ -103,6 +103,57 @@ void MultiScattRtDriver::set_downwelling(bool do_downwelling)
   user_levels(0) = do_downwelling ? nlayer : 0;
 }
 
+// The flags the sphericity functions set, and the ones setup_sphericity does,
+// which depend on constructor arguments these functions change
+std::vector<int> MultiScattRtDriver::settings() const
+{
+  const auto& fb = rt_interface()->fixed_inputs_base().fixed_boolean_base();
+  const auto& mb =
+      rt_interface()->modified_inputs_base().modified_boolean_base();
+  const auto& fc = rt_interface()->fixed_inputs_base().fixed_control_base();
+  return {
+      downwelling(),           do_multi_scatt_only_,       pure_nadir_,
+      fb.ts_do_fullrad_mode(), fb.ts_do_plane_parallel(),  mb.ts_do_focorr(),
+      mb.ts_do_focorr_nadir(), mb.ts_do_focorr_outgoing(), fc.ts_nfinelayers()};
+}
+
+void MultiScattRtDriver::settings(const std::vector<int>& V)
+{
+  if(V.size() != 9) {
+    Exception e;
+    e << "The driver has 9 settings, but was given " << V.size();
+    throw e;
+  }
+  auto& fb = rt_interface()->fixed_inputs_base().fixed_boolean_base();
+  auto& mb = rt_interface()->modified_inputs_base().modified_boolean_base();
+  auto& fc = rt_interface()->fixed_inputs_base().fixed_control_base();
+  set_downwelling(V[0] != 0);
+  do_multi_scatt_only_ = V[1] != 0;
+  pure_nadir_ = V[2] != 0;
+  fb.ts_do_fullrad_mode(V[3] != 0);
+  fb.ts_do_plane_parallel(V[4] != 0);
+  mb.ts_do_focorr(V[5] != 0);
+  mb.ts_do_focorr_nadir(V[6] != 0);
+  mb.ts_do_focorr_outgoing(V[7] != 0);
+  fc.ts_nfinelayers(V[8]);
+}
+
+// Not the flags a calculation sets itself
+std::vector<double> MultiScattRtDriver::fortran_settings() const
+{
+  const auto& mb =
+      rt_interface()->modified_inputs_base().modified_boolean_base();
+  const auto& mc =
+      rt_interface()->modified_inputs_base().modified_chapman_base();
+  const auto& fc = rt_interface()->fixed_inputs_base().fixed_control_base();
+  auto d = [](bool B) { return B ? 1.0 : 0.0; };
+  return {d(mb.ts_do_rayleigh_only()),     d(mb.ts_do_double_convtest()),
+          d(mb.ts_do_deltam_scaling()),    d(mb.ts_do_solution_saving()),
+          d(mb.ts_do_bvp_telescoping()),   d(mb.ts_do_refractive_geometry()),
+          d(mb.ts_do_sscorr_truncation()), mc.ts_earth_radius(),
+          fc.ts_fourier_accuracy(),        fc.ts_asymtx_tolerance()};
+}
+
 void MultiScattRtDriver::notify_update(const RtAtmosphere& atm)
 {
   SpurrBrdfType stype = atm.ground()->spurr_brdf_type();

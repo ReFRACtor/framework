@@ -83,6 +83,9 @@ public:
   }
   void set_downwelling(bool do_downwelling);
 
+  std::vector<int> settings() const override;
+  void settings(const std::vector<int>& V) override;
+
 private:
   void init_interfaces(int nlayers, SpurrBrdfType surface_type);
   void copy_geometry_flags();

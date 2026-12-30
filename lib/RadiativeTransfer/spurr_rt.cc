@@ -1,5 +1,6 @@
 #include "spurr_rt.h"
 #include "fp_serialize_support.h"
+#include "logger.h"
 #include "ostream_pad.h"
 #include <cmath>
 #include <utility>
@@ -25,6 +26,11 @@ void SpurrRt::save(Archive& ar,
   ar& FP_NVP(rt_serialized);
   if(rt_serialized)
     ar& FP_NVP_(rt_driver);
+  else if(rt_driver_ && rt_driver_->has_unsaved_settings())
+    Logger::warning()
+        << "Settings written directly into the Fortran types of an RT driver "
+           "aren't saved, set them again after reading, or set "
+           "SpurrRt::serialize_full_state to save all of it\n";
 }
 
 template<class Archive>

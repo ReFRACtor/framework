@@ -38,6 +38,9 @@ public:
   bool downwelling() const;
   void set_downwelling(bool do_downwelling);
 
+  std::vector<int> settings() const override;
+  void settings(const std::vector<int>& V) override;
+
   void notify_update(const RtAtmosphere& atm) override;
 
   void setup_sphericity(blitz::Array<double, 1> zen, bool do_multi_scatt_only,
@@ -73,6 +76,8 @@ public:
   brdf_interface() const = 0;
 
 protected:
+  std::vector<double> fortran_settings() const override;
+
   virtual void initialize_interface(int nstream, int nmoment) = 0;
 
   virtual void initialize_brdf(SpurrBrdfType surface_type);

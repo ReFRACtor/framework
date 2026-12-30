@@ -24,6 +24,9 @@ public:
   void set_plane_parallel_plus_ss_correction() override;
   void set_line_of_sight() override;
 
+  std::vector<int> settings() const override;
+  void settings(const std::vector<int>& V) override;
+
   /// Abstract versions of interfaces
   const boost::shared_ptr<Spurr_Lps_Masters_Base> rt_interface() const override
   {

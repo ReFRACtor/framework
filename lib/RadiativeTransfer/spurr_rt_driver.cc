@@ -18,6 +18,15 @@ void SpurrRtDriver::serialize(Archive& ar,
 
 FP_IMPLEMENT(SpurrRtDriver);
 
+void SpurrRtDriver::settings(const std::vector<int>& V)
+{
+  if(!V.empty()) {
+    Exception e;
+    e << "This RT driver has no settings, but was given " << V.size();
+    throw e;
+  }
+}
+
 //-----------------------------------------------------------------------
 // The callers of the drivers in the library always pass matching sizes.
 // These are for who uses a driver directly.

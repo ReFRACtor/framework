@@ -52,6 +52,7 @@ LidortRtDriver::LidortRtDriver(int nstream, int nmoment,
 
   // Set up scatting mode based on viewing zenith angle
   setup_sphericity(zen, do_multi_scatt_only, pure_nadir);
+  keep_constructed_settings();
 }
 
 void LidortRtDriver::initialize_interface(int nstream, int nmoment)
@@ -78,6 +79,21 @@ void LidortRtDriver::initialize_rt(int nstream, int nmoment,
   Lidort_Fixed_Boolean& lid_fboolean_inputs =
       lidort_interface_->lidort_fixin().f_bool();
   lid_fboolean_inputs.ts_do_brdf_surface(true);
+}
+
+std::vector<int> LidortRtDriver::settings() const
+{
+  std::vector<int> res = MultiScattRtDriver::settings();
+  res.push_back(lidort_interface_->lidort_modin().mbool().ts_do_no_azimuth());
+  return res;
+}
+
+void LidortRtDriver::settings(const std::vector<int>& V)
+{
+  if(V.empty())
+    throw Exception("LidortRtDriver: no settings given");
+  MultiScattRtDriver::settings(std::vector<int>(V.begin(), V.end() - 1));
+  lidort_interface_->lidort_modin().mbool().ts_do_no_azimuth(V.back() != 0);
 }
 
 /// Set plane parallel sphericity

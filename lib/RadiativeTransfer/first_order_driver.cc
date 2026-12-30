@@ -51,9 +51,9 @@ void FirstOrderDriver::notify_update(const RtAtmosphere& atm)
     const bool planpar = geometry->do_planpar();
     const bool enhanced_ps = geometry->do_enhanced_ps();
     const bool downwelling = dt_geometry && !dt_geometry->do_upwelling();
-    init_interfaces(nlayers, stype);
     // The heights are of the old layers, until setup_height_grid
     height_diffs.resize(0);
+    init_interfaces(nlayers, stype);
     if(planpar)
       set_plane_parallel();
     else if(!enhanced_ps)
@@ -258,6 +258,26 @@ void FirstOrderDriver::set_downwelling(bool do_downwelling)
     setup_thermal_geometry();
 }
 
+std::vector<int> FirstOrderDriver::settings() const
+{
+  return {downwelling(), geometry->do_planpar(), geometry->do_enhanced_ps(),
+          do_deltam_scaling_};
+}
+
+void FirstOrderDriver::settings(const std::vector<int>& V)
+{
+  if(V.size() != 4) {
+    Exception e;
+    e << "FirstOrderDriver has 4 settings, but was given " << V.size();
+    throw e;
+  }
+  geometry->do_planpar(V[1] != 0);
+  geometry->do_enhanced_ps(V[2] != 0);
+  copy_geometry_flags();
+  do_deltam_scaling_ = V[3] != 0;
+  set_downwelling(V[0] != 0);
+}
+
 /// Set plane parallel sphericity
 void FirstOrderDriver::set_plane_parallel()
 {
@@ -301,6 +321,12 @@ void FirstOrderDriver::copy_geometry_flags()
     thermal_interface_->do_planpar(geometry->do_planpar());
     thermal_interface_->do_enhanced_ps(geometry->do_enhanced_ps());
   }
+
+  // The geometry calculated depends on the flags. Redo it if it was already
+  // set up: the RT sets it up again only when the angles or heights change.
+  if(height_diffs.rows() > 0)
+    setup_geometry(geometry->theta_boa()(0), geometry->phi_boa()(0),
+                   geometry->alpha_boa()(0));
 }
 
 void FirstOrderDriver::setup_height_grid(

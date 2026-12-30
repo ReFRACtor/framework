@@ -100,6 +100,7 @@ VLidortRtDriver::VLidortRtDriver(
 
   // Set up scatting mode based on viewing zenith angle
   setup_sphericity(zen, do_multi_scatt_only, pure_nadir);
+  keep_constructed_settings();
 }
 
 void VLidortRtDriver::initialize_interface(int nstream, int nmoment)
