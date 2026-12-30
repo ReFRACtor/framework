@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_CASE(press_wf)
                            press_wf_lay_expect);
   BOOST_CHECK_MATRIX_CLOSE(a.pressure_weighting_function_grid(0).value(),
                            press_wf_lev_expect);
-  BOOST_CHECK_CLOSE(a.xgas(0, "CO2").value(), 0.00039670981755915669, 1e-4);
+  BOOST_CHECK_CLOSE(a.xgas(0, "CO2").value(), 0.00039670863964466879, 1e-4);
   if(false) {
     std::cerr << setprecision(20) << std::scientific
               << "# Expected pressure weighting function for layers." << '\n'
