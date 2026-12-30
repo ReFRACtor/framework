@@ -2,6 +2,7 @@
 #include "fp_serialize_support.h"
 
 #include <cmath>
+#include <numbers>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -88,8 +89,9 @@ DoubleWithUnit RayleighBodhaine::cross_section(const DoubleWithUnit& W) const
       std::pow((std::pow(refr, 2.0) - 1.0) / (std::pow(refr, 2.0) + 2.0), 2.0);
 
   // cross section in cm^2 per molecule of gas
-  double ray_ext = 24.0 * std::pow(M_PI, 3.0) / std::pow(numdens, 2.0) /
-                   std::pow(wl_cm, 4.0) * index_factor * king_factor;
+  double ray_ext = 24.0 * std::pow(std::numbers::pi, 3.0) /
+                   std::pow(numdens, 2.0) / std::pow(wl_cm, 4.0) *
+                   index_factor * king_factor;
 
   return DoubleWithUnit(ray_ext, Unit("cm^2"));
 }

@@ -4,6 +4,7 @@
 #include "sample_grid_spectral_domain.h"
 #include "deep_copy.h"
 #include <complex>
+#include <numbers>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -110,8 +111,8 @@ struct FastApplyCase {
       for(int k = 0; k < n; ++k) {
         std::complex<double> v(0, 0);
         for(int j = 0; j < n; ++j)
-          v += kern(j, s) *
-               std::exp(std::complex<double>(0, -2 * M_PI * j * k / n));
+          v += kern(j, s) * std::exp(std::complex<double>(
+                                0, -2 * std::numbers::pi * j * k / n));
         kr(k, s) = v.real();
         ki(k, s) = v.imag();
       }

@@ -1,6 +1,7 @@
 #include "array_ad.h"
 #include "auto_derivative.h"
 #include "unit_test_support.h"
+#include <numbers>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -228,8 +229,10 @@ BOOST_AUTO_TEST_CASE(argument_checks)
   CHECK_THROW_EXCEPTION_CONTAINS(
       acos(AutoDerivative<double>(-1.5)),
       "Value not within domain of arccosine: -1 <= x <= 1 where x = -1.5");
-  BOOST_CHECK_CLOSE(asin(AutoDerivative<double>(1.0)).value(), M_PI / 2, 1e-10);
-  BOOST_CHECK_CLOSE(acos(AutoDerivative<double>(-1.0)).value(), M_PI, 1e-10);
+  BOOST_CHECK_CLOSE(asin(AutoDerivative<double>(1.0)).value(),
+                    std::numbers::pi / 2, 1e-10);
+  BOOST_CHECK_CLOSE(acos(AutoDerivative<double>(-1.0)).value(),
+                    std::numbers::pi, 1e-10);
 }
 
 // Origin: FD1 (DC7, bug 165). In a Release build the result was wrong, with

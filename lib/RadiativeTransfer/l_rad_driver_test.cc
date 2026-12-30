@@ -14,7 +14,8 @@
 #include <utility>
 
 #include <boost/assign/std/vector.hpp> // for vector 'operator+=()'
-using namespace boost::assign;         // bring 'operator+=()' into scope
+#include <numbers>
+using namespace boost::assign; // bring 'operator+=()' into scope
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -704,7 +705,7 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
     Array<double, 3> ja;
     Array<double, 2> js;
     lrad_run(d, a, c, false, false, s, ja, js);
-    double deg = M_PI / 180;
+    double deg = std::numbers::pi / 180;
     double mu0 = cos(c.sza * deg), mu = cos(c.zen * deg);
     double cth =
         -mu * mu0 + sin(c.sza * deg) * sin(c.zen * deg) * cos(azm * deg);
@@ -712,7 +713,7 @@ BOOST_FIXTURE_TEST_CASE(single_scatter_formula, GlobalFixture)
     double t = exp(-a.tau(0) * (1 / mu + 1 / mu0));
     double expect = (a.omega(0) * p * mu0 / (4 * (mu0 + mu)) * (1 - t) +
                      c.spar(0) * mu0 * t) /
-                    M_PI;
+                    std::numbers::pi;
     BOOST_TEST_MESSAGE("azimuth " << azm << ": L_rad " << s(0) << ", formula "
                                   << expect);
     BOOST_CHECK_CLOSE(s(0), expect, 1e-8);
