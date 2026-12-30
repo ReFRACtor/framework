@@ -2,7 +2,7 @@
 #include "fp_serialize_support.h"
 #include "log_interpolate.h"
 #include "old_constant.h"
-#include <boost/algorithm/string.hpp>
+#include "string_util.h"
 #include <cmath>
 
 using namespace FullPhysics;
@@ -78,9 +78,7 @@ double Meteorology::windspeed() const
 
 blitz::Array<double, 1> Meteorology::vmr(const std::string& Species) const
 {
-  std::string species_upper = Species;
-  boost::to_upper(species_upper);
-  if(species_upper == "H2O") {
+  if(to_upper(Species) == "H2O") {
     return h2o_vmr();
   } else {
     Exception err;

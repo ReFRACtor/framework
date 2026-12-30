@@ -1,6 +1,6 @@
-#include <boost/algorithm/string.hpp>
 
 #include "absorber_vmr_met.h"
+#include "string_util.h"
 #include "ostream_pad.h"
 #include "old_constant.h"
 #include "fp_serialize_support.h"
@@ -38,8 +38,7 @@ AbsorberVmrMet::AbsorberVmrMet(const boost::shared_ptr<Meteorology>& Met_file,
                                double Scale, const std::string& Gas_name)
   : AbsorberVmrScaled(Press, Scale, Gas_name), met(Met_file)
 {
-  std::string gname = gas_name();
-  boost::to_upper(gname);
+  const std::string gname = to_upper(gas_name());
   if(gname != "H2O" && gname != "O3") {
     std::stringstream err_msg;
     err_msg

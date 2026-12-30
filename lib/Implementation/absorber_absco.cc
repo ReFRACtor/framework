@@ -6,7 +6,7 @@
 #include "old_constant.h"
 #include "ostream_pad.h"
 #include "absco.h"
-#include <boost/algorithm/string/predicate.hpp>
+#include "string_util.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -731,9 +731,9 @@ AbsorberAbsco::AbsorberAbsco(
   h2o_index = -1;
   o2_index = -1;
   for(int i = 0; i < number_species(); ++i) {
-    if(h2o_index < 0 && boost::iequals(gas_name(i), "H2O"))
+    if(h2o_index < 0 && to_upper(gas_name(i)) == "H2O")
       h2o_index = i;
-    if(o2_index < 0 && boost::iequals(gas_name(i), "O2"))
+    if(o2_index < 0 && to_upper(gas_name(i)) == "O2")
       o2_index = i;
   }
   // Right now, we only support H2O, O2 as a broadener.

@@ -99,6 +99,7 @@ target_sources(refractor_test_objects PRIVATE
     spectral_domain_test.cc
     spectral_range_test.cc
     state_vector_test.cc
+    string_util_test.cc
     string_vector_to_char_test.cc
     temporary_file_test.cc
     unit_test.cc

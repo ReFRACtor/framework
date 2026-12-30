@@ -3,7 +3,7 @@
 #include <sstream>
 #include <vector>
 
-#include <boost/algorithm/string.hpp>
+#include "string_util.h"
 
 #include "ascii_table_file.h"
 #include "fp_exception.h"
@@ -40,8 +40,7 @@ void AsciiTableFile::read_data(std::istream& stream)
 
   while(std::getline(stream, line)) {
     // Drop a comment, and skip rows with nothing else
-    line = line.substr(0, line.find('#'));
-    boost::trim(line);
+    line = trim(line.substr(0, line.find('#')));
     if(line.empty())
       continue;
 

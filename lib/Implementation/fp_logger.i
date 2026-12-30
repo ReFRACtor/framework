@@ -6,7 +6,7 @@
 
 %{
 #include "fp_exception.h"
-#include <boost/algorithm/string.hpp>
+#include "string_util.h"
 
 namespace FullPhysics {
 class PythonFpLogger : public LogImp {
@@ -22,8 +22,7 @@ public:
   }
   virtual void flush(log_level l)
   {
-    std::string s = os.str();
-    boost::trim(s);
+    std::string s = FullPhysics::trim(os.str());
     os.str("");
     const char* method = nullptr;
     switch(l) {

@@ -1,4 +1,5 @@
 #include "golden_archive.h"
+#include "string_util.h"
 #include "serialize_all_instances.h"
 #include "blitz_array_serialize_support.h"
 #include "auto_derivative.h"
@@ -6,7 +7,6 @@
 #include "lidort_interface_types.h"
 #include "vlidort_interface_types.h"
 #include <algorithm>
-#include <boost/algorithm/string/replace.hpp>
 #include <boost/archive/polymorphic_binary_iarchive.hpp>
 #include <boost/archive/polymorphic_binary_oarchive.hpp>
 #include <boost/archive/polymorphic_xml_oarchive.hpp>
@@ -438,10 +438,8 @@ std::string FullPhysics::golden_denormalize(const std::string& Archive)
 
 std::string FullPhysics::golden_normalize_xml(const std::string& Xml)
 {
-  std::string a = absco_dir();
-  std::string r =
-      a.empty() ? Xml : boost::replace_all_copy(Xml, a, absco_token);
-  return boost::replace_all_copy(r, serialize_test_data_dir(), data_token);
+  const std::string r = replace_all(Xml, absco_dir(), absco_token);
+  return replace_all(r, serialize_test_data_dir(), data_token);
 }
 
 bool FullPhysics::golden_read(const std::string& Fname, std::string& Data)
