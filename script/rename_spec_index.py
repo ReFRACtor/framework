@@ -28,6 +28,8 @@ import sys
 
 DIRECTORIES = ["lib", "python", "bindings", "input", "doc", "test"]
 SUFFIXES = (".h", ".cc", ".i", ".py", ".lua", ".F90", ".f90", ".txt", ".md", ".in", ".dox")
+# Has the old name as its input
+OWN_TEST = "python/tests/rename_spec_index_test.py"
 NAME = re.compile(r"(?<![A-Za-z])(spec|Spec|SPEC)(_index|_INDEX)(?![A-Za-z])")
 NEW = {"spec": "sensor", "Spec": "Sensor", "SPEC": "SENSOR"}
 NEW_NAME = re.compile(r"(?<![A-Za-z])[sS]ensor_index(?![A-Za-z])")
@@ -53,7 +55,7 @@ def main():
     files = subprocess.run(["git", "ls-files", "-z", "--", *args.path], check=True, capture_output=True, text=True).stdout
     changed = []
     for name in files.split("\0"):
-        if not name.endswith(SUFFIXES):
+        if not name.endswith(SUFFIXES) or name.endswith(OWN_TEST):
             continue
         with open(name, encoding="utf-8", newline="") as f:
             old = f.read()
