@@ -3602,4 +3602,10 @@ compare them in turn. Whether the option stays is with the maintainer.
   | cheap calls from Python | 1.82 | 1.88 |
 
   Nothing got slower beyond the noise. The gains of the C++ cases are about the same 0.5 to 0.7 s in every case that uses the fixtures and none in the two that
-  don't, so they are in the start, not in the calculation.
+  don't, so they are in the start, not in the calculation: reading the Lambertian fixture takes 0.62 s and 216 MB where it took
+  1.5 s and 576 MB (`LinearInterpolate`'s storage, FD7).
+* **The fixtures** are regenerated (`3c25237c`). Against the old ones: the CO2 a priori by up to 1e-5 (review pass 1's tropopause fix), observers no longer
+  archived, `m / s` for `Meters Second^{-1}`.
+* **The Lua variant** (`87b8bc10`): `AbscoHdf` and `AbscoAer` were held in Lua as `GasAbsorption`, so the shared configuration couldn't make its
+  absorber since DR17. All its suites pass now. **Lesson:** a change of an argument's class needs the Lua build's tests, not only its
+  compiling. After deleting a header, delete it from the Lua environment as well (the `sdk` step).

@@ -112,8 +112,10 @@ Companion documents:
   writes 21, so `golden_archive` fails there though every old archive reads correctly. **Owner:** the step that moves
   the default environment to Boost 1.93 regenerates them (`env_update_third_party_checks.md`).
 
-**Phase FD (2026-12-29, 18:15): FD0 to FD5, FD7 and `AtmosphereLegacy`'s removal are committed, not pushed.** Left: the Release
-timings, FD8's rename (the script is there), the 8 configuration fixtures, the phase-end checks and the review; then the stop.
+**Phase FD (2026-12-29, night): every step is done and committed, not pushed** (`58a3d7f0` to the end of the day): FD0 to FD5, FD7,
+FD8's rename, `AtmosphereLegacy`'s removal, the fixtures, the review by sessions that made none of the changes
+(`review_fd_2026_12/README.md`), the numbers and the timings (progress log, "The review, the numbers and the timings"), the Lua variant.
+Left before the stop: the sanitizer run and the clean check on the final tree.
 
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
@@ -3993,7 +3995,9 @@ which are primary. A table of the 52 with the chosen base is the first product o
 (Counted again at the sitting, 2026-12-07: 53 classes with more than one base in the `.i` files.) **The state
 mixin is the hard case of rule 1** (§6.2): its classes are virtual at every level, so a concrete class such as
 `PressureSigma` may have no bindable base and `isinstance(..., rf.Pressure)` would be false. The skeleton sample
-before Phase FD answers it (FD0, DR25).
+before Phase FD answers it (FD0, DR25). **Answered and solved (2026-12-29):** the state-holding classes derive from
+their interfaces without `virtual` since FD0 (form C, `1fdcfdc9`), so each is bound on the class above it and
+`isinstance` is true; only `StateVectorObserver` is still a virtual base.
 
 ### 6.4 Directors (50)
 
