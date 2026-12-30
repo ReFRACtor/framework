@@ -3,7 +3,7 @@
 #include "state_mapping.h"
 #include "array_ad.h"
 #include <boost/make_shared.hpp>
-#include <boost/range/adaptor/reversed.hpp>
+#include <ranges>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -50,7 +50,7 @@ public:
   retrieval_state(const ArrayAd<double, 1>& initial_values) const override
   {
     ArrayAd<double, 1> init_values = initial_values.copy();
-    for(const auto& map : boost::adaptors::reverse(mappings))
+    for(const auto& map : std::views::reverse(mappings))
       init_values.reference(map->retrieval_state(init_values));
     return init_values;
   }
@@ -62,7 +62,7 @@ public:
   int retrieval_size(int N) const override
   {
     int res = N;
-    for(const auto& map : boost::adaptors::reverse(mappings))
+    for(const auto& map : std::views::reverse(mappings))
       res = map->retrieval_size(res);
     return res;
   }

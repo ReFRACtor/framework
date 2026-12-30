@@ -13,9 +13,7 @@
 #include <type_traits>
 #include <utility>
 
-#include <boost/assign/std/vector.hpp> // for vector 'operator+=()'
 #include <numbers>
-using namespace boost::assign; // bring 'operator+=()' into scope
 
 using namespace FullPhysics;
 using namespace blitz;
