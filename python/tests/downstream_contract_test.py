@@ -376,6 +376,25 @@ def test_update_state_of_own_state_gives_attached_objects_their_jacobians():
     assert b.mapped_state.jacobian == pytest.approx(np.array([[0, 0, 1.0]]))
 
 
+# Origin: plan FD1, DR21. What the two protocols above become: attach() places the object, gives it its values and
+# derivatives, and leaves the total size
+def test_attach_in_place_of_the_counter_and_the_second_update():
+    Concrete = _make_observation_class()
+    sv = rf.StateVector()
+    sv.observer_claimed_size = 3
+    sv.update_state(np.array([7.0, 8.0, 9.0]))
+    a = Concrete(np.array([1.0, 2.0]))
+    b = Concrete(np.array([3.0]))
+    for obj, pstart in ((b, 2), (a, 0)):
+        sv.attach(obj, pstart)
+        assert obj.state_vector_start_index == pstart
+        assert sv.observer_claimed_size == 3
+    assert a.mapped_state.value == pytest.approx([7.0, 8.0])
+    assert a.mapped_state.jacobian == pytest.approx(np.array([[1.0, 0, 0], [0, 1.0, 0]]))
+    assert b.mapped_state.value == pytest.approx([9.0])
+    assert b.mapped_state.jacobian == pytest.approx(np.array([[0, 0, 1.0]]))
+
+
 # Origin: plan FT6
 # muses: python/refractor/muses/muses_observation.py:726 (`self.init(coeff, mp)`, "comes from the
 # rf.SubStateVectorArray parent")
@@ -955,7 +974,7 @@ def test_state_mapping_plain_name_override_is_called():
 
 # Origin: plan FT6, DR22 (the three classmethods move into framework, so this patch goes away)
 # muses: python/refractor/muses/retrieval_array.py:186,207,234 (rf.StateMappingBasisMatrix.make_maps,
-# from_x_subset, from_x_subset_exclude_gap, assigned as classmethods at import)
+# from_x_subset, from_x_subset_exclude_gap, assigned as classmethods at import; framework has its own since FD2)
 def test_classmethod_assigned_onto_a_bound_class(monkeypatch):
     def make_maps(cls, x):
         return (cls, x)
