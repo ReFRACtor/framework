@@ -3609,3 +3609,18 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **The Lua variant** (`87b8bc10`): `AbscoHdf` and `AbscoAer` were held in Lua as `GasAbsorption`, so the shared configuration couldn't make its
   absorber since DR17. All its suites pass now. **Lesson:** a change of an argument's class needs the Lua build's tests, not only its
   compiling. After deleting a header, delete it from the Lua environment as well (the `sdk` step).
+
+### The final checks (2026-12-30, night)
+
+* **Sanitizers** (address, undefined; Debug): 298 of 298 C++ suites, Python 2781 passed, 110 skipped, no report. The `sdk` step failed first:
+  the prefix still had the headers of five deleted classes (`atmosphere_legacy.h`, four `optical_properties_*`). The Release prefix had
+  the same five, the Debug one four that its build no longer installs. Removed (each is in git's history), and `sdk` run again passes.
+* **Clean check** (`check_all.sh --clean debug`): build, install, warnings, `sdk`, 298 C++ suites, Python 2793 passed, the variant without the
+  optional packages: ok. Three findings of ruff and clang-tidy in tests written the evening before, fixed; style and lint run again: ok.
+* **Long tests** (`L2_FP_REALLY_LONG_CHECK=1`, full ABSCO tables, Debug, 295 of 298): `nonuniform_lsi_rt/stokes_and_jacobian` fails as known (bug 124);
+  `standard_forward_model` and `connor_cost_function` differed from expected files of F0 step 9 (`58e24942`). The largest differences, of the largest
+  value of each array: radiance 2.1e-4 and Jacobian 1.6e-3; residual 9.1e-3 and Jacobian 2.3e-3. **Told apart, all of it from changes made on purpose before
+  or beside the phase:** `IlsTable` without extrapolation (`9176c78e`), its nearest row (`72d36e60`) and the a priori's tropopause fix in the
+  renewed fixtures. With the two `IlsTable` changes undone in a preloaded library and the old fixtures, both cases pass against the old files; with only the
+  row undone, the program from before the phase and the one after it differ from them by the same numbers. The two expected files are renewed.
+* **Lesson:** a change that renews snapshots has to renew the long cases' expected files as well. Review pass 1 (`9176c78e`) didn't, and nothing that runs by default says so.

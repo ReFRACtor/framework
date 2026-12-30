@@ -115,7 +115,8 @@ Companion documents:
 **Phase FD (2026-12-29, night): every step is done and committed, not pushed** (`58a3d7f0` to the end of the day): FD0 to FD5, FD7,
 FD8's rename, `AtmosphereLegacy`'s removal, the fixtures, the review by sessions that made none of the changes
 (`review_fd_2026_12/README.md`), the numbers and the timings (progress log, "The review, the numbers and the timings"), the Lua variant.
-Left before the stop: the sanitizer run and the clean check on the final tree.
+The sanitizer run, the clean check on the final tree and the long tests are done too (progress log, "The final checks").
+**Stopped for the maintainer's review of the phase (2026-12-30).**
 
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
