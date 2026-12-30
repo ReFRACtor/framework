@@ -31,6 +31,7 @@ public:
   %python_attribute(sub_state_identifier, std::string);
   virtual std::string state_vector_name_i(int i) const;
   virtual void print(std::ostream& Os) const;
+  %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();
 };
 }

@@ -1294,7 +1294,7 @@ def test_raman_subclass_calls_protected_apply_raman_effect_and_init(lambertian_o
     solar_model = o.forward_model.spectrum_effect[0][0]
     constant = rf.DefaultConstant()
     absorber = rf.AbsorberAbsco(rf.vector_absorber_vmr(), a.pressure, a.temperature,
-                                a.altitude_obj, rf.vector_gas_absorption(), constant)
+                                a.altitude_obj, rf.vector_absco(), constant)
     atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh,
                                 a.relative_humidity, a.ground, a.altitude_obj, constant)
     l1b = o.level_1b
@@ -1638,7 +1638,7 @@ def test_protected_apply_raman_effect_on_a_non_python_object_aborts():
         a = o.atmosphere
         constant = rf.DefaultConstant()
         absorber = rf.AbsorberAbsco(rf.vector_absorber_vmr(), a.pressure, a.temperature, a.altitude_obj,
-                                    rf.vector_gas_absorption(), constant)
+                                    rf.vector_absco(), constant)
         atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh, a.relative_humidity,
                                     a.ground, a.altitude_obj, constant)
         l1b = o.level_1b

@@ -20,6 +20,7 @@ public:
   %python_attribute(lambertian, boost::shared_ptr<GroundLambertian>)
   virtual void print(std::ostream& Os) const;
   virtual std::string desc() const { return "GroundCoxmunkPlusLambertian"; }
+  %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();
 };
 }

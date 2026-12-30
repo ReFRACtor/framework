@@ -21,26 +21,6 @@ public:
   std::string broadener_name(int) const override { return "n2"; }
 };
 
-// Not an Absco.
-class PlainGasAbsorption : public GasAbsorption {
-public:
-  bool have_data(double) const override { return true; }
-  std::string broadener_name(int) const override { return ""; }
-  DoubleWithUnit
-  absorption_cross_section(double, const DoubleWithUnit&, const DoubleWithUnit&,
-                           const ArrayWithUnit<double, 1>&) const override
-  {
-    return DoubleWithUnit(1e-25, "cm^2");
-  }
-  AutoDerivativeWithUnit<double>
-  absorption_cross_section(double, const DoubleWithUnit&,
-                           const AutoDerivativeWithUnit<double>&,
-                           const ArrayAdWithUnit<double, 1>&) const override
-  {
-    return AutoDerivativeWithUnit<double>(1e-25, "cm^2");
-  }
-};
-
 // Value of an ArrayAd, and the jacobian summed over the first axis (the
 // whole jacobian is large).
 void snap_ad(const std::string& Name, const ArrayAd<double, 1>& V)
@@ -204,9 +184,8 @@ BOOST_AUTO_TEST_CASE(column_and_sublayer_diagnostics)
   snap_ad("temperature_sublayer", a.temperature_sublayer().value);
   snap_ad("h2o_vmr_sublayer", a.h2o_vmr_sublayer().value);
   snap_ad("o2_vmr_sublayer", a.o2_vmr_sublayer().value);
-  boost::shared_ptr<GasAbsorption> ga = a.gas_absorption_ptr("CO2");
-  BOOST_REQUIRE(ga);
-  BOOST_CHECK(boost::dynamic_pointer_cast<Absco>(ga));
+  BOOST_REQUIRE(a.gas_absorption_ptr("CO2"));
+  BOOST_CHECK(a.gas_absorption_ptr("CO2")->have_data(6200.0));
 }
 
 // Origin: plan FT9 step 4g
@@ -227,22 +206,21 @@ BOOST_AUTO_TEST_CASE(error_checks)
   // VMR and the tables must match
   CHECK_THROW_EXCEPTION_CONTAINS(
       AbsorberAbsco(vmrv, config_pressure, config_temperature, altv,
-                    std::vector<boost::shared_ptr<GasAbsorption>>(), c),
+                    std::vector<boost::shared_ptr<Absco>>(), c),
       "VMR and Gas_absorption need to be the same size");
   // Only h2o and o2 are supported as broadeners
-  std::vector<boost::shared_ptr<GasAbsorption>> gav(
+  std::vector<boost::shared_ptr<Absco>> gav(
       1, boost::make_shared<OtherBroadenerAbsco>(
              absco_data_dir() +
              "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5"));
   CHECK_THROW_EXCEPTION_CONTAINS(
       AbsorberAbsco(vmrv, config_pressure, config_temperature, altv, gav, c),
       "we only support H2O and O2 as a broadener");
-  // The tables have to be Absco
-  std::vector<boost::shared_ptr<GasAbsorption>> gap(
-      1, boost::make_shared<PlainGasAbsorption>());
-  AbsorberAbsco ap(vmrv, config_pressure, config_temperature, altv, gap, c);
-  CHECK_THROW_EXCEPTION_CONTAINS(ap.optical_depth_each_layer(6200.0, 0),
-                                 "AbsorberAbsco requires Absco");
+  // Each gas needs a table
+  std::vector<boost::shared_ptr<Absco>> none(1);
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      AbsorberAbsco(vmrv, config_pressure, config_temperature, altv, none, c),
+      "needs an Absco for each gas");
 }
 
 // Origin: F0 step 9, bug 100
@@ -342,7 +320,7 @@ BOOST_AUTO_TEST_CASE(settings_that_change_the_answer)
   boost::shared_ptr<Constant> c = boost::make_shared<DefaultConstant>();
   auto absorber = [&](const std::string& Water_name, int Nsub) {
     std::vector<boost::shared_ptr<AbsorberVmr>> vmrv;
-    std::vector<boost::shared_ptr<GasAbsorption>> gav;
+    std::vector<boost::shared_ptr<Absco>> gav;
     for(const char* g : {"CO2", "H2O"}) {
       std::string name = (std::string(g) == "H2O" ? Water_name : g);
       vmrv.emplace_back(boost::make_shared<AbsorberVmrLevel>(

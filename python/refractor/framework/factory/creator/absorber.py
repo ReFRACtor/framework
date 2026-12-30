@@ -376,7 +376,7 @@ class AbsorberGasDefinition(ParamPassThru):
     "Defines the interface expected for gas configuration blocks used by the AbsorberAbsco creator"
 
     vmr_profile = param.InstanceOf(rf.AbsorberVmr)
-    absorption = param.InstanceOf(rf.GasAbsorption)
+    absorption = param.InstanceOf(rf.Absco)
 
 class AbsorberAbsco(AbsorberBase):
     "Creates an AbsorberAbsco object that statisfies the AtmosphereCreators absorber value"

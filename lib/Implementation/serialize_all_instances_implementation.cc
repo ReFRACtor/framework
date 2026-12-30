@@ -803,7 +803,7 @@ void FullPhysics::add_serialize_instances_implementation(
     auto absorber = boost::make_shared<AbsorberAbsco>(
         std::vector<boost::shared_ptr<AbsorberVmr>>(), atm->pressure_ptr(),
         atm->temperature_ptr(), atm->altitude_ptr(),
-        std::vector<boost::shared_ptr<GasAbsorption>>(), c);
+        std::vector<boost::shared_ptr<Absco>>(), c);
     auto atm_r = boost::make_shared<AtmosphereStandard>(
         absorber, atm->pressure_ptr(), atm->temperature_ptr(),
         atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),

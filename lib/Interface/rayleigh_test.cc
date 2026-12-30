@@ -41,8 +41,6 @@ BOOST_AUTO_TEST_CASE(gas_absorption_defaults)
   boost::shared_ptr<GasAbsorption> g =
       fixture_find<GasAbsorption>(lamb, "AbscoHdf");
   BOOST_CHECK_EQUAL(base_print<GasAbsorption>(*g), "GasAbsorption");
-  // The default of the base class, not the override
-  BOOST_CHECK_EQUAL(g->GasAbsorption::number_broadener(), 0);
 }
 
 // Origin: plan FT9 step 4b

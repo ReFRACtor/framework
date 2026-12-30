@@ -20,7 +20,7 @@ def raman_setup(o):
     a = o.atmosphere
     constant = rf.DefaultConstant()
     absorber = rf.AbsorberAbsco(rf.vector_absorber_vmr(), a.pressure, a.temperature,
-                                a.altitude_obj, rf.vector_gas_absorption(), constant)
+                                a.altitude_obj, rf.vector_absco(), constant)
     atm = rf.AtmosphereStandard(absorber, a.pressure, a.temperature, a.rayleigh,
                                 a.relative_humidity, a.ground, a.altitude_obj, constant)
     l1b = o.level_1b

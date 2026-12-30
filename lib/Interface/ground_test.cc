@@ -34,9 +34,6 @@ BOOST_AUTO_TEST_CASE(ground_defaults)
   boost::shared_ptr<Ground> g = fixture_find<Ground>(lamb, "GroundLambertian");
   BOOST_CHECK_EQUAL(base_print<Ground>(*g), "Ground");
   check_add_remove_observer<Ground>(*g);
-  // The default of the base class, not the override
-  BOOST_CHECK_EQUAL(static_cast<int>(g->Ground::spurr_brdf_type()),
-                    static_cast<int>(SpurrBrdfType::UNKNOWN));
 }
 
 // Origin: plan FT9 step 4b

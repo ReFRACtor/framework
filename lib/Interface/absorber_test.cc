@@ -81,8 +81,6 @@ BOOST_FIXTURE_TEST_SUITE(absorber, GlobalFixture)
 BOOST_AUTO_TEST_CASE(absorber_defaults)
 {
   boost::shared_ptr<Absorber> a = fixture_find<Absorber>(lamb, "AbsorberAbsco");
-  // The default of the base class, not the override
-  BOOST_CHECK_EQUAL(a->Absorber::number_species(), 0);
   BOOST_CHECK(a->number_species() > 0);
   BOOST_CHECK_EQUAL(a->Absorber::subobject_list().size(), 0u);
   BOOST_CHECK_EQUAL(base_print<Absorber>(*a), "Absorber");

@@ -112,7 +112,7 @@ COVERAGE = {
     "ForwardModel": None,
     "ForwardModelSpectralGrid": None,
     "GasAbsorption": (
-        "no C++ caller takes a plain GasAbsorption: AbsorberAbsco, its only user, throws unless the object is an Absco. "
+        "no C++ caller takes a plain GasAbsorption: AbsorberAbsco, its only user, takes Absco. "
         "Its virtuals are called through the Absco scenario (number_broadener, broadener_name); "
         "test_gas_absorption_rejected_by_absorber_absco pins the rejection"),
     "GenericStateImpBase": None,

@@ -10,7 +10,7 @@
 %base_import(altitude)
 %base_import(absorber)
 %base_import(observer)
-%import "gas_absorption.i"
+%import "absco.i"
 %import "constant.i"
 %fp_shared_ptr(FullPhysics::AbsorberAbsco);
 
@@ -27,7 +27,7 @@ public:
            const boost::shared_ptr<Pressure>& Press,	   
 	   const boost::shared_ptr<Temperature>& Temp,
            const std::vector<boost::shared_ptr<Altitude> >& Alt,
-	const std::vector<boost::shared_ptr<GasAbsorption> >& Gas_absorption,
+	const std::vector<boost::shared_ptr<Absco> >& Gas_absorption,
 		const boost::shared_ptr<Constant>& C,
 		int Nsub = 10);
   AutoDerivativeWithUnit<double> integrand_independent_wn
@@ -62,7 +62,7 @@ public:
   virtual AutoDerivative<double> xgas(int spec_index, const std::string& Gas_name) const;
   AutoDerivative<double> average_vmr(const std::string& Gas_name) const;
   virtual boost::shared_ptr<AbsorberVmr> absorber_vmr(const std::string& gas_name) const;
-  virtual boost::shared_ptr<GasAbsorption> gas_absorption_ptr(const std::string& Gas_name) const;
+  virtual boost::shared_ptr<Absco> gas_absorption_ptr(const std::string& Gas_name) const;
   %python_attribute(pressure_sublayer, ArrayWithUnit<double, 1>)
   %python_attribute(temperature_sublayer, ArrayAdWithUnit<double, 1>)
   %python_attribute(h2o_vmr_sublayer, ArrayAdWithUnit<double, 1>)

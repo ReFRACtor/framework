@@ -14,7 +14,7 @@
 namespace FullPhysics {
 /****************************************************************/ /**
   This class maintains the absorber portion of the state. This
-  particular implementation uses the GasAbsorption classes for 
+  particular implementation uses the Absco classes for 
   calculating the gas absorption (e.g, the Absco tables).
 *******************************************************************/
 
@@ -24,13 +24,12 @@ class AbsorberAbsco : virtual public Absorber,
                       public Observer<Temperature>,
                       public Observer<Altitude> {
 public:
-  AbsorberAbsco(
-      const std::vector<boost::shared_ptr<AbsorberVmr>> Vmr,
-      const boost::shared_ptr<Pressure>& Press,
-      const boost::shared_ptr<Temperature>& Temp,
-      const std::vector<boost::shared_ptr<Altitude>>& Alt,
-      const std::vector<boost::shared_ptr<GasAbsorption>>& Gas_absorption,
-      const boost::shared_ptr<Constant>& C, int Nsub = 10);
+  AbsorberAbsco(const std::vector<boost::shared_ptr<AbsorberVmr>> Vmr,
+                const boost::shared_ptr<Pressure>& Press,
+                const boost::shared_ptr<Temperature>& Temp,
+                const std::vector<boost::shared_ptr<Altitude>>& Alt,
+                const std::vector<boost::shared_ptr<Absco>>& Gas_absorption,
+                const boost::shared_ptr<Constant>& C, int Nsub = 10);
   // We use attach_notify to directly attach the various object that
   // AbsorberAbsco contains. This means we don't need to do anything with
   // changes to the StateVector in this class, it is already handled
@@ -120,7 +119,7 @@ public:
   absorber_vmr(const std::string& Gas_name) const override;
   const Pressure& pressure() const { return *press; }
 
-  boost::shared_ptr<GasAbsorption>
+  boost::shared_ptr<Absco>
   gas_absorption_ptr(const std::string& Gas_name) const;
 
   //----------------------------------------------------------------
@@ -174,7 +173,7 @@ private:
   boost::shared_ptr<Temperature> temp;
   std::vector<boost::shared_ptr<Altitude>> alt;
   std::vector<boost::shared_ptr<AbsorberVmr>> vmr;
-  std::vector<boost::shared_ptr<GasAbsorption>> gas_absorption;
+  std::vector<boost::shared_ptr<Absco>> gas_absorption;
 
   // Used for optical_depth_each_layer_direct_integrate. We don't use
   // this function when using AbsorberAbsco normally, but this is a

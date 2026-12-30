@@ -28,7 +28,7 @@ public:
   std::string print_to_string() const;
   std::string print_parent() const;
   virtual bool have_data(double wn) const = 0;
-  %python_attribute(number_broadener, virtual int);
+  %python_attribute_abstract(number_broadener, int);
   virtual std::string broadener_name(int Broadner_index) const = 0;
   virtual DoubleWithUnit absorption_cross_section(double Wn, 
      const DoubleWithUnit& Press, 

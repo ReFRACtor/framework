@@ -36,10 +36,7 @@ public:
   /// BRDF to pass to Rob Spurr RT code.
   //-----------------------------------------------------------------------
 
-  virtual SpurrBrdfType spurr_brdf_type() const
-  {
-    return SpurrBrdfType::UNKNOWN;
-  }
+  virtual SpurrBrdfType spurr_brdf_type() const = 0;
 
   //-----------------------------------------------------------------------
   /// Surface parmeters.

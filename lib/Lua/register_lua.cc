@@ -175,8 +175,8 @@ void RegisterLua::register_lua(lua_State* ls)
   REGISTER_LUA_LIST(AbsorberVmr);
   REGISTER_LUA_LIST(VectorAbsorberVmr);
   REGISTER_LUA_LIST(GasAbsorption);
-  REGISTER_LUA_LIST(VectorGasAbsorption);
   REGISTER_LUA_LIST(Absco);
+  REGISTER_LUA_LIST(VectorAbsco);
   REGISTER_LUA_LIST(RadiativeTransfer);
   REGISTER_LUA_LIST(SpectralBound);
   REGISTER_LUA_LIST(SpectralWindow);

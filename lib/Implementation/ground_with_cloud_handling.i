@@ -20,5 +20,6 @@ public:
   %python_attribute_with_set(do_cloud, bool);
   %python_attribute(ground_clear, boost::shared_ptr<Ground>);
   %python_attribute(ground_cloud, boost::shared_ptr<Ground>);
+  %python_attribute(spurr_brdf_type, SpurrBrdfType);
 };
 }

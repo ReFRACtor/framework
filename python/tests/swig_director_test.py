@@ -1559,16 +1559,13 @@ def test_radiance_all_overrides():
     assert "fm radiance_all" in CALLS
 
 
-# Origin: plan FT3(e), DR10. GasAbsorption keeps its trampoline but nothing in
-# C++ takes a plain one: AbsorberAbsco casts every entry to Absco.
+# Origin: plan FT3(e), DR10, DR17. GasAbsorption keeps its trampoline but nothing in
+# C++ takes a plain one: AbsorberAbsco takes Absco.
 def test_gas_absorption_rejected_by_absorber_absco():
     c = cfg()
     vmr = rf.AbsorberVmrLevel(c.pressure, np.full(c.pressure.number_level, 1e-6), "CO2")
-    ab = rf.AbsorberAbsco([vmr], c.pressure, c.temperature, [c.atmosphere.altitude_obj[0]], [PyGasAbsorption()], c.atmosphere.constant)
-    with pytest.raises(RuntimeError, match="requires Absco"):
-        ab.optical_depth_each_layer(13000.0, 0)
-    # the C++ asked the Python object how many broadeners it has before it refused
-    assert CALLS == ["_v_number_broadener"]
+    with pytest.raises(TypeError):
+        rf.AbsorberAbsco([vmr], c.pressure, c.temperature, [c.atmosphere.altitude_obj[0]], [PyGasAbsorption()], c.atmosphere.constant)
 
 
 # A Python override that returns something that isn't an array of the right

@@ -21,6 +21,15 @@ FP_IMPLEMENT(Absco);
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(Absco, GasAbsorption)
 REGISTER_LUA_END()
+
+// typedef to distinguish between copying and moving push_back
+typedef void(std::vector<boost::shared_ptr<Absco> >::*pbt1)(
+        const std::vector<boost::shared_ptr<Absco> >::value_type&);
+
+REGISTER_LUA_CLASS_NAME(std::vector<boost::shared_ptr<Absco> >, VectorAbsco)
+.def(luabind::constructor<>())
+.def("push_back", ((pbt1) &std::vector<boost::shared_ptr<Absco> >::push_back))
+REGISTER_LUA_END()
 // clang-format on
 #endif
 

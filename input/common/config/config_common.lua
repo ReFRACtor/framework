@@ -2766,7 +2766,7 @@ end
 
 function ConfigCommon.absorber_creator:create_parent_object(sub_object)
    local vmr = VectorAbsorberVmr()
-   local absco = VectorGasAbsorption()
+   local absco = VectorAbsco()
    local i, t
    for i,t in ipairs(sub_object) do
       vmr:push_back(t.vmr)

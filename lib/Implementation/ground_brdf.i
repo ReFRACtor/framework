@@ -63,6 +63,7 @@ public:
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
   virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
+  %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();
 };
 
@@ -76,6 +77,7 @@ public:
   static double kernel_value_at_params(const blitz::Array<double, 1>& params, double Sza, double Vza, double Azm);
   virtual double kernel_value(int Spec_index, double Sza, double Vza, double Azm);
   virtual const std::string breon_type() const;
+  %python_attribute(spurr_brdf_type, SpurrBrdfType);
   %pickle_serialization();
 };
 

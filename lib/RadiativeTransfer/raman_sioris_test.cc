@@ -166,7 +166,7 @@ BOOST_AUTO_TEST_CASE(effect)
   boost::shared_ptr<AbsorberAbsco> absorber(new AbsorberAbsco(
       std::vector<boost::shared_ptr<AbsorberVmr>>(), atm->pressure_ptr(),
       atm->temperature_ptr(), atm->altitude_ptr(),
-      std::vector<boost::shared_ptr<GasAbsorption>>(), constant));
+      std::vector<boost::shared_ptr<Absco>>(), constant));
 
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       absorber, atm->pressure_ptr(), atm->temperature_ptr(),
@@ -403,7 +403,7 @@ BOOST_AUTO_TEST_CASE(apply_raman_effect_temperature_size)
   boost::shared_ptr<AbsorberAbsco> absorber(new AbsorberAbsco(
       std::vector<boost::shared_ptr<AbsorberVmr>>(), atm->pressure_ptr(),
       atm->temperature_ptr(), atm->altitude_ptr(),
-      std::vector<boost::shared_ptr<GasAbsorption>>(), constant));
+      std::vector<boost::shared_ptr<Absco>>(), constant));
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       absorber, atm->pressure_ptr(), atm->temperature_ptr(),
       atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),

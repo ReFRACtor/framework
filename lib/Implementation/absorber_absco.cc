@@ -41,13 +41,13 @@ REGISTER_LUA_DERIVED_CLASS(AbsorberAbsco, Absorber)
 			  const boost::shared_ptr<Pressure>&,	   
 			  const boost::shared_ptr<Temperature>&,
 			  const std::vector<boost::shared_ptr<Altitude> >&,
-                          const std::vector<boost::shared_ptr<GasAbsorption> >&,
+                          const std::vector<boost::shared_ptr<Absco> >&,
                           const boost::shared_ptr<Constant>&>())
 .def(luabind::constructor<const std::vector<boost::shared_ptr<AbsorberVmr> >,
 			  const boost::shared_ptr<Pressure>&,	   
 			  const boost::shared_ptr<Temperature>&,
 			  const std::vector<boost::shared_ptr<Altitude> >&,
-			  const std::vector<boost::shared_ptr<GasAbsorption> >&,
+			  const std::vector<boost::shared_ptr<Absco> >&,
                           const boost::shared_ptr<Constant>&,
 			  int>())
 REGISTER_LUA_END()
@@ -458,11 +458,7 @@ void AbsorberAbsco::fill_tau_gas_cache() const
 
   absco_interp.resize(gas_absorption.size());
   for(std::size_t i = 0; i < absco_interp.size(); ++i) {
-    boost::shared_ptr<Absco> a =
-        boost::dynamic_pointer_cast<Absco>(gas_absorption[i]);
-    if(!a)
-      throw Exception(
-          "AbsorberAbsco requires Absco, not just any GasAbsorption object");
+    const boost::shared_ptr<Absco>& a = gas_absorption[i];
     absco_interp[i].reset(new AbscoInterpolator(
         a, psub, tsub_sparse, subset_broadener(broadener_vmr_sparse, *a)));
   }
@@ -706,7 +702,7 @@ AbsorberAbsco::AbsorberAbsco(
     const boost::shared_ptr<Pressure>& Press,
     const boost::shared_ptr<Temperature>& Temp,
     const std::vector<boost::shared_ptr<Altitude>>& Alt,
-    const std::vector<boost::shared_ptr<GasAbsorption>>& Gas_absorption,
+    const std::vector<boost::shared_ptr<Absco>>& Gas_absorption,
     const boost::shared_ptr<Constant>& C, int Nsub)
   : press(Press), temp(Temp), alt(Alt), vmr(Vmr),
     gas_absorption(Gas_absorption), c(C), nsub(Nsub), cache_tau_gas_stale(true)
@@ -718,6 +714,9 @@ AbsorberAbsco::AbsorberAbsco(
       << "   Gas_absorption size: " << Gas_absorption.size() << "\n";
     throw e;
   }
+  for(const auto& ga : gas_absorption)
+    if(!ga)
+      throw Exception("AbsorberAbsco needs an Absco for each gas, got none");
   if(nsub < 2) {
     Exception e;
     e << "Nsub, the number of sublayers in a layer, needs to be at least 2, "
@@ -741,12 +740,12 @@ AbsorberAbsco::AbsorberAbsco(
       o2_index = i;
   }
   // Right now, we only support H2O, O2 as a broadener.
-  for(boost::shared_ptr<GasAbsorption>& ga : gas_absorption) {
+  for(boost::shared_ptr<Absco>& ga : gas_absorption) {
     for(int i = 0; i < ga->number_broadener(); ++i)
       if(ga->broadener_name(i) != "h2o" && ga->broadener_name(i) != "o2") {
         Exception e;
         e << "Right now, we only support H2O and O2 as a broadener. "
-          << "The GasAbsorption has a broadener of \"" << ga->broadener_name(i)
+          << "The Absco table has a broadener of \"" << ga->broadener_name(i)
           << "\" for index " << i;
         throw e;
       }
@@ -1079,10 +1078,10 @@ AbsorberAbsco::absorber_vmr(const std::string& Gas_name) const
 }
 
 //----------------------------------------------------------------
-/// Return GasAbsorption as a pointer.
+/// The table of a gas.
 //----------------------------------------------------------------
 
-boost::shared_ptr<GasAbsorption>
+boost::shared_ptr<Absco>
 AbsorberAbsco::gas_absorption_ptr(const std::string& Gas_name) const
 {
   int i = gas_index(Gas_name);

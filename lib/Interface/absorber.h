@@ -46,13 +46,7 @@ public:
   /// Number of species.
   //-----------------------------------------------------------------------
 
-  virtual int number_species() const
-  {
-    // Not sure of what the issue is, but SWIG 2.0.9 isn't happy with this
-    // being a pure virtual. Just return a default value, this function gets
-    // overridden by any "real" class derived from Absorber.
-    return 0;
-  }
+  virtual int number_species() const = 0;
 
   //-----------------------------------------------------------------------
   /// Name of gases, in the order that optical_depth_each_layer returns
