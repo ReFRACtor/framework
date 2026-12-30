@@ -3668,3 +3668,7 @@ compare them in turn. Whether the option stays is with the maintainer.
 * The comparison files of Phase FD in `../framework-build/fd1` are deleted (approved 2026-12-30).
 * **Coverage** at Phase FD's end (C++ tests alone, hand-written): **94.6%** of 26,699 lines, 93.0% at F1's end. `coverage.sh` had counted the objects
   of the sources FD deleted (89.9% with them) and stopped on merging an older Python result: it now deletes both. The Python part wasn't measured again.
+* **From geocal's session (2026-12-30), for F2's review:** the golden archive tests can pass with Boost 1.92 and 1.93 both if the comparison blanks only the
+  archive header's library version (20 or 21), as cxx-python-skeleton's `lib/archive_test_support.h` does (`same_archive`, its commit `ad711f9`, not pushed).
+  Here it would serve `golden_archive_test.cc` (`fresh_write`, `rewrite`, the fixtures) and `swig_shelve_test.py`. Not done; the `newest` canary fails until then.
+  Also: pixi refuses an environment reached by another path than the one it was made through (matters only if `framework-build` moves).
