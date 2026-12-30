@@ -52,6 +52,8 @@ void ChisqConvergence::convergence_check(const FitStatistic& fit_stat_last,
   if(fit_stat.number_iteration >= max_iteration_) {
     convergence_failed = true;
     fit_stat.outcome = FitStatistic::EXCEED_MAX_ITERATION;
+    // The caller goes back from this point if it is a worse one
+    step_diverged = (chisq >= chisqlast);
   } else if(chisq >= chisqlast) {
     step_diverged = true;
     gamma = (1 + gamma) * boostf_ - 1;

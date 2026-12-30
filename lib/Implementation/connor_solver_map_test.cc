@@ -3,6 +3,7 @@
 #include <limits>
 #include "fe_disable_exception.h"
 #include "chisq_convergence.h"
+#include "connor_convergence.h"
 #include "closed_loop_fixture.h"
 #include "max_a_posteriori_standard.h"
 #include "serialized_configuration_fixture.h"
@@ -140,6 +141,8 @@ BOOST_AUTO_TEST_CASE(model_not_finite)
       Array<double, 1> x(nlls->parameters());
       for(int i = 0; i < x.rows(); ++i)
         BOOST_CHECK(std::isfinite(x(i)));
+      // Origin: FD (bug 316)
+      BOOST_CHECK(all(x == cs.accepted_points().back()));
     }
 }
 
@@ -262,6 +265,34 @@ BOOST_AUTO_TEST_CASE(accepted_points)
   BOOST_CHECK_EQUAL(x.back()(0), nlls->parameters()(0));
   for(std::size_t i = 1; i < cost.size(); ++i)
     BOOST_CHECK_LE(cost[i], cost[i - 1] * (1 + 1e-10));
+}
+
+// Origin: FD (bug 316). The solver gives up at a step that diverged, for the
+// number of those or for the number of iterations: the problem stayed at the
+// point it had refused.
+BOOST_AUTO_TEST_CASE(gives_up_at_the_last_good_point)
+{
+  const std::vector<boost::shared_ptr<ConvergenceCheck>> check = {
+      boost::make_shared<ConnorConvergence>(boost::shared_ptr<ForwardModel>(),
+                                            1e-4, 50, 1, 1.4),
+      boost::make_shared<ChisqConvergence>(1e-4, 0.1, 10, 0.01, 2)};
+  const std::vector<int> outcome = {FitStatistic::EXCEED_MAX_DIVERGENT,
+                                    FitStatistic::EXCEED_MAX_ITERATION};
+  for(std::size_t i = 0; i < check.size(); ++i) {
+    boost::shared_ptr<NLLSMaxAPosteriori> nlls = atan_problem();
+    ConnorSolverMAP cs(nlls, check[i], 1);
+    cs.solve();
+    const FitStatistic f = cs.fit_statistic();
+    BOOST_CHECK_EQUAL(cs.status_str(), std::string("CONTINUE"));
+    BOOST_CHECK_EQUAL(static_cast<int>(f.outcome), outcome[i]);
+    BOOST_CHECK(!f.fit_succeeded);
+    // No step was kept
+    BOOST_CHECK_EQUAL(cs.num_accepted_steps(), 0);
+    BOOST_CHECK_CLOSE(nlls->parameters()(0), 2.0, 1e-10);
+    BOOST_CHECK_CLOSE(nlls->cost(), cs.cost_at_accepted_points().back(), 1e-10);
+    BOOST_CHECK_CLOSE((f.chisq_measured + f.chisq_apriori) / 2, nlls->cost(),
+                      1e-8);
+  }
 }
 
 // A solver from an archive has the problem but no pointer to its

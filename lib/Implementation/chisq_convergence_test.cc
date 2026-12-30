@@ -43,7 +43,9 @@ BOOST_AUTO_TEST_CASE(basic)
                          step_diverged);
   BOOST_CHECK_EQUAL(has_converged, false);
   BOOST_CHECK_EQUAL(convergence_failed, true);
-  BOOST_CHECK_EQUAL(step_diverged, false);
+  // The last step made it worse (1.0 after 0.1), and the solver has to know
+  // that to go back to the point before (bug 316)
+  BOOST_CHECK_EQUAL(step_diverged, true);
   BOOST_CHECK_CLOSE(1.0 + gamma, 1.0, 1e-8);
   fs2.chisq_measured = 1e-8;
   fs2.number_iteration = 2;

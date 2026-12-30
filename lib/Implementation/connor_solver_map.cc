@@ -94,6 +94,11 @@ void ConnorSolverMAP::solve()
   fstat = fstat_new;
 
   ModelState m_state_last;
+  // Back to the last point that was kept
+  auto go_back = [&]() {
+    scaled_p->parameters(scaled_p->scale_parameters(m_state_last.parameters()));
+    map->set(m_state_last);
+  };
 
   record_point();
 
@@ -117,6 +122,15 @@ void ConnorSolverMAP::solve()
       record_point();
     if(convergence_failed) { // Return failure to converge if check
                              // tells us to.
+      if(step_diverged) {
+        // Leave the problem, the state vector and the fit statistic at the
+        // last good point, and not at the one that was refused
+        go_back();
+        fstat_last.outcome = fstat.outcome;
+        fstat_last.number_iteration = fstat.number_iteration;
+        fstat_last.number_divergent = fstat.number_divergent;
+        fstat = fstat_last;
+      }
       fstat.fit_succeeded = false;
       stat = CONTINUE; // IterativeSolver status
       return;          // false;
@@ -124,9 +138,7 @@ void ConnorSolverMAP::solve()
     if(step_diverged) {
       // Redo last step, but with new gamma calculated by
       // convergence_test
-      scaled_p->parameters(
-          scaled_p->scale_parameters(m_state_last.parameters()));
-      map->set(m_state_last);
+      go_back();
       do_inversion();
       fstat.number_iteration -= 1;
       fstat.number_divergent += 1;
@@ -138,8 +150,10 @@ void ConnorSolverMAP::solve()
 
     scaled_p->parameters(
         scaled_p->scale_parameters(Array<double, 1>(map->parameters() + dx)));
-    if(!problem_is_finite())
+    if(!problem_is_finite()) {
+      go_back();
       return; // stat is ERROR
+    }
   }
   // The point after the last step, which the convergence check found small
   // enough to stop

@@ -354,6 +354,8 @@ from the plan's table when the bindings change.
   aerosol once, not twice.
 * Two `AutoDerivative` whose gradients have different sizes raise an exception when combined. A Release build gave a wrong result,
   with values from outside of the shorter gradient.
+* `ConnorSolverMAP` leaves the problem, the state vector and the fit statistic at the last good point when it gives up after too many
+  diverging steps, or when the model gives a value that isn't finite. They stayed at the point that was refused.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.
