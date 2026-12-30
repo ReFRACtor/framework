@@ -3,7 +3,6 @@
 #include "array_ad_with_unit.h"
 #include "array_with_unit.h"
 #include "null_deleter.h"
-#include <boost/any.hpp>
 #include <vector>
 
 namespace FullPhysics {

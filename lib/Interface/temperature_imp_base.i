@@ -17,7 +17,7 @@ namespace FullPhysics {
 class TemperatureImpBaseCache : public CacheInvalidatedObserver {
 public:
   TemperatureImpBaseCache();
-  boost::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
+  std::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
   %pickle_serialization();
 };
 

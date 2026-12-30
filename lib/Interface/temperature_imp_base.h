@@ -2,7 +2,7 @@
 #include "temperature.h"
 #include "sub_state_vector_array.h"
 #include "calculation_cache.h"
-#include <boost/function.hpp>
+#include <functional>
 
 namespace FullPhysics {
 class TemperatureImpBase;
@@ -16,7 +16,7 @@ public:
   /// when calc_temperature_grid() is called. This should map pressure
   /// in Pascal to Temperature in Kelvin.
   //-----------------------------------------------------------------------
-  boost::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
+  std::function<AutoDerivative<double>(AutoDerivative<double>)> tgrid;
 private:
   FP_SERIALIZABLE();
 };

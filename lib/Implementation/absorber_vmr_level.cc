@@ -1,4 +1,3 @@
-#include <boost/bind/bind.hpp>
 
 #include "absorber_vmr_level.h"
 #include "ostream_pad.h"
@@ -7,7 +6,6 @@
 
 using namespace FullPhysics;
 using namespace blitz;
-using namespace boost::placeholders;
 
 template<class Archive>
 void AbsorberVmrLevel::serialize(Archive& ar,
@@ -121,11 +119,11 @@ void AbsorberVmrLevel::calc_vmr() const
      Pressure::PREFER_INCREASING_PRESSURE) {
     boost::shared_ptr<lin_type> lin(
         new lin_type(plist.begin(), plist.end(), vmrlist.begin()));
-    vmr = boost::bind(&lin_type::operator(), lin, _1);
+    vmr = [lin](const AutoDerivative<double>& X) { return (*lin)(X); };
   } else {
     boost::shared_ptr<lin_type> lin(
         new lin_type(plist.rbegin(), plist.rend(), vmrlist.rbegin()));
-    vmr = boost::bind(&lin_type::operator(), lin, _1);
+    vmr = [lin](const AutoDerivative<double>& X) { return (*lin)(X); };
   }
 }
 

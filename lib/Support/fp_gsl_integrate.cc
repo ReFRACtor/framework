@@ -30,7 +30,7 @@ GslIntegrate::~GslIntegrate()
 /// or eps_rel to 0 if you want to skip that test.
 //-----------------------------------------------------------------------
 
-double GslIntegrate::integrate(const boost::function<double(double)>& F,
+double GslIntegrate::integrate(const std::function<double(double)>& F,
                                double xmin, double xmax, double eps_abs,
                                double eps_rel, int key) const
 {
@@ -49,7 +49,7 @@ double GslIntegrate::integrate(const boost::function<double(double)>& F,
 /// points outside of the range, and sort the data before using.
 //-----------------------------------------------------------------------
 
-double GslIntegrate::integrate(const boost::function<double(double)>& F,
+double GslIntegrate::integrate(const std::function<double(double)>& F,
                                double xmin, double xmax,
                                const std::vector<double>& breakpoints,
                                double eps_abs, double eps_rel, int key) const
@@ -66,8 +66,8 @@ double GslIntegrate::integrate(const boost::function<double(double)>& F,
 
 double gsl_integrate_integrand_wrapper(double x, void* params)
 {
-  const boost::function<double(double)>* f =
-      static_cast<const boost::function<double(double)>*>(params);
+  const std::function<double(double)>* f =
+      static_cast<const std::function<double(double)>*>(params);
   return (*f)(x);
 }
 
@@ -83,7 +83,7 @@ double gsl_integrate_integrand_wrapper(double x, void* params)
 /// or eps_rel to 0 if you want to skip that test.
 //-----------------------------------------------------------------------
 
-void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
+void GslIntegrate::integrate_err_est(const std::function<double(double)>& F,
                                      double xmin, double xmax, double& Res,
                                      double& Error_est, double eps_abs,
                                      double eps_rel,
@@ -91,7 +91,7 @@ void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
 {
   gsl_function gf;
   gf.function = &gsl_integrate_integrand_wrapper;
-  gf.params = const_cast<boost::function<double(double)>*>(&F);
+  gf.params = const_cast<std::function<double(double)>*>(&F);
   int status = gsl_integration_qags(&gf, xmin, xmax, eps_abs, eps_rel,
                                     static_cast<std::size_t>(max_ninterval), w,
                                     &Res, &Error_est);
@@ -108,7 +108,7 @@ void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
 /// points outside of the range, and sort the data before using.
 //-----------------------------------------------------------------------
 
-void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
+void GslIntegrate::integrate_err_est(const std::function<double(double)>& F,
                                      double xmin, double xmax,
                                      const std::vector<double>& breakpoints,
                                      double& Res, double& Error_est,
@@ -117,7 +117,7 @@ void GslIntegrate::integrate_err_est(const boost::function<double(double)>& F,
 {
   gsl_function gf;
   gf.function = &gsl_integrate_integrand_wrapper;
-  gf.params = const_cast<boost::function<double(double)>*>(&F);
+  gf.params = const_cast<std::function<double(double)>*>(&F);
   std::vector<double> bp;
   bp.push_back(xmin);
   for(double x : breakpoints)

@@ -2,7 +2,7 @@
 #include "absorber_vmr.h"
 #include "sub_state_vector_array.h"
 #include "state_mapping_linear.h"
-#include <boost/function.hpp>
+#include <functional>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -36,7 +36,7 @@ protected:
   /// The cached volumn mixing ration. This should be filled in by
   /// derived classes when calc_vmr() is called.
   //-----------------------------------------------------------------------
-  mutable boost::function<AutoDerivative<double>(AutoDerivative<double>)> vmr;
+  mutable std::function<AutoDerivative<double>(AutoDerivative<double>)> vmr;
 
   //-----------------------------------------------------------------------
   /// Derived classes should provide a function to fill in vmr when this is

@@ -1,5 +1,5 @@
 #pragma once
-#include <boost/function.hpp>
+#include <functional>
 #include <boost/utility.hpp>
 #include <gsl/gsl_integration.h>
 #include <vector>
@@ -17,20 +17,20 @@ public:
   virtual ~GslIntegrate();
   GslIntegrate(const GslIntegrate&) = delete;
   GslIntegrate& operator=(const GslIntegrate&) = delete;
-  void integrate_err_est(const boost::function<double(double)>& F, double xmin,
+  void integrate_err_est(const std::function<double(double)>& F, double xmin,
                          double xmax, double& Res, double& Error_est,
                          double eps_abs = 0.0, double eps_rel = 1e-8,
                          int key = GSL_INTEG_GAUSS15) const;
-  void integrate_err_est(const boost::function<double(double)>& F, double xmin,
+  void integrate_err_est(const std::function<double(double)>& F, double xmin,
                          double xmax, const std::vector<double>& breakpoints,
                          double& Res, double& Error_est, double eps_abs = 0.0,
                          double eps_rel = 1e-8,
                          int key = GSL_INTEG_GAUSS15) const;
 
-  double integrate(const boost::function<double(double)>& F, double xmin,
+  double integrate(const std::function<double(double)>& F, double xmin,
                    double xmax, double eps_abs = 0.0, double eps_rel = 1e-8,
                    int key = GSL_INTEG_GAUSS15) const;
-  double integrate(const boost::function<double(double)>& F, double xmin,
+  double integrate(const std::function<double(double)>& F, double xmin,
                    double xmax, const std::vector<double>& breakpoints,
                    double eps_abs = 0.0, double eps_rel = 1e-8,
                    int key = GSL_INTEG_GAUSS15) const;

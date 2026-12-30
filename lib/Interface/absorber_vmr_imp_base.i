@@ -49,7 +49,7 @@ public:
   %pickle_serialization();
 protected:
   mutable bool cache_stale;
-  mutable boost::function<AutoDerivative<double>(AutoDerivative<double>)> vmr;
+  mutable std::function<AutoDerivative<double>(AutoDerivative<double>)> vmr;
   virtual void calc_vmr() const = 0;
   AbsorberVmrImpBase();
   void init

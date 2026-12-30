@@ -3,11 +3,8 @@
 #include "linear_interpolate.h"
 #include "fp_serialize_support.h"
 
-#include <boost/bind/bind.hpp>
-
 using namespace FullPhysics;
 using namespace blitz;
-using namespace boost::placeholders;
 
 template<class Archive>
 void TemperatureLevel::serialize(Archive& ar,
@@ -64,11 +61,11 @@ void TemperatureLevel::calc_temperature_grid() const
   if(plist[1].value() > plist[0].value()) {
     boost::shared_ptr<lin_type> lin(
         new lin_type(plist.begin(), plist.end(), tlist.begin()));
-    cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
+    cache.tgrid = [lin](const AutoDerivative<double>& X) { return (*lin)(X); };
   } else {
     boost::shared_ptr<lin_type> lin(
         new lin_type(plist.rbegin(), plist.rend(), tlist.rbegin()));
-    cache.tgrid = boost::bind(&lin_type::operator(), lin, _1);
+    cache.tgrid = [lin](const AutoDerivative<double>& X) { return (*lin)(X); };
   }
 }
 

@@ -2,12 +2,10 @@
 #include "printable.h"
 #include "fp_exception.h"
 #include <type_traits>
-#include <boost/function.hpp>
+#include <functional>
+#include <boost/any.hpp>
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
-#include <boost/bind/bind.hpp>
-#include <boost/lambda/lambda.hpp>
-#include <boost/any.hpp>
 #include <map>
 #include <string>
 #include <stdint.h>
@@ -18,7 +16,7 @@ namespace FullPhysics {
 /// @cond
 template<class T> class LevelPad {
 public:
-  LevelPad(const boost::function<blitz::Array<T, 1>()>& F, T Fill, int Fullsize)
+  LevelPad(const std::function<blitz::Array<T, 1>()>& F, T Fill, int Fullsize)
     : f(F), fill(Fill), fullsize(Fullsize)
   {
   }
@@ -38,15 +36,14 @@ public:
     return res;
   }
 private:
-  boost::function<blitz::Array<T, 1>()> f;
+  std::function<blitz::Array<T, 1>()> f;
   T fill;
   int fullsize;
 };
 
 template<class T> class LevelPad2 {
 public:
-  LevelPad2(const boost::function<blitz::Array<T, 2>()>& F, T Fill,
-            int Fullsize)
+  LevelPad2(const std::function<blitz::Array<T, 2>()>& F, T Fill, int Fullsize)
     : f(F), fill(Fill), fullsize(Fullsize)
   {
   }
@@ -66,7 +63,7 @@ public:
     return res;
   }
 private:
-  boost::function<blitz::Array<T, 2>()> f;
+  std::function<blitz::Array<T, 2>()> f;
   T fill;
   int fullsize;
 };
@@ -91,7 +88,7 @@ private:
   an object supplied as a boost::shared_ptr<T>. The functions 
   "register_data_source" have been overloaded to handle these common
   cases, most of the time these are the only functions you need. If 
-  you want to specify this with a more general boost::function, you 
+  you want to specify this with a more general std::function, you 
   can do so also.
 
   The derived class need to supply various write_xxx functions to act
@@ -154,7 +151,9 @@ public:
                             blitz::Array<T, D> (S::*Pmf)() const,
                             const boost::shared_ptr<S>& Src)
   {
-    boost::function<blitz::Array<T, D>()> f = boost::bind(Pmf, Src);
+    std::function<blitz::Array<T, D>()> f = [Pmf, Src]() {
+      return (*Src.*Pmf)();
+    };
     register_data_source(Dataset_name, f);
   }
 
@@ -171,8 +170,10 @@ public:
                                 const boost::shared_ptr<S>& Src, int Full_size,
                                 T Fill_value)
   {
-    boost::function<blitz::Array<T, 1>()> f = boost::bind(Pmf, Src);
-    boost::function<blitz::Array<T, 1>()> f2 =
+    std::function<blitz::Array<T, 1>()> f = [Pmf, Src]() {
+      return (*Src.*Pmf)();
+    };
+    std::function<blitz::Array<T, 1>()> f2 =
         LevelPad<T>(f, Fill_value, Full_size);
     register_data_source(Dataset_name, f2);
   }
@@ -183,8 +184,10 @@ public:
                                 const boost::shared_ptr<S>& Src, int Full_size,
                                 T Fill_value)
   {
-    boost::function<blitz::Array<T, 2>()> f = boost::bind(Pmf, Src);
-    boost::function<blitz::Array<T, 2>()> f2 =
+    std::function<blitz::Array<T, 2>()> f = [Pmf, Src]() {
+      return (*Src.*Pmf)();
+    };
+    std::function<blitz::Array<T, 2>()> f2 =
         LevelPad2<T>(f, Fill_value, Full_size);
     register_data_source(Dataset_name, f2);
   }
@@ -200,7 +203,7 @@ public:
                             T (S::*Pmf)() const,
                             const boost::shared_ptr<S>& Src)
   {
-    boost::function<T()> f = boost::bind(Pmf, Src);
+    std::function<T()> f = [Pmf, Src]() { return (*Src.*Pmf)(); };
     register_data_source(Dataset_name, f);
   }
 
@@ -212,8 +215,7 @@ public:
   void register_data_source(const std::string& Dataset_name,
                             const blitz::Array<T, D>& Val)
   {
-    boost::function<blitz::Array<T, D>()> f =
-        boost::lambda::constant(Val.copy());
+    std::function<blitz::Array<T, D>()> f = [v = Val.copy()]() { return v; };
     register_data_source(Dataset_name, f);
   }
 
@@ -224,7 +226,7 @@ public:
   template<class T>
   void register_data_source(const std::string& Dataset_name, const T& Val)
   {
-    boost::function<T()> f = boost::lambda::constant(Val);
+    std::function<T()> f = [Val]() { return Val; };
     register_data_source(Dataset_name, f);
   }
 
@@ -233,10 +235,9 @@ public:
   //-----------------------------------------------------------------------
 
   template<class T>
-  void register_data_source(const std::string& Dataset_name,
-                            boost::function<T> f)
+  void register_data_source(const std::string& Dataset_name, std::function<T> f)
   {
-    static_assert(is_supported_type<typename boost::function<T>::result_type>(),
+    static_assert(is_supported_type<typename std::function<T>::result_type>(),
                   "Output has no write_data for this type");
     func[Dataset_name] = f;
   }

@@ -3,7 +3,6 @@
 #include "ifstream_cs.h"
 #include "bin_map.h"
 #include "ostream_pad.h"
-#include <boost/bind/bind.hpp>
 
 #include "atmosphere_standard.h"
 #include "optical_properties_lsi.h"
@@ -405,9 +404,8 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Sensor_index,
     cnt.emplace_back(odb.begin(), odb.end(), 0);
     log_opd_sum.emplace_back(odb.begin(), odb.end(),
                              AutoDerivative<double>(0.0));
-    atm_sum.emplace_back(
-        odb.begin(), odb.end(),
-        boost::bind(&ArrayAd<double, 2>::copy, &init_atm_sum_value));
+    atm_sum.emplace_back(odb.begin(), odb.end(),
+                         [&]() { return init_atm_sum_value.copy(); });
   }
 
   gas_opd.resize(wn.rows(), num_sv_var);

@@ -8,11 +8,9 @@
 #include "absco.h"
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/lexical_cast.hpp>
-#include <boost/bind/bind.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
-using namespace boost::placeholders;
 
 inline double sqr(double x)
 {
@@ -140,9 +138,9 @@ double AbsorberAbsco::optical_depth_each_layer_direct_integrate(
   range_check(Layer_index, 0, press->number_layer());
   if(!gas_absorption[static_cast<std::size_t>(Species_index)]->have_data(wn))
     return 0.0;
-  boost::function<double(double)> f;
-  f = boost::bind(&AbsorberAbsco::integrand, this, wn, _1, Sensor_index,
-                  Species_index);
+  auto f = [&](double P) {
+    return integrand(wn, P, Sensor_index, Species_index);
+  };
   ArrayAdWithUnit<double, 1> press_grid(
       press->pressure_grid().convert(units::Pa));
   std::vector<double> bp;
