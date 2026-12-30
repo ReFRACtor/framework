@@ -3635,3 +3635,11 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **F2, "Before starting", counted today** in `lib/`, `bindings/`, the test driver and CMake (lines, includes and comments among them): `lexical_cast` 26,
   `boost::bind` 21, `boost::function` 39, `filesystem` 75 (some already `std::`), `posix_time`/`gregorian` 29, timers 26, `noncopyable` 15, `any` 11,
   `spirit`/`phoenix` 6 (`unit.cc`), `lambda` 3 (`output.h`), `geometry` 4 (`level_1b_info.cc`), `units` 1 (`unit.h`), `M_PI` 9.
+* **Drafts of F2's steps** (scratch worktree `../framework-build/fd0_framework`, on `84f22b77`; they come here one library at a time when the
+  configurations have ended). Hand-written replacements, for review pass 2's reading list, and how each was compared with Boost's: the unit parser
+  (`unit.cc`; 457,000 strings, same units bit for bit and same messages); the spherical distance (`level_1b_info.cc`; 2 million pairs, 8e-15 relative);
+  `Time` (`fp_time.cc`; 1 million times, conversions, day and year fractions and text identical; 600,000 strings, never a different time and nothing
+  new accepted); `ProgressDisplay` (60,000 displays, same text); `TemporaryFile` (`mkstemp`); `string_util.h`; number parsing in `log_timing.cc`.
+* **Ruling (maintainer 2026-12-30), `Time.parse_time`:** what Boost's parser misread silently (a time zone offset, a negative hour, an hour, minute or
+  second out of range), month names and separators other than `-`, `/` and `:` are refused with an error that shows the string. Kept: a blank for the
+  `T`, no `Z`, text after the `Z` ignored, single digits, no minutes or seconds, `/` in the date, `24:00:00`, second 60.
