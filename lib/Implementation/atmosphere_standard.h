@@ -44,7 +44,6 @@ class AtmosphereStandard : public RtAtmosphere,
                            public Observer<Absorber>,
                            public CacheInvalidatedObserver {
 public:
-  // Supply all atmospheric consituent classes
   AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
                      const boost::shared_ptr<Pressure>& pressurev,
                      const boost::shared_ptr<Temperature>& temperaturev,
@@ -53,57 +52,6 @@ public:
                      const boost::shared_ptr<RelativeHumidity>& rhv,
                      const boost::shared_ptr<Ground>& groundv,
                      const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                     const std::vector<boost::shared_ptr<Altitude>>& altv,
-                     const boost::shared_ptr<Constant>& C);
-
-  // No surface temperature
-  AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                     const boost::shared_ptr<Pressure>& pressurev,
-                     const boost::shared_ptr<Temperature>& temperaturev,
-                     const boost::shared_ptr<Rayleigh>& rayleighv,
-                     const boost::shared_ptr<Aerosol>& aerosolv,
-                     const boost::shared_ptr<RelativeHumidity>& rhv,
-                     const boost::shared_ptr<Ground>& groundv,
-                     const std::vector<boost::shared_ptr<Altitude>>& altv,
-                     const boost::shared_ptr<Constant>& C);
-
-  // No ground, no surface temperature
-  AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                     const boost::shared_ptr<Pressure>& pressurev,
-                     const boost::shared_ptr<Temperature>& temperaturev,
-                     const boost::shared_ptr<Rayleigh>& rayleighv,
-                     const boost::shared_ptr<Aerosol>& aerosolv,
-                     const boost::shared_ptr<RelativeHumidity>& rhv,
-                     const std::vector<boost::shared_ptr<Altitude>>& altv,
-                     const boost::shared_ptr<Constant>& C);
-
-  // No aerosol
-  AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                     const boost::shared_ptr<Pressure>& pressurev,
-                     const boost::shared_ptr<Temperature>& temperaturev,
-                     const boost::shared_ptr<Rayleigh>& rayleighv,
-                     const boost::shared_ptr<RelativeHumidity>& rhv,
-                     const boost::shared_ptr<Ground>& groundv,
-                     const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                     const std::vector<boost::shared_ptr<Altitude>>& altv,
-                     const boost::shared_ptr<Constant>& C);
-
-  // No aerosol, no surface temperature
-  AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                     const boost::shared_ptr<Pressure>& pressurev,
-                     const boost::shared_ptr<Temperature>& temperaturev,
-                     const boost::shared_ptr<Rayleigh>& rayleighv,
-                     const boost::shared_ptr<RelativeHumidity>& rhv,
-                     const boost::shared_ptr<Ground>& groundv,
-                     const std::vector<boost::shared_ptr<Altitude>>& altv,
-                     const boost::shared_ptr<Constant>& C);
-
-  // No ground, aerosol or surface temperature
-  AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                     const boost::shared_ptr<Pressure>& pressurev,
-                     const boost::shared_ptr<Temperature>& temperaturev,
-                     const boost::shared_ptr<Rayleigh>& rayleighv,
-                     const boost::shared_ptr<RelativeHumidity>& Rh,
                      const std::vector<boost::shared_ptr<Altitude>>& altv,
                      const boost::shared_ptr<Constant>& C);
 

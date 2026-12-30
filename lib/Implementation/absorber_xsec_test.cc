@@ -293,7 +293,8 @@ XSecSystem xsec_system(bool Increasing)
   auto rayleigh = boost::make_shared<RayleighBodhaine>(r.pcloud, alts, c);
   auto rh = boost::make_shared<RelativeHumidity>(absorber, r.t, r.pcloud);
   r.atm = boost::make_shared<AtmosphereStandard>(absorber, r.pcloud, r.t,
-                                                 rayleigh, rh, alts, c);
+                                                 rayleigh, nullptr, rh, nullptr,
+                                                 nullptr, alts, c);
   r.sv = boost::make_shared<StateVector>();
   r.sv->add_observer(*r.v);
   r.sv->add_observer(*r.t);
@@ -365,8 +366,8 @@ BOOST_AUTO_TEST_CASE(tells_what_depends_on_it)
     // new system: the profiles on levels keep their old levels, bug 30.)
     s.atm = boost::make_shared<AtmosphereStandard>(
         s.atm->absorber_ptr(), s.atm->pressure_ptr(), s.atm->temperature_ptr(),
-        s.atm->rayleigh_ptr(), s.atm->relative_humidity_ptr(),
-        s.atm->altitude_ptr(), s.atm->constant_ptr());
+        s.atm->rayleigh_ptr(), nullptr, s.atm->relative_humidity_ptr(), nullptr,
+        nullptr, s.atm->altitude_ptr(), s.atm->constant_ptr());
     BOOST_CHECK_MATRIX_CLOSE_TOL(after, xsec_optical_depth(s), 1e-12);
   }
 }

@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
   boost::shared_ptr<RtAtmosphere> atm_no_aerosol(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), nullptr, c->relative_humidity_ptr(), c->ground(),
-      c->altitude_ptr(), c->constant_ptr()));
+      nullptr, c->altitude_ptr(), c->constant_ptr()));
 
   compare_lidort_fo(atm_no_aerosol, stokes_coefs, config_state_vector, sza, zen,
                     azm, wn_arr, 2, true, do_debug_output);

@@ -806,8 +806,8 @@ void FullPhysics::add_serialize_instances_implementation(
         std::vector<boost::shared_ptr<Absco>>(), c);
     auto atm_r = boost::make_shared<AtmosphereStandard>(
         absorber, atm->pressure_ptr(), atm->temperature_ptr(),
-        atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
-        atm->altitude_ptr(), c);
+        atm->rayleigh_ptr(), nullptr, atm->relative_humidity_ptr(),
+        atm->ground(), nullptr, atm->altitude_ptr(), c);
     Array<double, 1> g(30);
     for(int i = 0; i < 30; ++i)
       g(i) = 740 + i;

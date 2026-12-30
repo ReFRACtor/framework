@@ -170,8 +170,8 @@ BOOST_AUTO_TEST_CASE(effect)
 
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       absorber, atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
-      atm->altitude_ptr(), constant));
+      atm->rayleigh_ptr(), nullptr, atm->relative_humidity_ptr(), atm->ground(),
+      nullptr, atm->altitude_ptr(), constant));
   auto g = boost::dynamic_pointer_cast<GroundLambertian>(atm->ground());
   // Set albedo to 1.0, to match expected test results.
   g->sub_state_vector_values()(0) = 1.0;
@@ -406,8 +406,8 @@ BOOST_AUTO_TEST_CASE(apply_raman_effect_temperature_size)
       std::vector<boost::shared_ptr<Absco>>(), constant));
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       absorber, atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
-      atm->altitude_ptr(), constant));
+      atm->rayleigh_ptr(), nullptr, atm->relative_humidity_ptr(), atm->ground(),
+      nullptr, atm->altitude_ptr(), constant));
   Array<double, 1> grid_vals(30);
   for(int i = 0; i < grid_vals.rows(); ++i)
     grid_vals(i) = 740 + i;

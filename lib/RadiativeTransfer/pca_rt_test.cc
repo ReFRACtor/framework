@@ -147,7 +147,7 @@ BOOST_AUTO_TEST_CASE(no_aerosol)
   boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), nullptr, c->relative_humidity_ptr(), c->ground(),
-      c->altitude_ptr(), c->constant_ptr()));
+      nullptr, c->altitude_ptr(), c->constant_ptr()));
 
   test_pca_rt(atm_no_aerosol, highres_grid(0));
 }

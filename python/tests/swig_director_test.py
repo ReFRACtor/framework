@@ -1084,7 +1084,7 @@ def _absorber():
     table = rf.XSecTableSimple(sst.awu1([1.0, 2.0], "cm^-1"), rf.ArrayWithUnit_double_2(np.ones((2, 2)), "cm^2"), 1.0)
     ab = PyAbsorber(vmr, c.pressure, c.temperature, a.altitude_obj[0], table)
     atm = rf.AtmosphereStandard(ab, c.pressure, c.temperature, a.rayleigh, a.aerosol, a.relative_humidity, a.ground,
-                                [a.altitude_obj[0]], a.constant)
+                                None, [a.altitude_obj[0]], a.constant)
     return Case(ab, atm, lambda: atm.optical_depth_wrt_rt(1.5, 0), {"optical_depth_each_layer"}, "optical_depth_each_layer")
 
 

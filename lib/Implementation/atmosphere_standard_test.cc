@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), aerosol_null, c->relative_humidity_ptr(), c->ground(),
-      c->altitude_ptr(), atm->constant_ptr()));
+      nullptr, c->altitude_ptr(), atm->constant_ptr()));
 
   // Create an aerosol object with no aerosols defined
   auto c2 = detached_copy(atm, statev);
@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(rayleigh_atmosphere)
   boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
       c2->absorber_ptr(), c2->pressure_ptr(), c2->temperature_ptr(),
       c2->rayleigh_ptr(), no_aerosol, c2->relative_humidity_ptr(), c2->ground(),
-      c2->altitude_ptr(), atm->constant_ptr()));
+      nullptr, c2->altitude_ptr(), atm->constant_ptr()));
 
   BOOST_CHECK_MATRIX_CLOSE(
       atm_rayleigh->ground()->surface_parameter(12929.94, 0).value(),
@@ -182,7 +182,7 @@ BOOST_AUTO_TEST_CASE(uplooking_atmosphere)
   boost::shared_ptr<AtmosphereStandard> atm_uplooking(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), c->aerosol_ptr(), c->relative_humidity_ptr(),
-      ground_null, c->altitude_ptr(), atm->constant_ptr()));
+      ground_null, nullptr, c->altitude_ptr(), atm->constant_ptr()));
   boost::shared_ptr<StateVector> sv_uplooking(new StateVector());
   attach_atmosphere_to_sv(atm_uplooking, sv_uplooking);
 
@@ -239,13 +239,13 @@ BOOST_AUTO_TEST_CASE(no_aerosols)
   boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), no_aerosol, c->relative_humidity_ptr(), c->ground(),
-      c->altitude_ptr(), atm->constant_ptr()));
+      nullptr, c->altitude_ptr(), atm->constant_ptr()));
 
   boost::shared_ptr<AerosolOptical> aerosol_null;
   boost::shared_ptr<AtmosphereStandard> atm_rayleigh(new AtmosphereStandard(
       c->absorber_ptr(), c->pressure_ptr(), c->temperature_ptr(),
       c->rayleigh_ptr(), aerosol_null, c->relative_humidity_ptr(), c->ground(),
-      c->altitude_ptr(), atm->constant_ptr()));
+      nullptr, c->altitude_ptr(), atm->constant_ptr()));
   // Origin: review pass 1, T7 (these checks were in a comment)
   BOOST_CHECK_MATRIX_CLOSE(
       atm_rayleigh->ground()->surface_parameter(12929.94, 0).value(),
@@ -282,8 +282,8 @@ BOOST_AUTO_TEST_CASE(no_aerosols)
 // Origin: plan FT9 step 4c
 BOOST_AUTO_TEST_CASE(constructor_variants)
 {
-  // The constructors that leave out the optional parts (aerosol, ground,
-  // surface temperature), made of the parts of atm.
+  // Leaving out the optional parts (aerosol, ground, surface temperature),
+  // made of the parts of atm.
   double wn = 12929.94;
   int nspec = atm->number_spectrometer();
   Array<double, 1> st(nspec);
@@ -313,16 +313,17 @@ BOOST_AUTO_TEST_CASE(constructor_variants)
   BOOST_CHECK_EQUAL(all.atmosphere_blackbody(6000, 0).rows(),
                     p->number_level());
 
-  AtmosphereStandard no_ground(ab, p, t, r, ae, rh, alt, c);
+  AtmosphereStandard no_ground(ab, p, t, r, ae, rh, nullptr, nullptr, alt, c);
   BOOST_CHECK(!no_ground.ground());
   BOOST_CHECK_MATRIX_CLOSE(no_ground.optical_depth_wrt_rt(wn, 0).value(), od);
 
-  AtmosphereStandard no_aer_st(ab, p, t, r, rh, g, surf, alt, c);
+  AtmosphereStandard no_aer_st(ab, p, t, r, nullptr, rh, g, surf, alt, c);
   BOOST_CHECK(no_aer_st.rayleigh_only_atmosphere());
-  AtmosphereStandard no_aer(ab, p, t, r, rh, g, alt, c);
+  AtmosphereStandard no_aer(ab, p, t, r, nullptr, rh, g, nullptr, alt, c);
   BOOST_CHECK(no_aer.rayleigh_only_atmosphere());
   BOOST_CHECK(no_aer.ground() == g);
-  AtmosphereStandard minimal(ab, p, t, r, rh, alt, c);
+  AtmosphereStandard minimal(ab, p, t, r, nullptr, rh, nullptr, nullptr, alt,
+                             c);
   BOOST_CHECK(minimal.rayleigh_only_atmosphere());
   BOOST_CHECK(!minimal.ground());
   BOOST_CHECK_MATRIX_CLOSE(no_aer_st.optical_depth_wrt_rt(wn, 0).value(),
@@ -354,18 +355,21 @@ BOOST_AUTO_TEST_CASE(error_checks)
                                  "Cannot compute surface_blackbody");
   // The required parts can't be null
   CHECK_THROW_EXCEPTION_CONTAINS(
-      AtmosphereStandard(boost::shared_ptr<Absorber>(), p, t, r, rh, alt, c),
+      AtmosphereStandard(boost::shared_ptr<Absorber>(), p, t, r, nullptr, rh,
+                         nullptr, nullptr, alt, c),
       "Absorber is not allowed to be null");
   CHECK_THROW_EXCEPTION_CONTAINS(
-      AtmosphereStandard(ab, boost::shared_ptr<Pressure>(), t, r, rh, alt, c),
+      AtmosphereStandard(ab, boost::shared_ptr<Pressure>(), t, r, nullptr, rh,
+                         nullptr, nullptr, alt, c),
       "Pressure is not allowed to be null");
   CHECK_THROW_EXCEPTION_CONTAINS(
-      AtmosphereStandard(ab, p, boost::shared_ptr<Temperature>(), r, rh, alt,
-                         c),
+      AtmosphereStandard(ab, p, boost::shared_ptr<Temperature>(), r, nullptr,
+                         rh, nullptr, nullptr, alt, c),
       "Temperature is not allowed to be null");
   alt[0].reset();
-  CHECK_THROW_EXCEPTION_CONTAINS(AtmosphereStandard(ab, p, t, r, rh, alt, c),
-                                 "Altitude is not allowed to be null");
+  CHECK_THROW_EXCEPTION_CONTAINS(
+      AtmosphereStandard(ab, p, t, r, nullptr, rh, nullptr, nullptr, alt, c),
+      "Altitude is not allowed to be null");
 }
 
 BOOST_AUTO_TEST_CASE(legacy)
@@ -618,7 +622,7 @@ BOOST_AUTO_TEST_CASE(told_once_of_a_change)
   auto a = boost::make_shared<AtmosphereStandard>(
       atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
       atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->ground(), atm->altitude_ptr(), atm->constant_ptr());
+      atm->ground(), nullptr, atm->altitude_ptr(), atm->constant_ptr());
   a->add_observer(count);
   // Each in a state vector of its own, so nothing else changes
   auto update = [&](SubStateVectorObserver& Obs) {

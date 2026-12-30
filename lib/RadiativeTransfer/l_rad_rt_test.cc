@@ -245,7 +245,7 @@ BOOST_AUTO_TEST_CASE(constructor_checks)
   boost::shared_ptr<AtmosphereStandard> atm_no_ground(new AtmosphereStandard(
       atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
       atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->altitude_ptr(), atm->constant_ptr()));
+      nullptr, nullptr, atm->altitude_ptr(), atm->constant_ptr()));
   CHECK_THROW_EXCEPTION_CONTAINS(
       LRadRt(lidort_rt->stokes_coefficient(), atm_no_ground,
              config_spectral_window->spectral_bound(), sza, zen, azm,
@@ -262,7 +262,7 @@ BOOST_AUTO_TEST_CASE(constructor_checks)
   boost::shared_ptr<AtmosphereStandard> atm_rossli(new AtmosphereStandard(
       atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
       atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      rossli, atm->altitude_ptr(), atm->constant_ptr()));
+      rossli, nullptr, atm->altitude_ptr(), atm->constant_ptr()));
   CHECK_THROW_EXCEPTION_CONTAINS(
       LRadRt(lidort_rt->stokes_coefficient(), atm_rossli,
              config_spectral_window->spectral_bound(), sza, zen, azm,

@@ -43,39 +43,8 @@ public:
                        const std::vector<boost::shared_ptr<Altitude> >& altv,
                        const boost::shared_ptr<Constant>& C);
 
-    // No surface temperature
-    AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                       const boost::shared_ptr<Pressure>& pressurev,
-                       const boost::shared_ptr<Temperature>& temperaturev,
-                       const boost::shared_ptr<Rayleigh>& rayleighv,
-                       const boost::shared_ptr<Aerosol>& aerosolv,
-                       const boost::shared_ptr<RelativeHumidity>& rhv,
-                       const boost::shared_ptr<Ground>& groundv,
-                       const std::vector<boost::shared_ptr<Altitude> >& altv,
-                       const boost::shared_ptr<Constant>& C);
-
-    // No ground, no surface temperature
-    AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                       const boost::shared_ptr<Pressure>& pressurev,
-                       const boost::shared_ptr<Temperature>& temperaturev,
-                       const boost::shared_ptr<Rayleigh>& rayleighv,
-                       const boost::shared_ptr<Aerosol>& aerosolv,
-                       const boost::shared_ptr<RelativeHumidity>& rhv,
-                       const std::vector<boost::shared_ptr<Altitude> >& altv,
-                       const boost::shared_ptr<Constant>& C);
-
-    // No aerosol
-    AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                       const boost::shared_ptr<Pressure>& pressurev,
-                       const boost::shared_ptr<Temperature>& temperaturev,
-                       const boost::shared_ptr<Rayleigh>& rayleighv,
-                       const boost::shared_ptr<RelativeHumidity>& rhv,
-                       const boost::shared_ptr<Ground>& groundv,
-                       const boost::shared_ptr<SurfaceTemperature>& surface_tempv,
-                       const std::vector<boost::shared_ptr<Altitude> >& altv,
-                       const boost::shared_ptr<Constant>& C);
-
-    // No aerosol, no surface temperature
+  // Without an aerosol and a surface temperature
+  %extend {
     AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
                        const boost::shared_ptr<Pressure>& pressurev,
                        const boost::shared_ptr<Temperature>& temperaturev,
@@ -83,16 +52,12 @@ public:
                        const boost::shared_ptr<RelativeHumidity>& rhv,
                        const boost::shared_ptr<Ground>& groundv,
                        const std::vector<boost::shared_ptr<Altitude> >& altv,
-                       const boost::shared_ptr<Constant>& C);
-
-    // No ground, aerosol or surface temperature
-    AtmosphereStandard(const boost::shared_ptr<Absorber>& absorberv,
-                       const boost::shared_ptr<Pressure>& pressurev,
-                       const boost::shared_ptr<Temperature>& temperaturev,
-                       const boost::shared_ptr<Rayleigh>& rayleighv,
-                       const boost::shared_ptr<RelativeHumidity>& Rh,
-                       const std::vector<boost::shared_ptr<Altitude> >& altv,
-                       const boost::shared_ptr<Constant>& C);
+                       const boost::shared_ptr<Constant>& C)
+    {
+      return new FullPhysics::AtmosphereStandard(absorberv, pressurev,
+        temperaturev, rayleighv, nullptr, rhv, groundv, nullptr, altv, C);
+    }
+  }
 
   virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const;
   %python_attribute_derived(number_spectrometer, int)

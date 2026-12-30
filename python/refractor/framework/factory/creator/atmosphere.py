@@ -43,18 +43,9 @@ class AtmosphereCreator(Creator):
             warnings.warn("Rayleigh not explicitly specified using backwards compatibility component: RayleighYoung")
             rayleigh = self.common_store["rayleigh"] = rf.RayleighYoung(pressure, altitude, constants)
 
-        if aerosol and ground and surf_temp:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, aerosol, relative_humidity, ground, surf_temp, altitude, constants)
-        if ground and surf_temp:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, relative_humidity, ground, surf_temp, altitude, constants)
-        elif aerosol and ground:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, aerosol, relative_humidity, ground, altitude, constants)
-        elif aerosol:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, aerosol, relative_humidity, altitude, constants)
-        elif ground:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, relative_humidity, ground, altitude, constants)
-        else:
-            return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, relative_humidity, altitude, constants)
+        # A part that is None is left out
+        return rf.AtmosphereStandard(absorber, pressure, temperature, rayleigh, aerosol, relative_humidity,
+                                     ground, surf_temp, altitude, constants)
 
 
 class PressureSigma(Creator):

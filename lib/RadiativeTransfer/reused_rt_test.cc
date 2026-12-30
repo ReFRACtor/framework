@@ -88,8 +88,9 @@ Scene make_scene(int Number_stokes)
   tsurf = 295;
   auto surface_temperature = boost::make_shared<SurfaceTemperatureDirect>(
       ArrayWithUnit<double, 1>(tsurf, "K"));
-  s.atm = boost::make_shared<AtmosphereStandard>(
-      absorber, p, t, rayleigh, rh, s.ground, surface_temperature, alts, c);
+  s.atm = boost::make_shared<AtmosphereStandard>(absorber, p, t, rayleigh,
+                                                 nullptr, rh, s.ground,
+                                                 surface_temperature, alts, c);
 
   s.sv = boost::make_shared<StateVector>();
   s.sv->add_observer(*v);

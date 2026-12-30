@@ -396,6 +396,10 @@ from the plan's table when the bindings change.
   (`OpticalPropertiesWrtInput`). These two names, `OpticalPropertiesImpBase` and `OpticalPropertiesInitBase` are gone, and pickles of
   such objects can't be read. `OpticalPropertiesLsi` and `OpticalPropertiesPca` stay. An object initialized a second time no longer
   keeps the totals of the first, and `WRT_INPUT` has the whole identity as `intermediate_jacobian` when the Rayleigh optical depth is constant.
+* `AtmosphereStandard` has one constructor, with all ten arguments: the absorber, pressure, temperature, Rayleigh, aerosol, relative
+  humidity, ground, surface temperature, altitudes and constants. `None` (`nullptr` in C++) leaves out the aerosol, the ground or the surface
+  temperature. Python also has the form with eight arguments (no aerosol and no surface temperature), as before. In Lua it is
+  made with `AtmosphereStandard.create`, with the arguments it had.
 * `RtAtmosphere` has what an RT needs: the numbers of layers and spectrometers, the altitude, the ground, the two blackbody functions
   and `optical_properties`. `optical_depth_wrt_rt`, `single_scattering_albedo_wrt_rt`, `phase_function_moments_wrt_rt`, the three
   `*_wrt_state_vector` functions, `column_optical_depth` and `intermediate_jacobian` are functions of `AtmosphereStandard`, with the same

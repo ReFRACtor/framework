@@ -391,8 +391,8 @@ BOOST_AUTO_TEST_CASE(aerosol_needs_to_be_optical)
   BOOST_REQUIRE(atm);
   boost::shared_ptr<AtmosphereStandard> atm_no_aerosol(new AtmosphereStandard(
       atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->relative_humidity_ptr(), atm->ground(),
-      atm->altitude_ptr(), atm->constant_ptr()));
+      atm->rayleigh_ptr(), nullptr, atm->relative_humidity_ptr(), atm->ground(),
+      nullptr, atm->altitude_ptr(), atm->constant_ptr()));
   boost::shared_ptr<LidortRt> low(new LidortRt(atm_no_aerosol, stokes_coefs,
                                                sza, zen, azm, pure_nadir,
                                                nstreams_low, nmoms_low, true));
