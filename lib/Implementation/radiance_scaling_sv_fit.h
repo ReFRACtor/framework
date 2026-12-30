@@ -42,14 +42,8 @@ public:
                         SpectralRange& Radiance) const override;
   void print(std::ostream& Os) const override;
 
-  void notify_update(const StateVector& Sv) override
-  {
-    // Call base notify to handle SV stuff
-    SubStateVectorObserver::notify_update(Sv);
-
-    // Then set scaling_coeff to reference true coeff array, which is an ArrayAd
-    scaling_coeff.reference(coeff);
-  };
+  // Every change of coeff comes here, also that of a removal
+  void update_sub_state_hook() override { scaling_coeff.reference(coeff); }
 
   //-----------------------------------------------------------------------
   /// Assumed uncertainty of radiance scaling coefficients

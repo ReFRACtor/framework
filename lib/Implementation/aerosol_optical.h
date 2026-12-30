@@ -25,7 +25,7 @@ public:
       double Reference_wn = 1e4 / 0.755);
   void notify_update(const StateVector& Sv) override
   {
-    nvar = Sv.state().rows();
+    nvar = Sv.state_with_derivative().number_variable();
     cache_is_stale = true;
     notify_update_do(*this);
   }

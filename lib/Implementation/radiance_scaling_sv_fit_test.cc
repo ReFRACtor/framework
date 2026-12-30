@@ -2,6 +2,9 @@
 
 #include "serialized_configuration_fixture.h"
 #include "radiance_scaling_sv_fit.h"
+#include "radiance_scaling_sv_muses_fit.h"
+
+#include <numeric>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -63,6 +66,39 @@ BOOST_AUTO_TEST_CASE(basic)
     BOOST_CHECK_CLOSE(radiance2.data_ad().jacobian()(i, 0), 1, 1e-7);
     BOOST_CHECK_CLOSE(radiance2.data_ad().jacobian()(i, 1),
                       pixel_grid.data()(i) - band_ref_conv, 1e-7);
+  }
+}
+
+// Removed from the state vector, the coefficients went to a constant and the
+// scaling kept the derivatives of the state it was in.
+// Origin: the review of Phase FD, 2026-12-29
+BOOST_AUTO_TEST_CASE(removed_from_the_state)
+{
+  blitz::Array<double, 1> coeff(2), x(2);
+  coeff = 0.5, 0.0;
+  x = 0.7, 0.0;
+  SpectralDomain grid = config_instrument->pixel_spectral_domain(0);
+  std::vector<int> pixels(static_cast<std::size_t>(grid.data().rows()));
+  std::iota(pixels.begin(), pixels.end(), 0);
+  auto check = [&](auto& Scaling, bool Keep) {
+    StateVector sv;
+    sv.add_observer(Scaling);
+    sv.update_state(x);
+    sv.remove_observer(Scaling, Keep);
+    // A state of another size
+    ArrayAd<double, 1> rad(grid.data().rows(), 5);
+    rad.value() = 1;
+    rad.jacobian() = 0;
+    SpectralRange r(rad, Unit());
+    BOOST_REQUIRE_NO_THROW(Scaling.apply_correction(grid, pixels, r));
+    BOOST_CHECK_CLOSE(r.data()(0), 0.7, 1e-10);
+    BOOST_CHECK(all(r.data_ad().jacobian() == 0));
+  };
+  for(bool keep : {true, false}) {
+    RadianceScalingSvFit a(coeff, DoubleWithUnit(0.77, "cm^-1"), "ABand");
+    RadianceScalingSvMusesFit b(coeff, DoubleWithUnit(765, "nm"), "ABand");
+    check(a, keep);
+    check(b, keep);
   }
 }
 

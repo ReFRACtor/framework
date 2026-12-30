@@ -402,6 +402,56 @@ BOOST_AUTO_TEST_CASE(values)
   REFRACTOR_CHECK_SNAPSHOT(
       "phase_function_moments_wrt_state_vector_jacobian",
       (Array<double, 4>(pf_sv.jacobian()(Range(0, 2), ra, ra, ra))));
+  // The same values as with respect to the RT's variables
+  ArrayAd<double, 3> pf_rt1 = atm->phase_function_moments_wrt_rt(wn, 0, 200, 1);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(pf_sv.value(), pf_rt1.value(), 1e-15);
+}
+
+// The state can be a function of fewer (or more) variables than it has
+// values.
+// Origin: the review of Phase FD, 2026-12-29
+BOOST_AUTO_TEST_CASE(state_of_other_variables)
+{
+  const double wn = 13179.0;
+  const Range ra = Range::all();
+  const Array<double, 1> x(statev->state().copy());
+  statev->update_state(x);
+  const ArrayAd<double, 1> full =
+      atm->optical_depth_wrt_state_vector(wn, 0).copy();
+  const int n = x.rows();
+  // The sum of all values and that of every second one
+  Array<double, 2> j(n, 2);
+  j(ra, 0) = 1;
+  j(ra, 1) = where(tensor::i % 2 == 0, 1.0, 0.0);
+  Array<double, 2> cov(n, n);
+  cov = 0;
+  statev->update_state(ArrayAd<double, 1>(x, j), cov);
+  const ArrayAd<double, 1> two = atm->optical_depth_wrt_state_vector(wn, 0);
+  BOOST_REQUIRE_EQUAL(two.number_variable(), 2);
+  Array<double, 2> expect(full.rows(), 2);
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
+  expect = sum(full.jacobian()(i1, i3) * j(i3, i2), i3);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(two.value(), full.value(), 1e-14);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(two.jacobian(), expect, 1e-10);
+}
+
+// A state vector without a state yet isn't one of a single variable.
+// Origin: the review of Phase FD, 2026-12-29
+BOOST_AUTO_TEST_CASE(state_vector_without_a_state)
+{
+  const double wn = 13179.0;
+  const int n = statev->state().rows();
+  statev->remove_observer(*atm);
+  StateVector fresh;
+  fresh.add_observer(*atm);
+  // The parts still have the derivatives of the state they are in
+  BOOST_REQUIRE_NO_THROW(atm->optical_depth_wrt_state_vector(wn, 0));
+  BOOST_CHECK_EQUAL(
+      atm->optical_depth_wrt_state_vector(wn, 0).number_variable(), n);
+  fresh.remove_observer(*atm);
+  statev->add_observer(*atm);
 }
 
 // Origin: F0 step 9, bug 99

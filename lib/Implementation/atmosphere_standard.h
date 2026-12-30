@@ -40,6 +40,7 @@ namespace FullPhysics {
 *******************************************************************/
 class AtmosphereStandard : public RtAtmosphere,
                            public Observer<Aerosol>,
+                           // Attached only in archives from before 2.0
                            public Observer<Pressure>,
                            public Observer<Absorber>,
                            public CacheInvalidatedObserver {
@@ -242,17 +243,20 @@ public:
   }
 
   // Use the state vector observer routines to update the length of the
-  // state vector size used internally to allocated intermediate variables
+  // state vector size used internally to allocated intermediate variables.
+  // This is the number of variables, which update_state with an ArrayAd can
+  // make another number than that of the values.
   void notify_add(StateVector& Sv) override
   {
-    sv_jac_size = Sv.state().rows();
+    sv_jac_size = number_variable(Sv);
 
     // Can handle invalidation of across channel caches when SV changes
     can_cache_channel = true;
   }
-  void notify_remove(StateVector& Sv) override
+  void notify_remove(StateVector&) override
   {
-    sv_jac_size = Sv.state().rows();
+    // Taken from the optical depths, which can be in another state vector
+    sv_jac_size = 0;
 
     // Can no longer handle invalidation of across channel caches when
     // SV changes
@@ -261,7 +265,7 @@ public:
   void notify_update(const StateVector& Sv) override
   {
     notify_update_do(*this);
-    sv_jac_size = Sv.state().rows();
+    sv_jac_size = number_variable(Sv);
 
     // Invalidate caches since changes have been made to the atmosphere classes
     invalidate_local_cache();
@@ -365,6 +369,13 @@ private:
   // locations and this location enters into the hydrostatic equations
   // that determine the gravity and altitude constants.
   std::vector<boost::shared_ptr<Altitude>> alt;
+  // An empty ArrayAd has one variable
+  static int number_variable(const StateVector& Sv)
+  {
+    return Sv.state().rows() == 0
+               ? 0
+               : Sv.state_with_derivative().number_variable();
+  }
   int sv_jac_size = 0;
 
   // We cache the last calculation of these values
