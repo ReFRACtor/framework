@@ -54,20 +54,6 @@ public:
                                     int numscat = -1) const = 0;
 
   //-----------------------------------------------------------------------
-  /// This calculates the portion of the phase function moments that
-  /// come from the aerosol.
-  /// \param wn The wave number.
-  /// \param frac_aer This is number_active_layer() x number_particle()
-  /// \param nummom Number of moments to fill in
-  /// \param numscat Number of scatters to fill in
-  //-----------------------------------------------------------------------
-
-  virtual ArrayAd<double, 3> pf_mom(double wn,
-                                    const ArrayAd<double, 2>& frac_aer,
-                                    int nummom = -1,
-                                    int numscat = -1) const = 0;
-
-  //-----------------------------------------------------------------------
   /// Number of aerosol particles
   //-----------------------------------------------------------------------
 

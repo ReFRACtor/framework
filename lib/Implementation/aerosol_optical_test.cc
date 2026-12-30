@@ -82,35 +82,10 @@ BOOST_AUTO_TEST_CASE(pf_mom_fresh_object)
   double wn = 12930.30;
   Array<double, 2> frac(a->pressure()->number_layer(), a->number_particle());
   frac = 0.25;
-  // With a Jacobian: a constant frac_aer aborts in Debug on slicing its
-  // empty Jacobian, a separate problem
-  Array<double, 3> frac_jac(frac.rows(), frac.cols(), 2);
-  frac_jac = 0;
-  ArrayAd<double, 2> frac_ad(frac, frac_jac);
   boost::shared_ptr<AerosolOptical> b = fresh_copy(*a);
   Array<double, 3> pf;
   BOOST_CHECK_NO_THROW(pf.reference(b->pf_mom(wn, frac)));
   BOOST_CHECK_MATRIX_CLOSE(pf, a->pf_mom(wn, frac));
-  boost::shared_ptr<AerosolOptical> c = fresh_copy(*a);
-  ArrayAd<double, 3> pf_ad;
-  BOOST_CHECK_NO_THROW(pf_ad.reference(c->pf_mom(wn, frac_ad)));
-  BOOST_CHECK_MATRIX_CLOSE(pf_ad.value(), a->pf_mom(wn, frac_ad).value());
-}
-
-// Origin: F0 step 9, bug 161
-BOOST_AUTO_TEST_CASE(pf_mom_constant_fractions)
-{
-  // Fractions without a Jacobian give the moments of the plain array
-  // form, with the Jacobian of the moments alone.
-  boost::shared_ptr<AerosolOptical> a =
-      boost::dynamic_pointer_cast<AerosolOptical>(config_aerosol);
-  double wn = 12930.30;
-  Array<double, 2> frac(a->pressure()->number_layer(), a->number_particle());
-  frac = 0.25;
-  ArrayAd<double, 2> frac_ad(frac);
-  BOOST_CHECK(frac_ad.is_constant());
-  ArrayAd<double, 3> pf = a->pf_mom(wn, frac_ad);
-  BOOST_CHECK_MATRIX_CLOSE(pf.value(), a->pf_mom(wn, frac));
 }
 
 // Origin: plan FT9 step 4f, bug list row 140
@@ -202,11 +177,6 @@ BOOST_AUTO_TEST_CASE(frac_aer_size)
   Array<double, 2> frac2(nlay, a->number_particle() + 1);
   frac2 = 0.25;
   CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac2), "but is currently");
-  Array<double, 3> jac(frac.rows(), frac.cols(), 2);
-  jac = 0;
-  ArrayAd<double, 2> frac_ad(frac, jac);
-  CHECK_THROW_EXCEPTION_CONTAINS(a->pf_mom(wn, frac_ad),
-                                 "frac_aer needs to be number_active_layer");
 }
 
 namespace {

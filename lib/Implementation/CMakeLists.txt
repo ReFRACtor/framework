@@ -17,7 +17,6 @@ target_sources(refractor PRIVATE
     aerosol_shape_gaussian.cc
     altitude_hydrostatic.cc
     apply_instrument_units.cc
-    atmosphere_legacy.cc
     atmosphere_standard.cc
     bad_sample_noise_model.cc
     bard_ml_problem.cc

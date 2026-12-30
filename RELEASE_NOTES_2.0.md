@@ -327,6 +327,12 @@ from the plan's table when the bindings change.
 * `StateVector.remove_observer(obs)` no longer keeps the object's state because an earlier call asked to.
 * Archives and pickles of an object that is part of the state (a pressure, a gas, a ground, ...) have its own part of the state and
   covariance, not all of them. Old ones can be read. C++: `SubStateVectorObserver` has no `sv_full` and `sv_cov_full` any more.
+* `FirstOrderRt`: changing the driver's sphericity (`set_plane_parallel` and the two others) after a calculation takes effect at once. The old
+  geometry was used until the angles or heights changed.
+* A Gaussian aerosol that isn't retrieved, with a surface pressure that is, raised an exception about the number of variables; its extinction
+  now has the pressure's derivatives.
+* An object removed from a state vector with `Keep_state_when_removed` keeps its values and covariance, but no longer the derivatives
+  with respect to that state vector. They were left at its size, and mixed with the ones of a smaller state in the next retrieval step.
 * `StateVector.default_state_vector_name` and `StateVectorObserver.sv_name` are saved in archives (and pickles); they came back empty.
 * C++: `SubStateVectorArray2<Base, ObservableBase>` is now `SubStateVectorArray<Base, ObservableBase>`, whose second argument is `Base`
   when left out, and `SUB_STATE_VECTOR_ARRAY2_SERIALIZE` is gone. The Python names and the archives don't change.
@@ -437,6 +443,10 @@ from the plan's table when the bindings change.
 * Creators given lists of different lengths, a file without data or a missing name raise a `ParamError` that says so; some silently used the shorter list.
 * `ErrorAnalysis` and `ConnorErrorAnalysis` are constructed without the atmosphere, which they never used: leave out that argument (C++,
   Python and Lua).
+* `AtmosphereLegacy`, an older separate calculation of `AtmosphereStandard`'s values kept to compare with, is gone (the values are
+  stored with the tests), and with it `Aerosol::pf_mom` for all aerosols with their fractions as an `ArrayAd`: use
+  `OpticalProperties::aerosol_phase_function_moments_portion`. `Aerosol.pf_mom(wn, pindex, nummom, numscat)` is in Python for every
+  `Aerosol`.
 * Deleted, with no user found: `AtmosphereStandard::set_aerosol` and `AtmosphereLegacy::set_aerosol`, and the C++ functions
   `AerosolPropertyRhHdf::*_not_used` (archives of `AerosolPropertyRhHdf` written before still load).
 * `ScalarWithUnit::convert_wave` with a pixel grid is in the library (using it was a link error), and a default constructed

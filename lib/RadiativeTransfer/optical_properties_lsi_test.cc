@@ -1,7 +1,6 @@
 #include "unit_test_support.h"
 #include "atmosphere_fixture.h"
 #include "optical_properties_lsi.h"
-#include "atmosphere_legacy.h"
 #include <blitz/array.h>
 
 using namespace FullPhysics;
@@ -143,32 +142,26 @@ BOOST_AUTO_TEST_CASE(unpack)
   }
 }
 
-BOOST_AUTO_TEST_CASE(intermediate_variable)
+// The columns: gases, Rayleigh, each aerosol's extinction
+BOOST_AUTO_TEST_CASE(packed_columns)
 {
-  double test_wn = 13179.0;
-  int test_chan = 0;
-
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy =
-      boost::make_shared<AtmosphereLegacy>(
-          atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-          atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-          atm->ground(), atm->altitude_ptr(), atm->constant_ptr());
-  statev->add_observer(*atm_legacy);
-  ArrayAd<double, 2> intermediate_v(
-      atm_legacy->intermediate_variable(test_wn, test_chan));
-
-  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt =
-      boost::make_shared<OpticalProperties>();
-  opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
-                              atm->absorber_ptr(), atm->rayleigh_ptr(),
-                              atm->aerosol_ptr());
-
-  ArrayAd<double, 2> packed_data = OpticalPropertiesLsi::pack(opt_prop_wrt_rt);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(intermediate_v.value(), packed_data.value(),
-                               1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(intermediate_v.jacobian(),
-                               packed_data.jacobian(), 1e-10);
+  boost::shared_ptr<OpticalProperties> wrt(new OpticalProperties());
+  wrt->initialize(DoubleWithUnit(13179.0, units::inv_cm), 0,
+                  atm->absorber_ptr(), atm->rayleigh_ptr(), atm->aerosol_ptr());
+  ArrayAd<double, 2> packed = OpticalPropertiesLsi::pack(wrt);
+  Range ra = Range::all();
+  const int naer = wrt->number_aerosol_particles();
+  BOOST_REQUIRE(naer > 0);
+  BOOST_REQUIRE_EQUAL(packed.cols(), 2 + naer);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+      packed.value()(ra, 0), wrt->gas_optical_depth_per_layer().value(), 1e-15);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(packed.value()(ra, 1),
+                               wrt->rayleigh_optical_depth().value(), 1e-15);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(
+      packed.value()(ra, Range(2, 1 + naer)),
+      wrt->aerosol_extinction_optical_depth_per_particle().value(), 1e-15);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(packed.jacobian(), wrt->intermediate_jacobian(),
+                               1e-15);
 }
 
 // Origin: plan FT9 step 4d

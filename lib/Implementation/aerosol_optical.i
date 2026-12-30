@@ -31,9 +31,6 @@ public:
                                      int numscat = -1) const;
   virtual blitz::Array<double, 3> pf_mom(double wn, 
                                  const blitz::Array<double, 2>& frac_aer) const;
-  virtual ArrayAd<double, 3> pf_mom(double wn, 
-         const ArrayAd<double, 2>& frac_aer,
-         int nummom = -1, int numscat = -1) const;
   %python_attribute(number_particle, int)
   double aerosol_optical_depth
   (int aer_idx,

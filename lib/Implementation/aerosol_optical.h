@@ -66,8 +66,6 @@ public:
                             int numscat = -1) const override;
   virtual blitz::Array<double, 3>
   pf_mom(double wn, const blitz::Array<double, 2>& frac_aer) const;
-  ArrayAd<double, 3> pf_mom(double wn, const ArrayAd<double, 2>& frac_aer,
-                            int nummom = -1, int numscat = -1) const override;
   int number_particle() const override { return static_cast<int>(aext.size()); }
 
   void print(std::ostream& Os) const override;

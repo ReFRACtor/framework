@@ -5,7 +5,6 @@
 
 #include "atmosphere_standard.h"
 #include "aerosol_optical.h"
-#include "atmosphere_legacy.h"
 #include "altitude.h"
 #include "fp_serialize_support.h"
 #include "snapshot_test_support.h"
@@ -372,110 +371,8 @@ BOOST_AUTO_TEST_CASE(error_checks)
       "Altitude is not allowed to be null");
 }
 
-BOOST_AUTO_TEST_CASE(legacy)
-{
-  double test_wn = 13179.0;
-  int test_chan = 0;
-
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy(new AtmosphereLegacy(
-      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
-
-  // Total optical depth
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_state_vector(test_wn, test_chan).value(),
-      atm->optical_depth_wrt_state_vector(test_wn, test_chan).value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_state_vector(test_wn, test_chan).jacobian(),
-      atm->optical_depth_wrt_state_vector(test_wn, test_chan).jacobian(),
-      1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_rt(test_wn, test_chan).value(),
-      atm->optical_depth_wrt_rt(test_wn, test_chan).value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_rt(test_wn, test_chan).jacobian(),
-      atm->optical_depth_wrt_rt(test_wn, test_chan).jacobian(), 1e-10);
-
-  // Column optical depth
-  BOOST_CHECK_CLOSE(
-      atm_legacy->column_optical_depth(test_wn, test_chan, "O2").value(),
-      atm->column_optical_depth(test_wn, test_chan, "O2").value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->column_optical_depth(test_wn, test_chan, "O2").gradient(),
-      atm->column_optical_depth(test_wn, test_chan, "O2").gradient(), 1e-10);
-
-  ArrayAd<double, 2> gas_od_per_part(atm->optical_properties(test_wn, test_chan)
-                                         ->gas_optical_depth_per_particle());
-
-  // Single scattering albedo
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .value(),
-      atm->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .value(),
-      1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .jacobian(),
-      atm->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .jacobian(),
-      1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_rt(test_wn, test_chan).value(),
-      atm->single_scattering_albedo_wrt_rt(test_wn, test_chan).value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_rt(test_wn, test_chan)
-          .jacobian(),
-      atm->single_scattering_albedo_wrt_rt(test_wn, test_chan).jacobian(),
-      1e-10);
-
-  // Total pf which include rayleigh portion which is not exposed by Atmosphere interface
-  ArrayAd<double, 3> tot_pf_wrt_sv_expt_1 =
-      atm_legacy->phase_function_moments_wrt_state_vector(test_wn, test_chan);
-  ArrayAd<double, 3> tot_pf_wrt_sv_calc_1 =
-      atm->phase_function_moments_wrt_state_vector(test_wn, test_chan);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_sv_expt_1.value(),
-                               tot_pf_wrt_sv_calc_1.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_sv_expt_1.jacobian(),
-                               tot_pf_wrt_sv_calc_1.jacobian(), 1e-10);
-
-  ArrayAd<double, 3> tot_pf_wrt_rt_expt_1 =
-      atm_legacy->phase_function_moments_wrt_rt(test_wn, test_chan);
-  ArrayAd<double, 3> tot_pf_wrt_rt_calc_1 =
-      atm->phase_function_moments_wrt_rt(test_wn, test_chan);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_rt_expt_1.value(),
-                               tot_pf_wrt_rt_calc_1.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_rt_expt_1.jacobian(),
-                               tot_pf_wrt_rt_calc_1.jacobian(), 1e-10);
-
-  // Check that phase function can be recomputed with a different number of moments and scattering
-  ArrayAd<double, 3> tot_pf_wrt_sv_expt_2 =
-      atm_legacy->phase_function_moments_wrt_state_vector(test_wn, test_chan,
-                                                          200, 1);
-  ArrayAd<double, 3> tot_pf_wrt_sv_calc_2 =
-      atm->phase_function_moments_wrt_state_vector(test_wn, test_chan, 200, 1);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_sv_expt_2.value(),
-                               tot_pf_wrt_sv_calc_2.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_sv_expt_2.jacobian(),
-                               tot_pf_wrt_sv_calc_2.jacobian(), 1e-10);
-
-  ArrayAd<double, 3> tot_pf_wrt_rt_expt_2 =
-      atm_legacy->phase_function_moments_wrt_rt(test_wn, test_chan, 200, 1);
-  ArrayAd<double, 3> tot_pf_wrt_rt_calc_2 =
-      atm->phase_function_moments_wrt_rt(test_wn, test_chan, 200, 1);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_rt_expt_2.value(),
-                               tot_pf_wrt_rt_calc_2.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_wrt_rt_expt_2.jacobian(),
-                               tot_pf_wrt_rt_calc_2.jacobian(), 1e-10);
-}
-
 // The values the older separate calculation of the same quantities
-// (AtmosphereLegacy) gave too, to 1e-10: written while the test above
+// (AtmosphereLegacy, deleted) gave too, to 1e-10: written while a test
 // compared the two.
 // Origin: FD5, the end of phase FD
 BOOST_AUTO_TEST_CASE(values)
@@ -512,21 +409,13 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
 {
   // A gas the absorber doesn't have and a sensor outside the
   // atmosphere's are refused, naming them
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy(new AtmosphereLegacy(
-      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
-  auto check = [](const auto& a) {
-    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 0, "XX"),
-                                   "Gas named XX is not in the absorber");
-    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 99, "O2"),
-                                   "Value:           99");
-    CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, -1, "O2"),
-                                   "Value:           -1");
-    BOOST_CHECK(a->column_optical_depth(13179.0, 0, "O2").value() > 0);
-  };
-  check(atm);
-  check(atm_legacy);
+  CHECK_THROW_EXCEPTION_CONTAINS(atm->column_optical_depth(13179.0, 0, "XX"),
+                                 "Gas named XX is not in the absorber");
+  CHECK_THROW_EXCEPTION_CONTAINS(atm->column_optical_depth(13179.0, 99, "O2"),
+                                 "Value:           99");
+  CHECK_THROW_EXCEPTION_CONTAINS(atm->column_optical_depth(13179.0, -1, "O2"),
+                                 "Value:           -1");
+  BOOST_CHECK(atm->column_optical_depth(13179.0, 0, "O2").value() > 0);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -621,21 +510,6 @@ BOOST_AUTO_TEST_CASE(caches_follow_the_sensor)
           od.jacobian(), od_ref[static_cast<std::size_t>(s)].jacobian(),
           1e-14 * max(abs(od_ref[static_cast<std::size_t>(s)].jacobian())));
       BOOST_CHECK_CLOSE(atm->column_optical_depth(wn, s, "O2").value(),
-                        col_ref[static_cast<std::size_t>(s)], 1e-12);
-    }
-  }
-  // The same in AtmosphereLegacy, whose column optical depth cache is
-  // used when one is set.
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy(new AtmosphereLegacy(
-      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
-  atm_legacy->column_optical_depth_cache() =
-      boost::make_shared<ArrayAdMapCache<double, double, 1>>();
-  for(int s : {0, 1, 1, 0}) {
-    BOOST_TEST_CONTEXT("AtmosphereLegacy, sensor " << s)
-    {
-      BOOST_CHECK_CLOSE(atm_legacy->column_optical_depth(wn, s, "O2").value(),
                         col_ref[static_cast<std::size_t>(s)], 1e-12);
     }
   }

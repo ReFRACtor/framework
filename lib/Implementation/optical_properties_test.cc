@@ -1,7 +1,6 @@
 #include "unit_test_support.h"
 #include "atmosphere_fixture.h"
 #include "optical_properties.h"
-#include "atmosphere_legacy.h"
 
 #include <blitz/array.h>
 
@@ -18,143 +17,69 @@ public:
 }
 BOOST_FIXTURE_TEST_SUITE(optical_properties, AtmosphereFixture)
 
+// The derivatives with respect to the state calculated directly, and through
+// the RT variables and the chain rule (AtmosphereStandard, whose values are
+// stored in its own test), are two calculations of the same thing.
 BOOST_AUTO_TEST_CASE(sv_basis_jacobian)
 {
-  double test_wn = 13179.0;
-  int test_chan = 0;
-
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy(new AtmosphereLegacy(
-      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-      atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
-
-  // Check results with jacobian wrt to state vector
-  OpticalProperties opt_prop_wrt_sv(OpticalProperties::WRT_INPUT);
-  opt_prop_wrt_sv.initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
-                             atm_legacy->absorber_ptr(),
-                             atm_legacy->rayleigh_ptr(),
-                             atm_legacy->aerosol_ptr());
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_state_vector(test_wn, test_chan).value(),
-      opt_prop_wrt_sv.total_optical_depth().value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_state_vector(test_wn, test_chan).jacobian(),
-      opt_prop_wrt_sv.total_optical_depth().jacobian(), 1e-10);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .value(),
-      opt_prop_wrt_sv.total_single_scattering_albedo().value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_state_vector(test_wn, test_chan)
-          .jacobian(),
-      opt_prop_wrt_sv.total_single_scattering_albedo().jacobian(), 1e-10);
-
-  // Aerosol portion of pf
-  ArrayAd<double, 2> frac_aer(opt_prop_wrt_sv.aerosol_fraction());
-  ArrayAd<double, 3> aer_pf_expt =
-      atm_legacy->aerosol_ptr()->pf_mom(test_wn, frac_aer);
-  ArrayAd<double, 3> aer_pf_calc =
-      opt_prop_wrt_sv.aerosol_phase_function_moments_portion();
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(aer_pf_expt.value(), aer_pf_calc.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(aer_pf_expt.jacobian(), aer_pf_calc.jacobian(),
-                               1e-10);
-
-  // Total pf which include rayleigh portion which is not exposed by Atmosphere interface
-  ArrayAd<double, 3> tot_pf_expt_1 =
-      atm_legacy->phase_function_moments_wrt_state_vector(test_wn, test_chan);
-  ArrayAd<double, 3> tot_pf_calc_1 =
-      opt_prop_wrt_sv.total_phase_function_moments();
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_1.value(), tot_pf_calc_1.value(),
-                               1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_1.jacobian(),
-                               tot_pf_calc_1.jacobian(), 1e-10);
-
-  // Check that phase function can be recomputed with a different number of moments and scattering
-  ArrayAd<double, 3> tot_pf_expt_2 =
-      atm_legacy->phase_function_moments_wrt_state_vector(test_wn, test_chan,
-                                                          200, 1);
-  ArrayAd<double, 3> tot_pf_calc_2 =
-      opt_prop_wrt_sv.total_phase_function_moments(200, 1);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.value(), tot_pf_calc_2.value(),
-                               1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.jacobian(),
-                               tot_pf_calc_2.jacobian(), 1e-10);
+  const double wn = 13179.0;
+  OpticalProperties direct(OpticalProperties::WRT_INPUT);
+  direct.initialize(DoubleWithUnit(wn, units::inv_cm), 0, atm->absorber_ptr(),
+                    atm->rayleigh_ptr(), atm->aerosol_ptr());
+  auto check = [](const auto& A, const auto& B) {
+    BOOST_CHECK(A.number_variable() > 0);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(A.value(), B.value(), 1e-10);
+    BOOST_CHECK_MATRIX_CLOSE_TOL(A.jacobian(), B.jacobian(), 1e-10);
+  };
+  check(atm->optical_depth_wrt_state_vector(wn, 0),
+        direct.total_optical_depth());
+  check(atm->single_scattering_albedo_wrt_state_vector(wn, 0),
+        direct.total_single_scattering_albedo());
+  check(atm->phase_function_moments_wrt_state_vector(wn, 0),
+        direct.total_phase_function_moments());
+  // With another number of moments and scattering matrix elements
+  check(atm->phase_function_moments_wrt_state_vector(wn, 0, 200, 1),
+        direct.total_phase_function_moments(200, 1));
 }
 
-BOOST_AUTO_TEST_CASE(rt_basis_jacobian)
+namespace {
+// The aerosols' part of the moments: each one's, weighted by its fraction of
+// the scattering
+void check_aerosol_moments(const OpticalProperties& P, const Aerosol& Aer,
+                           double Wn)
 {
-  double test_wn = 13179.0;
-  int test_chan = 0;
+  ArrayAd<double, 2> frac(P.aerosol_fraction());
+  ArrayAd<double, 3> total = P.aerosol_phase_function_moments_portion();
+  Array<double, 3> val(total.value().shape());
+  Array<double, 4> jac(total.jacobian().shape());
+  val = 0;
+  jac = 0;
+  for(int j = 0; j < frac.cols(); ++j) {
+    ArrayAd<double, 3> pf = Aer.pf_mom(Wn, j);
+    BOOST_REQUIRE(pf.is_constant());
+    for(int m = 0; m < pf.rows(); ++m)
+      for(int l = 0; l < pf.cols(); ++l)
+        for(int k = 0; k < pf.depth(); ++k) {
+          val(m, l, k) += frac.value()(l, j) * pf.value()(m, l, k);
+          for(int v = 0; v < jac.extent(fourthDim); ++v)
+            jac(m, l, k, v) += frac.jacobian()(l, j, v) * pf.value()(m, l, k);
+        }
+  }
+  BOOST_CHECK(max(abs(jac)) > 0);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(val, total.value(), 1e-10);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(jac, total.jacobian(), 1e-10);
+}
+}
 
-  boost::shared_ptr<AtmosphereLegacy> atm_legacy =
-      boost::make_shared<AtmosphereLegacy>(
-          atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
-          atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
-          atm->ground(), atm->altitude_ptr(), atm->constant_ptr());
-  statev->add_observer(*atm_legacy);
-  // Check results with jacobian wrt to rt inputs
-  boost::shared_ptr<OpticalProperties> opt_prop_wrt_rt =
-      boost::make_shared<OpticalProperties>();
-  opt_prop_wrt_rt->initialize(DoubleWithUnit(test_wn, units::inv_cm), test_chan,
-                              atm->absorber_ptr(), atm->rayleigh_ptr(),
-                              atm->aerosol_ptr());
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_rt(test_wn, test_chan).value(),
-      opt_prop_wrt_rt->total_optical_depth().value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->optical_depth_wrt_rt(test_wn, test_chan).jacobian(),
-      opt_prop_wrt_rt->total_optical_depth().jacobian(), 1e-10);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_rt(test_wn, test_chan).value(),
-      opt_prop_wrt_rt->total_single_scattering_albedo().value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->single_scattering_albedo_wrt_rt(test_wn, test_chan)
-          .jacobian(),
-      opt_prop_wrt_rt->total_single_scattering_albedo().jacobian(), 1e-10);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(
-      atm_legacy->intermediate_variable(test_wn, test_chan).jacobian(),
-      opt_prop_wrt_rt->intermediate_jacobian(), 1e-10);
-
-  // Aerosol portion of pf
-  ArrayAd<double, 2> frac_aer(opt_prop_wrt_rt->aerosol_fraction());
-  ArrayAd<double, 3> aer_pf_expt =
-      atm_legacy->aerosol_ptr()->pf_mom(test_wn, frac_aer);
-  ArrayAd<double, 3> aer_pf_calc =
-      opt_prop_wrt_rt->aerosol_phase_function_moments_portion();
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(aer_pf_expt.value(), aer_pf_calc.value(), 1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(aer_pf_expt.jacobian(), aer_pf_calc.jacobian(),
-                               1e-10);
-
-  // Total pf which include rayleigh portion which is not exposed by Atmosphere interface
-  ArrayAd<double, 3> tot_pf_expt_1 =
-      atm_legacy->phase_function_moments_wrt_rt(test_wn, test_chan);
-  ArrayAd<double, 3> tot_pf_calc_1 =
-      opt_prop_wrt_rt->total_phase_function_moments();
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_1.value(), tot_pf_calc_1.value(),
-                               1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_1.jacobian(),
-                               tot_pf_calc_1.jacobian(), 1e-10);
-
-  // Check that phase function can be recomputed with a different number of moments and scattering
-  ArrayAd<double, 3> tot_pf_expt_2 =
-      atm_legacy->phase_function_moments_wrt_rt(test_wn, test_chan, 200, 1);
-  ArrayAd<double, 3> tot_pf_calc_2 =
-      opt_prop_wrt_rt->total_phase_function_moments(200, 1);
-
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.value(), tot_pf_calc_2.value(),
-                               1e-10);
-  BOOST_CHECK_MATRIX_CLOSE_TOL(tot_pf_expt_2.jacobian(),
-                               tot_pf_calc_2.jacobian(), 1e-10);
+BOOST_AUTO_TEST_CASE(aerosol_moments)
+{
+  const double wn = 13179.0;
+  for(auto basis : {OpticalProperties::WRT_RT, OpticalProperties::WRT_INPUT}) {
+    OpticalProperties p(basis);
+    p.initialize(DoubleWithUnit(wn, units::inv_cm), 0, atm->absorber_ptr(),
+                 atm->rayleigh_ptr(), atm->aerosol_ptr());
+    check_aerosol_moments(p, *atm->aerosol_ptr(), wn);
+  }
 }
 
 // Origin: plan FT9 step 4g

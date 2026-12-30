@@ -289,9 +289,6 @@ FACTORY3 = {
     "FpException": lambda c: rf.FpException("message"),
     "AbscoCoeff": _abs_coeff,
     "ArrayWithUnit": lambda c: rf.ArrayWithUnit(np.array([1.0, 2.0]), "m"),
-    "AtmosphereLegacy": lambda c: rf.AtmosphereLegacy(
-        c.any(rf.Absorber), c.any(rf.Pressure), c.any(rf.Temperature), c.any(rf.Rayleigh), c.any(rf.Aerosol),
-        c.any(rf.RelativeHumidity), c.any(rf.Ground), [c.any(rf.Altitude)], c.any(rf.Constant)),
     "BadSampleNoiseModel": lambda c: rf.BadSampleNoiseModel(c.any(rf.NoiseModel), np.zeros((2, 2), dtype=bool), 1.0),
     "ConnorSolverMAP": lambda c: rf.ConnorSolverMAP(rf.NLLSMaxAPosteriori(c.build("MaxAPosterioriStandard")), c.build("ConnorConvergence"), 10),
     "ErrorAnalysis": lambda c: rf.ErrorAnalysis(c.build("MaxAPosterioriStandard"), c.any(rf.ForwardModel), c.any(rf.Observation)),

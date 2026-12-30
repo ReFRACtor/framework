@@ -24,8 +24,7 @@ FP_IMPLEMENT(OpticalPropertiesPacked);
 
 OpticalPropertiesPacked::OpticalPropertiesPacked(
     const ArrayAd<double, 2>& packed_properties, double wavenumber,
-    const boost::shared_ptr<AerosolOptical>& aerosol,
-    int num_aerosol)
+    const boost::shared_ptr<AerosolOptical>& aerosol, int num_aerosol)
 {
   Range ra = Range::all();
 
@@ -104,8 +103,7 @@ OpticalPropertiesPacked::OpticalPropertiesPacked(
 
 //-----------------------------------------------------------------------
 /// Pack optical properties into a form that can be manipulated by LSI or
-/// PCA: a column for the gases, for Rayleigh and for each aerosol. This
-/// form matches the AtmosphereLegacy intermediate variable.
+/// PCA: a column for the gases, for Rayleigh and for each aerosol.
 //-----------------------------------------------------------------------
 
 ArrayAd<double, 2> OpticalPropertiesPacked::pack(
@@ -205,8 +203,10 @@ void OpticalPropertiesPacked::compute_aerosol_scattering(
   }
 }
 
-ArrayAd<double, 2> OpticalPropertiesPacked::gas_optical_depth_per_particle() const
+ArrayAd<double, 2>
+OpticalPropertiesPacked::gas_optical_depth_per_particle() const
 {
-  throw Exception("Packed optical properties don't have the optical depth of each "
-                  "gas");
+  throw Exception(
+      "Packed optical properties don't have the optical depth of each "
+      "gas");
 }

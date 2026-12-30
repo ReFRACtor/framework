@@ -29,9 +29,8 @@ public:
   virtual void add_observer(Observer<Aerosol>& Obs);
   virtual void remove_observer(Observer<Aerosol>& Obs);
 
-  virtual ArrayAd<double, 3> pf_mom(double wn, 
-         const ArrayAd<double, 2>& frac_aer,
-         int nummom = -1, int numscat = -1) const = 0;
+  virtual ArrayAd<double, 3> pf_mom(double wn, int pindex, int nummom = -1,
+                                    int numscat = -1) const = 0;
   virtual ArrayAd<double, 2> extinction_optical_depth_each_layer(double wn) const = 0;
   virtual ArrayAd<double, 2> scattering_optical_depth_each_layer(double wn) const = 0;
 
