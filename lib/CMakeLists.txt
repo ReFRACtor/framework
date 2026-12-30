@@ -47,12 +47,8 @@ target_compile_features(refractor PUBLIC cxx_std_23)
 target_link_libraries(refractor PUBLIC
     Blitz::Blitz
     Boost::headers
-    Boost::date_time
     Boost::iostreams
-    Boost::filesystem
-    Boost::system
     Boost::serialization
-    Boost::timer
     Eigen3::Eigen
     GSL::gsl
     HDF5::HDF5

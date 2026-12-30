@@ -120,16 +120,7 @@ endif()
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
 endif()
-find_package(Boost 1.92 REQUIRED COMPONENTS date_time iostreams filesystem system serialization timer)
-
-# boost timer depends on librt, which for some reason don't get added
-# by the find package. Look for this, and if we find it add it in.
-#find_library(LIB_RT NAMES rt librt HINT ${CONDA_BUILD_SYSROOT}/lib64)
-find_library(LIB_RT NAMES rt librt)
-if(NOT ${LIB_RT} MATCHES "-NOTFOUND")
-  message(STATUS "Linking with librt: ${LIB_RT}")
-  target_link_libraries(refractor_thirdparty INTERFACE ${LIB_RT})
-endif()
+find_package(Boost 1.92 REQUIRED COMPONENTS iostreams serialization)
 
 # Set up Eigen
 find_package(Eigen3 REQUIRED CONFIG)
