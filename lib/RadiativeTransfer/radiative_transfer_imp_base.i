@@ -40,18 +40,10 @@ public:
   virtual ~RadiativeTransferImpBase();
 
   // From RadiativeTransfer
-  %python_attribute_abstract(number_stokes, int);
-  %python_attribute_abstract(number_spectrometer, int);
-
   // Return a shared_ptr for Spectrum class because for some ungodly reason
   // SWIG doesn't like returning naked Spectrum classes
   virtual boost::shared_ptr<FullPhysics::Spectrum> reflectance_ptr(const FullPhysics::SpectralDomain& Spec_domain, int Spec_index, 
 						   bool Skip_jacobian = false) const = 0;
-
-  virtual blitz::Array<double, 2> stokes(const FullPhysics::SpectralDomain& Spec_domain,
-					 int Spec_index) const = 0;
-  virtual ArrayAd<double, 2> stokes_and_jacobian(const FullPhysics::SpectralDomain& Spec_domain, 
-						 int Spec_index) const = 0;
 
   %sub_state_virtual_func(RadiativeTransferRetrievable);
   virtual std::string desc() const;

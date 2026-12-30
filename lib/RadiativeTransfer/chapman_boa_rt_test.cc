@@ -184,8 +184,9 @@ BOOST_AUTO_TEST_CASE(create_and_accessors)
   SpectralBound sb(lower_bound, upper_bound);
   Array<double, 1> sza(1);
   sza = 45.0;
-  boost::shared_ptr<RadiativeTransfer> rt =
-      chapman_boa_rt_create(config_atmosphere, sza, sb);
+  auto rt = boost::dynamic_pointer_cast<ChapmanBoaRT>(
+      chapman_boa_rt_create(config_atmosphere, sza, sb));
+  BOOST_REQUIRE(rt);
   BOOST_CHECK_EQUAL(rt->number_spectrometer(), 1);
   BOOST_CHECK_EQUAL(rt->number_stokes(), 1);
   BOOST_CHECK_EQUAL(boa_rt->number_spectrometer(), 1);

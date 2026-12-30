@@ -30,12 +30,9 @@ public:
                const blitz::Array<double, 1>& Sza,
                const SpectralBound& Spec_bound);
 
-  int number_stokes() const override { return 1; }
+  int number_stokes() const { return 1; }
 
-  int number_spectrometer() const override
-  {
-    return sza.extent(blitz::firstDim);
-  }
+  int number_spectrometer() const { return sza.extent(blitz::firstDim); }
 
   //-----------------------------------------------------------------------
   /// Pointer to the Atmosphere class we are using.
@@ -50,9 +47,9 @@ public:
   Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
                        bool Skip_jacobian = false) const override;
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const override;
+                                 int Spec_index) const;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const override;
+                                         int Spec_index) const;
 
   void print(std::ostream& Os, bool Short_form = false) const override;
   std::vector<boost::shared_ptr<GenericObject>> subobject_list() const override

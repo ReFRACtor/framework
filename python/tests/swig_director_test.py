@@ -312,25 +312,9 @@ class PyRt(rf.RadiativeTransferImpBase):
     def __init__(self):
         super().__init__()
 
-    def _v_number_stokes(self):
-        hit("_v_number_stokes")
-        return 1
-
-    def _v_number_spectrometer(self):
-        hit("_v_number_spectrometer")
-        return 1
-
     def reflectance(self, sd, i, skip_jacobian=False):
         hit("reflectance")
         return rf.Spectrum(sd, rf.SpectralRange(np.full(sd.data.shape[0], 0.5), rf.Unit("sr^-1")))
-
-    def stokes(self, sd, i):
-        hit("stokes")
-        return np.full((sd.data.shape[0], 1), 0.5)
-
-    def stokes_and_jacobian(self, sd, i):
-        hit("stokes_and_jacobian")
-        return rf.ArrayAd_double_2(np.full((sd.data.shape[0], 1), 0.5))
 
 
 class PySpectralWindow(rf.SpectralWindow):

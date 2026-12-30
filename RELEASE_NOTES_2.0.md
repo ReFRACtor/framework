@@ -374,6 +374,9 @@ from the plan's table when the bindings change.
   release after 2.0; `OssForwardModel` still needs it. A forward model written in Python doesn't have to define it. The setters of
   `StandardForwardModel` for the instrument, the spectral window and the sampling make a new spectral grid, which replaces one set
   through `spectral_grid`: set that last. The Python `OSSForwardModel` reads its training file in the constructor.
+* `RadiativeTransfer` has only `reflectance`. `number_stokes`, `number_spectrometer`, `stokes` and `stokes_and_jacobian` are in
+  `RadiativeTransferFixedStokesCoefficient`, the base of LIDORT, VLIDORT, 2stream, L-Rad, LSI and PCA. A radiative transfer written in
+  Python on `RadiativeTransferImpBase` needs to define only `reflectance`.
 * `SampleGrid.sample_grid` is removed, use `pixel_grid`, which had the same value. A sample grid written in Python defines
   `_v_pixel_grid` in place of `_v_sample_grid`. `IlsImpBase.sample_grid()`, which gives the `SampleGrid` object, is unchanged.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million

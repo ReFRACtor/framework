@@ -576,17 +576,15 @@ def _make_rt_class():
     return MusesRtLike
 # Origin: plan FT6, DR11
 # muses: python/refractor/muses/muses_radiative_transfer_vlidort.py:17 and muses_radiative_transfer_oss.py:21:
-# pure virtuals number_stokes and number_spectrometer are left undefined; the object is constructed and used
-# through reflectance; the undefined ones raise "pure virtual method called".
-def test_rt_subclass_with_undefined_pure_virtuals_is_constructed_and_used():
+# number_stokes and number_spectrometer aren't defined; the object is constructed and used through reflectance.
+# Those two and the Stokes functions aren't in the base class any more (DR11), the ones muses defines stay its own.
+def test_rt_subclass_with_only_reflectance_is_constructed_and_used():
     rt = _make_rt_class()(3.0)
     assert rt.reflectance(_sd(), 0).spectral_range.data == pytest.approx([3.0, 3.0, 3.0])
     assert rt.clone().scale == 3.0
     assert rt.desc() == "MusesRtLike"
-    with pytest.raises(RuntimeError, match="pure virtual"):
-        rt.number_spectrometer
-    with pytest.raises(RuntimeError, match="pure virtual"):
-        rt.number_stokes
+    for name in ("number_spectrometer", "number_stokes"):
+        assert not hasattr(rt, name)
     with pytest.raises(NotImplementedError):
         rt.stokes(_sd(), 0)
 

@@ -464,20 +464,8 @@ class PyRt(rf.RadiativeTransferImpBase):
     def __init__(self):
         super().__init__()
 
-    def _v_number_stokes(self):
-        return 1
-
-    def _v_number_spectrometer(self):
-        return 1
-
     def reflectance(self, sd, i, skip_jacobian=False):
         return rf.Spectrum(sd, rf.SpectralRange(np.full(sd.data.shape[0], 0.5), rf.Unit("sr^-1")))
-
-    def stokes(self, sd, i):
-        return np.full((sd.data.shape[0], 1), 0.5)
-
-    def stokes_and_jacobian(self, sd, i):
-        return rf.ArrayAd_double_2(np.full((sd.data.shape[0], 1), 0.5))
 
 
 # Origin: plan FT3(f), DR9 (the pointer notification of StandardForwardModel,

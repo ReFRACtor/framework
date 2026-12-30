@@ -18,7 +18,12 @@ class RadiativeTransferFixedStokesCoefficient: public RadiativeTransfer,
 public:
   virtual ~RadiativeTransferFixedStokesCoefficient();
   %python_attribute(stokes_coefficient, boost::shared_ptr<StokesCoefficient>);
+  %python_attribute_abstract(number_stokes, int)
   %python_attribute(number_spectrometer, virtual int)
+  virtual blitz::Array<double, 2> stokes(const FullPhysics::SpectralDomain& Spec_domain,
+					 int Spec_index) const = 0;
+  virtual ArrayAd<double, 2> stokes_and_jacobian
+  (const FullPhysics::SpectralDomain& Spec_domain, int Spec_index) const = 0;
   virtual Spectrum reflectance
   (const SpectralDomain& Spec_domain, int Spec_index, 
    bool Skip_jacobian = false) const;

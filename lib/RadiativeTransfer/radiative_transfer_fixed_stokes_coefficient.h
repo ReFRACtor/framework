@@ -8,6 +8,16 @@ namespace FullPhysics {
 /****************************************************************/ /**
   For GOSAT and OCO, we have a set of stokes coefficients to go from
   Stokes vector to radiation. This class captures that common behavior.
+
+  We support both vector and scalar calculations. Because of the large
+  size of the arrays returned, we often use only a subset of the
+  stokes parameters given by number_stokes(). This can be up to 4, in
+  which case we return I, Q, U and V (in that order). For Gosat, we
+  commonly return 3 parameters: I, Q and U.
+
+  If the Radiative Transfer code is scalar, then you can either set
+  the number_stokes() to 1 and return I, or just set the terms other
+  than I to 0.
 *******************************************************************/
 
 class RadiativeTransferFixedStokesCoefficient
@@ -25,13 +35,49 @@ public:
   }
 
   //-----------------------------------------------------------------------
+  /// Number of stokes parameters we will return in stokes and
+  /// stokes_and_jacobian.
+  //-----------------------------------------------------------------------
+
+  virtual int number_stokes() const = 0;
+
+  //-----------------------------------------------------------------------
   /// Number of spectrometer we have.
   //-----------------------------------------------------------------------
 
-  int number_spectrometer() const override
+  virtual int number_spectrometer() const
   {
     return stokes_coef->stokes_coefficient().rows();
   }
+
+  //-----------------------------------------------------------------------
+  /// Calculate stokes vector for the given set of wavenumbers/wavelengths.
+  ///
+  /// \param Spec_domain List of wavenumber/wavelength to calculate for.
+  /// \param Spec_index The Spectral index
+  /// \return The set of stokes coefficients. This is
+  ///      Spec_domain.data().rows() x number_stokes() in size.
+  //-----------------------------------------------------------------------
+
+  virtual blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
+                                         int Spec_index) const = 0;
+
+  //-----------------------------------------------------------------------
+  /// Calculate stokes vector for the given set of
+  /// wavenumbers/wavelengths. This also calculates the Jacobian of the
+  /// stokes with respect to the state vector elements.
+  ///
+  /// \param Spec_domain List of wavenumber/wavelength to calculate for.
+  /// \param Spec_index The Spectral index
+  /// \return The set of stokes coefficients, along with derivatives with
+  ///   respect to the state vector elements. This is
+  ///   Spec_domain.data().rows() x number_stokes() in size.
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 2>
+  stokes_and_jacobian(const SpectralDomain& Spec_domain,
+                      int Spec_index) const = 0;
+
   Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
                        bool Skip_jacobian = false) const override;
   void print(std::ostream& Os,

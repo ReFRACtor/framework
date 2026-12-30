@@ -18,10 +18,10 @@ namespace FullPhysics {
 class AlbedoRt : public RadiativeTransfer {
 public:
   explicit AlbedoRt(const boost::shared_ptr<Ground>& G) : ground(G) {}
-  int number_stokes() const override { return 1; }
-  int number_spectrometer() const override { return 3; }
+  int number_stokes() const { return 1; }
+  int number_spectrometer() const { return 3; }
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,
-                                         int Spec_index) const override
+                                         int Spec_index) const
   {
     blitz::Array<double, 1> wn(Spec_domain.wavenumber());
     ArrayAd<double, 2> res;
@@ -35,7 +35,7 @@ public:
     return res;
   }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
-                                 int Spec_index) const override
+                                 int Spec_index) const
   {
     return stokes_and_jacobian(Spec_domain, Spec_index).value();
   }

@@ -272,24 +272,12 @@ def test_oss_forward_model_defines_each_method_once():
 class _ConstantRt(rf.RadiativeTransferImpBase):
     """A radiative transfer with 47 state vector elements that costs nothing"""
 
-    def _v_number_stokes(self):
-        return 1
-
-    def _v_number_spectrometer(self):
-        return 1
-
     def reflectance(self, sd, i, skip_jacobian=False):
         n = sd.data.shape[0]
         value = np.full(n, 0.5)
         if not skip_jacobian:
             value = rf.ArrayAd_double_1(value, np.full((n, 47), 2.0))
         return rf.Spectrum(sd, rf.SpectralRange(value, rf.Unit("sr^-1")))
-
-    def stokes(self, sd, i):
-        return np.full((sd.data.shape[0], 1), 0.5)
-
-    def stokes_and_jacobian(self, sd, i):
-        return rf.ArrayAd_double_2(np.full((sd.data.shape[0], 1), 0.5))
 
 
 def _constant_oss_fm(*jacobian_ids):
