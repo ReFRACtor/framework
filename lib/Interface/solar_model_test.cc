@@ -59,6 +59,18 @@ BOOST_AUTO_TEST_CASE(apply_solar_model_units)
   CHECK_THROW_EXCEPTION_CONTAINS(m->apply_solar_model(bad),
                                  "SolarModel::apply_solar_model expects the "
                                  "input spectrum to be in units of");
+  // A transmittance is accepted, it gives the same numbers
+  // Origin: plan FD4, bug 27
+  Spectrum refl(SpectralDomain(wn, units::inv_cm),
+                SpectralRange(d, units::inv_sr));
+  Spectrum trans(SpectralDomain(wn, units::inv_cm),
+                 SpectralRange(d, units::dimensionless));
+  Spectrum r1 = m->apply_solar_model(refl);
+  Spectrum r2 = m->apply_solar_model(trans);
+  BOOST_CHECK_MATRIX_CLOSE(r1.spectral_range().data(),
+                           r2.spectral_range().data());
+  BOOST_CHECK(r1.spectral_range().units() ==
+              r2.spectral_range().units() * units::inv_sr);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

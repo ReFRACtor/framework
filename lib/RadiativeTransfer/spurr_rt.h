@@ -54,6 +54,14 @@ public:
     return stokes_coef->stokes_coefficient().cols();
   }
 
+  Unit reflectance_units() const override
+  {
+    // The units of planck(), the source the atmosphere and surface give
+    if(do_thermal_emission && !do_solar_sources)
+      return units::W / units::m / units::m / units::sr / units::inv_cm;
+    return units::inv_sr;
+  }
+
   /// Number of quadtature streams in the cosine half space
   int number_stream() const override = 0;
 

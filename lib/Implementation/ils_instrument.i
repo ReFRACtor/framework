@@ -24,7 +24,7 @@ public:
   virtual Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
-    int Spec_index) const;
+    int Spec_index, bool Skip_jacobian = false) const;
   virtual void notify_update(const Ils& D);
   virtual void notify_update(const InstrumentCorrection& C);
   boost::shared_ptr<Ils> ils(int Spec_index) const;

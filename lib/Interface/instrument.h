@@ -38,13 +38,15 @@ public:
   /// \param High_resolution_spectrum High resolution spectrum.
   /// \param Pixel_list List of pixels to include in radiance
   /// \param Spec_index Spectral index
+  /// \param Skip_jacobian If true, the result has no Jacobian, also when
+  ///   the instrument itself has parameters that are retrieved.
   /// \return Spectrum with instrument model applied.
   //-----------------------------------------------------------------------
 
   virtual Spectrum
   apply_instrument_model(const Spectrum& High_resolution_spectrum,
-                         const std::vector<int>& Pixel_list,
-                         int Spec_index) const = 0;
+                         const std::vector<int>& Pixel_list, int Spec_index,
+                         bool Skip_jacobian = false) const = 0;
 
   //-----------------------------------------------------------------------
   /// This is the pixel wavenumber/wavelength for each pixel.

@@ -27,6 +27,10 @@ public:
         const HdfFile& Config_file, const std::string& Lsi_group = "LSI",
         double Water_vapor_fraction_threshold = 0.8);
   int number_stokes() const override { return high_stream_rt->number_stokes(); }
+  Unit reflectance_units() const override
+  {
+    return high_stream_rt->reflectance_units();
+  }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
                                  int Spec_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,

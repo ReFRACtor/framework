@@ -57,7 +57,7 @@ IlsInstrument::IlsInstrument(
 Spectrum
 IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
                                       const std::vector<int>& Pixel_list,
-                                      int Spec_index) const
+                                      int Spec_index, bool Skip_jacobian) const
 {
   range_check(Spec_index, 0, number_spectrometer());
 
@@ -95,8 +95,8 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
   // if they are not needed. A constant radiance isn't enough to say so:
   // the pixel grid has a Jacobian when the dispersion is retrieved.
   SpectralRange res_sr;
-  if(hres_sr->data_ad().number_variable() > 0 ||
-     full.data_ad().number_variable() > 0) {
+  if(!Skip_jacobian && (hres_sr->data_ad().number_variable() > 0 ||
+                        full.data_ad().number_variable() > 0)) {
     ArrayAd<double, 1> rad_ad =
         ils_[static_cast<std::size_t>(Spec_index)]->apply_ils(
             hres_sd->data(), hres_sr->data_ad(), Pixel_list);
@@ -113,6 +113,9 @@ IlsInstrument::apply_instrument_model(const Spectrum& High_resolution_spectrum,
       i->apply_correction(
           ils_[static_cast<std::size_t>(Spec_index)]->pixel_grid(), Pixel_list,
           res_sr);
+      // A correction adds the Jacobian of its own parameters
+      if(Skip_jacobian)
+        res_sr = SpectralRange(res_sr.data(), res_sr.units());
     }
   }
 

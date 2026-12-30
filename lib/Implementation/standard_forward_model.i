@@ -54,7 +54,7 @@ public:
   %python_attribute_with_set(spectral_grid, boost::shared_ptr<ForwardModelSpectralGrid>);
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
 
-  Spectrum apply_spectrum_corrections(const Spectrum& highres_spec, int sensor_index) const;
+  Spectrum apply_spectrum_corrections(const Spectrum& highres_spec, int sensor_index, bool Skip_jacobian = false) const;
 
   virtual void add_observer(Observer<boost::shared_ptr<FullPhysics::NamedSpectrum> >& Obs); 
   virtual void remove_observer(Observer<boost::shared_ptr<FullPhysics::NamedSpectrum> >& Obs);

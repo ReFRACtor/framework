@@ -24,6 +24,7 @@ public:
   }
   int number_stokes() const override { return rt_->number_stokes(); }
   int number_stream() const override { return rt_->number_stream(); }
+  Unit reflectance_units() const override { return rt_->reflectance_units(); }
   blitz::Array<double, 1>
   stokes_single_wn(double Wn, int Spec_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =

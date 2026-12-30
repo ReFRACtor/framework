@@ -144,6 +144,10 @@ public:
          const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   int number_stokes() const override { return LRadRtBase::number_stokes(); }
   int number_stream() const override { return LRadRtBase::number_stream(); }
+  Unit reflectance_units() const override
+  {
+    return rt ? rt->reflectance_units() : units::inv_sr;
+  }
   blitz::Array<double, 1>
   stokes_single_wn(double Wn, int Spec_index,
                    const boost::shared_ptr<OpticalProperties>& Opt_prop =
@@ -191,6 +195,10 @@ public:
       const LRadDriver::PsMode ps_mode = LRadDriver::DETECT);
   int number_stokes() const override { return LRadRtBase::number_stokes(); }
   int number_stream() const override { return LRadRtBase::number_stream(); }
+  Unit reflectance_units() const override
+  {
+    return rt ? rt->reflectance_units() : units::inv_sr;
+  }
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
                                  int Spec_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,

@@ -198,6 +198,9 @@ BOOST_AUTO_TEST_CASE(create_and_accessors)
   Array<double, 1> wn(2);
   wn = 13145.0, 13146.0;
   SpectralDomain sd(wn, units::inv_cm);
+  // Origin: plan FD4, bug 27: a transmittance, which has no units
+  BOOST_CHECK(rt->reflectance(sd, 0, true).spectral_range().units() ==
+              units::dimensionless);
   ArrayAd<double, 2> st = rt->stokes_and_jacobian(sd, 0);
   check_snapshot_ad("stokes", st, 1e-10, rt_jacobian_tol);
   REFRACTOR_CHECK_SNAPSHOT("stokes_value_only", rt->stokes(sd, 0));

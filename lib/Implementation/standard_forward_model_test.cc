@@ -472,6 +472,16 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
                            r0.spectral_range().data());
   BOOST_CHECK_MATRIX_CLOSE(fm.radiance_all().spectral_range().data(),
                            r0.spectral_range().data());
+  // Without the Jacobian there is none left from the instrument and the
+  // spectrum effects either, which have state vector elements of their own.
+  // Origin: plan FD4, bug 166 (JPL #83)
+  Spectrum rj = fm.radiance(0);
+  BOOST_CHECK(!rj.spectral_range().data_ad().is_constant());
+  BOOST_CHECK(r0.spectral_range().data_ad().is_constant());
+  BOOST_CHECK(r0.spectral_domain().data_ad().is_constant());
+  BOOST_CHECK(all.spectral_range().data_ad().is_constant());
+  BOOST_CHECK_MATRIX_CLOSE(rj.spectral_range().data(),
+                           r0.spectral_range().data());
   // apply_spectrum_corrections on the RT's output gives the radiance.
   Spectrum hres =
       s.rt->reflectance(fm.spectral_grid()->high_resolution_grid(0), 0, true);

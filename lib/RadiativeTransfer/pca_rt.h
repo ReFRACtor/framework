@@ -69,6 +69,11 @@ public:
     return stokes_coef->stokes_coefficient().cols();
   }
 
+  Unit reflectance_units() const override
+  {
+    return lidort_rt->reflectance_units();
+  }
+
   blitz::Array<double, 2> stokes(const SpectralDomain& Spec_domain,
                                  int Spec_index) const override;
   ArrayAd<double, 2> stokes_and_jacobian(const SpectralDomain& Spec_domain,

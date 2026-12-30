@@ -160,7 +160,7 @@ Spectrum ChapmanBoaRT::reflectance(const SpectralDomain& Spec_domain,
   else
     res.reference(
         stokes_and_jacobian(Spec_domain, Spec_index)(Range::all(), 0));
-  return Spectrum(Spec_domain, SpectralRange(res, units::inv_sr));
+  return Spectrum(Spec_domain, SpectralRange(res, units::dimensionless));
 }
 
 blitz::Array<double, 2> ChapmanBoaRT::stokes(const SpectralDomain& Spec_domain,

@@ -174,17 +174,28 @@ def test_pca_thermal_jacobian(thermal_setup):
                                    err_msg=sv.state_vector_name[i])
 
 
-# Origin: plan F0 step 8b (probe first), bug list row 27.
-# RadiativeTransferFixedStokesCoefficient::reflectance labels the result sr^-1 whatever the sources,
-# but the thermal source is the blackbody radiance, in W/m^2/sr/cm^-1 (as rf.planck).
+# Origin: plan F0 step 8b and FD4, bug list row 27. The thermal source is the blackbody radiance, in
+# W/m^2/sr/cm^-1 (as rf.planck), so that is what an RT with only that source returns. With the sun it is sr^-1.
 @require_serialize
-@pytest.mark.xfail(strict=True, reason="bug 27: thermal-only RT reflectance is labelled sr^-1, not the Planck units")
-def test_lidort_thermal_only_units(thermal_setup):
+@pytest.mark.parametrize("kind", ["lidort", "vlidort", "twostream", "first_order", "hres", "pca"])
+@pytest.mark.parametrize("solar,thermal", [(False, True), (True, False), (True, True)])
+def test_reflectance_units(thermal_setup, kind, solar, thermal):
     sv, x0, tatm, stokes, (sza, zen, azm) = thermal_setup
-    rt = rf.LidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, False, True)
-    sd = rf.SpectralDomain(np.array([WN]), rf.Unit("cm^-1"))
-    r = rt.reflectance(sd, SPEC_INDEX, True)
-    planck_units = rf.Unit("W / m^2 / sr / cm^-1")
-    u = r.spectral_range.units
-    assert u.is_commensurate(planck_units)
-    assert u.conversion_to_si == pytest.approx(planck_units.conversion_to_si)
+    lidort = rf.LidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, solar, thermal)
+    rt = {
+        "lidort": lambda: lidort,
+        "vlidort": lambda: rf.VlidortRt(tatm, stokes, sza, zen, azm, False, 4, 8, False, 3, solar, thermal),
+        "twostream": lambda: rf.TwostreamRt(tatm, stokes, sza, zen, azm, True, solar, thermal),
+        "first_order": lambda: rf.FirstOrderRt(tatm, stokes, sza, zen, azm, 4, 8, solar, thermal),
+        "hres": lambda: rf.HresWrapper(lidort),
+        "pca": lambda: rf.PCARt(tatm, "CO2", rf.PCABinning.UVVSWIR_V3, 9, 2, stokes, sza, zen, azm, 4, 8,
+                                solar, thermal),
+    }[kind]()
+    expected = rf.Unit("sr^-1") if solar else rf.Unit("W / m^2 / sr / cm^-1")
+    assert rt.reflectance_units.is_commensurate(expected)
+    assert rt.reflectance_units.conversion_to_si == pytest.approx(expected.conversion_to_si)
+    if kind in ("lidort", "twostream"):
+        sd = rf.SpectralDomain(np.array([WN]), rf.Unit("cm^-1"))
+        u = rt.reflectance(sd, SPEC_INDEX, True).spectral_range.units
+        assert u.is_commensurate(expected)
+        assert u.conversion_to_si == pytest.approx(expected.conversion_to_si)

@@ -92,7 +92,8 @@ public:
   }
 
   virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec,
-                                              int sensor_index) const;
+                                              int sensor_index,
+                                              bool Skip_jacobian = false) const;
 
   const boost::shared_ptr<ForwardModelSpectralGrid>& spectral_grid() const
   {

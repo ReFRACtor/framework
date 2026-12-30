@@ -46,7 +46,7 @@ Spectrum RadiativeTransferFixedStokesCoefficient::reflectance(
       Array<double, 2> stoke_jac(
           stk.jacobian()(Range::all(), stokes_idx, Range::all()));
       SpectralRange stoke_range(ArrayAd<double, 1>(stoke_val, stoke_jac),
-                                units::inv_sr);
+                                reflectance_units());
       boost::shared_ptr<NamedSpectrum> stoke_ptr(new NamedSpectrum(
           Spec_domain, stoke_range,
           "stokes_" + std::string(stoke_names[stokes_idx]), Spec_index));
@@ -76,5 +76,5 @@ Spectrum RadiativeTransferFixedStokesCoefficient::reflectance(
             Spec_index, Range(0, number_stokes() - 1), Range::all()));
     res.jacobian() = sum(stk.value()(i1, i3) * stokes_coef_jac_sub(i3, i2), i3);
   }
-  return Spectrum(Spec_domain, SpectralRange(res, units::inv_sr));
+  return Spectrum(Spec_domain, SpectralRange(res, reflectance_units()));
 }

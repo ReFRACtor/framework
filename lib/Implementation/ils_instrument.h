@@ -26,7 +26,8 @@ public:
   }
   Spectrum apply_instrument_model(const Spectrum& High_resolution_spectrum,
                                   const std::vector<int>& Pixel_list,
-                                  int Spec_index) const override;
+                                  int Spec_index,
+                                  bool Skip_jacobian = false) const override;
   SpectralDomain pixel_spectral_domain(int Spec_index) const override
   {
     range_check(Spec_index, 0, number_spectrometer());

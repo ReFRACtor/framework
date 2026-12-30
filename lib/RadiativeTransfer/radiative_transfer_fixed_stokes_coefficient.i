@@ -9,6 +9,7 @@
 %base_import(named_spectrum)
 %import "spectral_domain.i"
 %import "stokes_coefficient.i"
+%import "unit.i"
 
 %fp_shared_ptr(FullPhysics::RadiativeTransferFixedStokesCoefficient);
 
@@ -24,6 +25,7 @@ public:
 					 int Spec_index) const = 0;
   virtual ArrayAd<double, 2> stokes_and_jacobian
   (const FullPhysics::SpectralDomain& Spec_domain, int Spec_index) const = 0;
+  %python_attribute(reflectance_units, virtual Unit)
   virtual Spectrum reflectance
   (const SpectralDomain& Spec_domain, int Spec_index, 
    bool Skip_jacobian = false) const;

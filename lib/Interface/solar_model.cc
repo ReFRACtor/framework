@@ -26,17 +26,22 @@ REGISTER_LUA_END()
 /// Apply the solar model.
 ///
 /// \param Spec Spectrum without solar model applied. This is per
-///          solid angle, e.g., sr^-1 (RT code generates "sun-normalized" output)
+///          solid angle, e.g., sr^-1 (RT code generates "sun-normalized"
+///          output), or a transmittance without units (ChapmanBoaRT, which
+///          looks at the sun)
 /// \return Spectrum with solar model applied.
 //-----------------------------------------------------------------------
 
 Spectrum SolarModel::apply_solar_model(const Spectrum& Spec) const
 {
-  if(!Spec.spectral_range().units().is_commensurate(units::inv_sr)) {
+  const Unit& u = Spec.spectral_range().units();
+  if(!u.is_commensurate(units::inv_sr) &&
+     !u.is_commensurate(units::dimensionless)) {
     Exception e;
     e << "SolarModel::apply_solar_model expects the input spectrum to be in "
          "units of\n"
-      << "inverse solid angle (e.g., sr^-1). Instead, it was passed a spectrum "
+      << "inverse solid angle (e.g., sr^-1), or without units. Instead, it was "
+         "passed a spectrum "
          "with\n"
       << "units of:\n"
       << Spec.spectral_range().units() << "\n";

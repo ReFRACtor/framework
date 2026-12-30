@@ -78,6 +78,19 @@ public:
   stokes_and_jacobian(const SpectralDomain& Spec_domain,
                       int Spec_index) const = 0;
 
+  //-----------------------------------------------------------------------
+  /// Units of the Stokes vector and of what reflectance returns. This is
+  /// sr^-1, the radiance for a solar irradiance of 1, or W / m^2 / sr /
+  /// cm^-1 when the only source is thermal emission.
+  ///
+  /// With both sources the two are added as they are and the units are
+  /// sr^-1. The sum means something only if the solar irradiance is 1 in
+  /// the units of the thermal emission, so calculate the two separately and
+  /// add them after the solar model.
+  //-----------------------------------------------------------------------
+
+  virtual Unit reflectance_units() const { return units::inv_sr; }
+
   Spectrum reflectance(const SpectralDomain& Spec_domain, int Spec_index,
                        bool Skip_jacobian = false) const override;
   void print(std::ostream& Os,

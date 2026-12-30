@@ -377,6 +377,13 @@ from the plan's table when the bindings change.
 * `RadiativeTransfer` has only `reflectance`. `number_stokes`, `number_spectrometer`, `stokes` and `stokes_and_jacobian` are in
   `RadiativeTransferFixedStokesCoefficient`, the base of LIDORT, VLIDORT, 2stream, L-Rad, LSI and PCA. A radiative transfer written in
   Python on `RadiativeTransferImpBase` needs to define only `reflectance`.
+* The units of what an RT returns are right when thermal emission is the only source, W / m^2 / sr / cm^-1, and for `ChapmanBoaRT`, a
+  transmittance without units; both were labelled sr^-1. The numbers are the same. `RadiativeTransferFixedStokesCoefficient` has
+  `reflectance_units`. A solar model accepts a spectrum without units, and now refuses one of thermal emission, which it multiplied
+  by the solar spectrum before.
+* `StandardForwardModel.radiance(i, True)` returns no Jacobian. Before, the instrument and the spectrum effects still calculated the
+  one of their own parameters. `Instrument.apply_instrument_model` has a fourth argument `Skip_jacobian`, false by default; an
+  instrument written in Python has to accept it.
 * `SampleGrid.sample_grid` is removed, use `pixel_grid`, which had the same value. A sample grid written in Python defines
   `_v_pixel_grid` in place of `_v_sample_grid`. `IlsImpBase.sample_grid()`, which gives the `SampleGrid` object, is unchanged.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million

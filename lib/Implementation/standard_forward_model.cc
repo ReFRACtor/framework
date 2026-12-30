@@ -87,11 +87,26 @@ Spectrum StandardForwardModel::radiance(int sensor_index,
   notify_spectrum_update(highres_spec, "high_res_rt", sensor_index);
 
   Spectrum convolved_spec =
-      apply_spectrum_corrections(highres_spec, sensor_index);
+      apply_spectrum_corrections(highres_spec, sensor_index, Skip_jacobian);
 
   notify_spectrum_update(convolved_spec, "convolved", sensor_index);
 
   return convolved_spec;
+}
+
+namespace {
+void drop_jacobian(Spectrum& S)
+{
+  const SpectralDomain& d = S.spectral_domain();
+  const SpectralRange& r = S.spectral_range();
+  if(d.data_ad().is_constant() && r.data_ad().is_constant())
+    return;
+  const SpectralDomain dom =
+      (d.sample_index().rows() > 0
+           ? SpectralDomain(d.data(), d.sample_index(), d.units())
+           : SpectralDomain(d.data(), d.units()));
+  S = Spectrum(dom, SpectralRange(r.data(), r.units(), r.uncertainty()));
+}
 }
 
 //-----------------------------------------------------------------------
@@ -99,14 +114,19 @@ Spectrum StandardForwardModel::radiance(int sensor_index,
 /// * Interpolation to uniform grid
 /// * Application of spectrum effects
 /// * Application of instrument model
+///
+/// With Skip_jacobian the result and the spectra the observers get have no
+/// Jacobian. The spectrum effects aren't told: they are also written in
+/// Python, with the two arguments they have. What they add is dropped.
 //-----------------------------------------------------------------------
 
-Spectrum
-StandardForwardModel::apply_spectrum_corrections(const Spectrum& highres_spec,
-                                                 int sensor_index) const
+Spectrum StandardForwardModel::apply_spectrum_corrections(
+    const Spectrum& highres_spec, int sensor_index, bool Skip_jacobian) const
 {
   Spectrum highres_spec_intepolated =
       g->interpolate_spectrum(highres_spec, sensor_index);
+  if(Skip_jacobian)
+    drop_jacobian(highres_spec_intepolated);
   notify_spectrum_update(highres_spec_intepolated, "high_res_interpolated",
                          sensor_index);
 
@@ -114,13 +134,16 @@ StandardForwardModel::apply_spectrum_corrections(const Spectrum& highres_spec,
       spec_effect[static_cast<std::size_t>(sensor_index)]) {
     if(i) {
       i->apply_effect(highres_spec_intepolated, *g);
+      if(Skip_jacobian)
+        drop_jacobian(highres_spec_intepolated);
       notify_spectrum_update(highres_spec_intepolated,
                              "high_res_spec_effect_" + i->name(), sensor_index);
     }
   }
 
-  return inst->apply_instrument_model(
-      highres_spec_intepolated, g->pixel_list(sensor_index), sensor_index);
+  return inst->apply_instrument_model(highres_spec_intepolated,
+                                      g->pixel_list(sensor_index), sensor_index,
+                                      Skip_jacobian);
 }
 
 void StandardForwardModel::notify_spectrum_update(const Spectrum& updated_spec,

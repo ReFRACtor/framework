@@ -36,7 +36,7 @@ public:
   virtual Spectrum apply_instrument_model(
     const Spectrum& High_resolution_spectrum,
     const std::vector<int>& Pixel_list,
-    int Spec_index) const = 0;
+    int Spec_index, bool Skip_jacobian = false) const = 0;
 
   // When implementing directors can not use %python_attribute here or else there will
   // be missing symbol problems in the director
