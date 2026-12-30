@@ -319,11 +319,13 @@ from the plan's table when the bindings change.
   changes anything. A NaN went to the components, and one that raised left the others with it.
 * `StateVector.attach(obs, start)` attaches an object at a given index, in place of writing `observer_claimed_size` before
   `add_observer` and restoring it after. If the state vector already has a state that long, the object is updated with it, so it has
-  its derivatives without an `update_state(sv.state)`. `StateVector.blocks` lists the name, start and length of what each attached
+  its derivatives without an `update_state(sv.state)`; a state of another layout must be replaced with `update_state` before use. `StateVector.blocks` lists the name, start and length of what each attached
   object uses; `check_blocks()` raises for elements used twice or by nothing. `GenericObject.find_unattached_state()` lists the
   subobjects that have state vector elements but aren't attached. Setting `observer_claimed_size` to place an object is deprecated
   and goes in the release after 2.0; setting it to the total size stays.
 * `StateVector.update_state` refuses a state too short for an attached object before it changes anything.
+* `RadianceScalingSvFit` and `RadianceScalingSvMusesFit` removed from a state vector lose its derivatives. They kept scaling the radiance with
+  them, which a later state then mixed with its own.
 * `StateVector.remove_observer(obs)` no longer keeps the object's state because an earlier call asked to.
 * Archives and pickles of an object that is part of the state (a pressure, a gas, a ground, ...) have its own part of the state and
   covariance, not all of them. Old ones can be read. C++: `SubStateVectorObserver` has no `sv_full` and `sv_cov_full` any more.
@@ -366,9 +368,13 @@ from the plan's table when the bindings change.
   with values from outside of the shorter gradient.
 * `ConnorSolverMAP` leaves the problem, the state vector and the fit statistic at the last good point when it gives up after too many
   diverging steps, or when the model gives a value that isn't finite. They stayed at the point that was refused.
+  The heritage `ConnorSolver` too, for its solution and statistic after too many diverging steps.
 * Copies of `SpectralDomain`, `SpectralRange`, `Spectrum` and `NamedSpectrum` in C++ have their own data, however they are made. Copy
   construction shared it for a `SpectralRange`, and for the sample index of a `SpectralDomain`, while assignment copied. They can be
   moved. `ArrayAd` and `blitz::Array` still share their data when copied, so a spectrum made from an array shares it with that array.
+  In Python `spectrum.spectral_range` is still the spectrum's own data, so a `SpectrumEffect` can change it, an element at a time:
+  `spectrum.spectral_range.data_ad[i] = value`.
+  What `Level1b.radiance(i)` returns is a copy, also for a `Level1bCache`.
 * C++: `SpurrBrdfType` is an `enum class`: write `SpurrBrdfType::LAMBERTIAN`, not `LAMBERTIAN`. The Spurr drivers, their BRDF drivers and
   `SpurrRt::surface_type` take and return it in place of `int`, so a class that overrides `surface_type`, `initialize_brdf_inputs`,
   `setup_brdf_inputs`, `initialize_brdf_kernel`, `initialize_kernel_parameters` or one of the `reflectance_` functions changes its signature.
@@ -384,9 +390,12 @@ from the plan's table when the bindings change.
   `RadiativeTransferFixedStokesCoefficient`, the base of LIDORT, VLIDORT, 2stream, L-Rad, LSI and PCA. A radiative transfer written in
   Python on `RadiativeTransferImpBase` needs to define only `reflectance`.
 * The units of what an RT returns are right when thermal emission is the only source, W / m^2 / sr / cm^-1, and for `ChapmanBoaRT`, a
-  transmittance without units; both were labelled sr^-1. The numbers are the same. `RadiativeTransferFixedStokesCoefficient` has
+  transmittance without units; both were labelled sr^-1. The numbers are the same. With a
+  solar model `ChapmanBoaRT`'s radiance has the solar spectrum's units, without sr^-1, so a measurement per steradian to compare it
+  with needs `ApplyInstrumentUnits`. `RadiativeTransferFixedStokesCoefficient` has
   `reflectance_units`. A solar model accepts a spectrum without units, and now refuses one of thermal emission, which it multiplied
   by the solar spectrum before.
+* The Python `OSSForwardModel` keeps the grid of the instrument, window and sampling it was made with: make a new one to replace a part.
 * `StandardForwardModel.radiance(i, True)` returns no Jacobian. Before, the instrument and the spectrum effects still calculated the
   one of their own parameters. `Instrument.apply_instrument_model` has a fourth argument `Skip_jacobian`, false by default; an
   instrument written in Python has to accept it.
@@ -401,7 +410,10 @@ from the plan's table when the bindings change.
   (`OpticalPropertiesWrtRt` before) and `OpticalProperties(OpticalProperties.WRT_INPUT)` with respect to the inputs' variables
   (`OpticalPropertiesWrtInput`). These two names, `OpticalPropertiesImpBase` and `OpticalPropertiesInitBase` are gone, and pickles of
   such objects can't be read. `OpticalPropertiesLsi` and `OpticalPropertiesPca` stay. An object initialized a second time no longer
-  keeps the totals of the first, and `WRT_INPUT` has the whole identity as `intermediate_jacobian` when the Rayleigh optical depth is constant.
+  keeps the totals of the first, and `WRT_INPUT` has the whole identity as `intermediate_jacobian` when the Rayleigh optical depth is constant,
+  and totals with the derivatives of the other inputs. `WRT_INPUT` refuses optical depths with different numbers of variables,
+  and takes a `num_jacobians` of 0 as not given. The LSI and PCA
+  classes refuse aerosol moments with derivatives, which they combined wrongly.
 * `AtmosphereStandard` has one constructor, with all ten arguments: the absorber, pressure, temperature, Rayleigh, aerosol, relative
   humidity, ground, surface temperature, altitudes and constants. `None` (`nullptr` in C++) leaves out the aerosol, the ground or the surface
   temperature. Python also has the form with eight arguments (no aerosol and no surface temperature), as before. In Lua it is
@@ -655,7 +667,7 @@ Nothing in framework or refractor-muses used these, unless noted.
   below the first or above the last wavenumber of the table uses that row.
 * `IlsTable` without interpolation in wavenumber uses the row nearest to the pixel's center (319). It used the last one below it, so with a
   row at each pixel's center, as the creator makes by default, a pixel had the row of the pixel before, and changed to its own when
-  rounding moved the center up. In the example configuration radiances change by up to 1e-4 and the Jacobian by up to 0.4% of its
+  rounding moved the center up. In the example configurations radiances change by up to 2e-4 and the Jacobian by up to 1% of its
   largest value. Interpolating tables aren't affected.
 * The Jacobian by the dispersion, an EOF or a radiance scaling is no longer lost when the high resolution radiance has no Jacobian (a
   step that retrieves only instrument parameters).
@@ -682,4 +694,4 @@ Nothing in framework or refractor-muses used these, unless noted.
   `fm_sv.attach(obj, pstart)`, adding `obj.sub_vector_size` to `pstart` after each object, in place of setting and restoring
   `observer_claimed_size`. The `fm_sv.update_state(fm_sv.state)` calls after attaching ("Initialize jacobians") aren't needed then.
 * Optional in 2.0: `muses/retrieval_array.py` can drop `_make_maps`, `_from_x_subset` and `_from_x_subset_exclude_gap` and their
-  assignments to `rf.StateMappingBasisMatrix`: framework has them, with the same results. Until then its own replace framework's.
+  assignments to `rf.StateMappingBasisMatrix`: framework has them, with the same results for a grid that is in order. Until then its own replace framework's.
