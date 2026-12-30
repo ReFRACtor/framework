@@ -1,7 +1,7 @@
 #include "temperature_level.h"
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
-#include "expected_failure_support.h"
+#include "generic_object_map.h"
 #include "pressure_sigma.h"
 #include "met_data_fixture.h"
 
@@ -93,18 +93,11 @@ BOOST_AUTO_TEST_CASE(serialization)
   temp_test.check_results(temp_lev_read);
 }
 
-// Origin: plan FT4, DR24 (design review 2026-12-07), bug 30. One input
-// changed and a value downstream read: the pressure grid changes and the
-// temperature is read at the new levels. TemperatureLevel interpolates on
-// the pressure grid of the moment it filled its cache
-// (temperature_level.cc, calc_temperature_grid) and only its own state
-// update invalidates the cache (temperature_imp_base.h,
-// update_sub_state_hook); it doesn't observe the pressure. So after the
-// surface pressure alone changes it still interpolates on the old grid
-// (bug 30, latent while the temperature is updated with the pressure;
-// Phase FD3 item 2, with DR24's dependency edges, decides it).
-BOOST_AUTO_TEST_CASE(pressure_changed_alone,
-                     *boost::unit_test::expected_failures(2))
+// Origin: plan FT4, DR24 (design review 2026-12-07), bug 30, fixed FD3. One
+// input changed and a value downstream read: the pressure grid changes and
+// the temperature is read at the new levels. Only the temperature's own
+// state update cleared its cache, so it still interpolated on the old grid.
+BOOST_AUTO_TEST_CASE(pressure_changed_alone)
 {
   Array<double, 1> a(3), b(3), t(3);
   a = 0;
@@ -121,8 +114,7 @@ BOOST_AUTO_TEST_CASE(pressure_changed_alone,
   p->set_surface_pressure(2000);
   BOOST_CHECK_CLOSE(p->pressure_grid().value.value()(1), 1200, 1e-10);
   // A temperature at a level is the level's value; halfway between the
-  // first two is 225 K. Both are read on the old grid now (287.5 K, and
-  // 325 K extrapolated).
+  // first two is 225 K.
   BOOST_CHECK_CLOSE(
       tl.temperature(AutoDerivativeWithUnit<double>(900, units::Pa))
           .value.value(),
@@ -131,12 +123,22 @@ BOOST_AUTO_TEST_CASE(pressure_changed_alone,
       tl.temperature(AutoDerivativeWithUnit<double>(1200, units::Pa))
           .value.value(),
       250.0, 1e-10);
-  check_expected_failures(2);
+  // Also after a round trip through an archive
+  auto m = boost::make_shared<GenericObjectMap>();
+  (*m)["p"] = p;
+  (*m)["t"] = boost::make_shared<TemperatureLevel>(t, p);
+  auto l = serialize_read_string<GenericObjectMap>(serialize_write_string(m));
+  auto p2 = boost::dynamic_pointer_cast<PressureSigma>((*l)["p"]);
+  auto t2 = boost::dynamic_pointer_cast<TemperatureLevel>((*l)["t"]);
+  const AutoDerivativeWithUnit<double> p450(450, units::Pa);
+  BOOST_CHECK_CLOSE(t2->temperature(p450).value.value(), 187.5, 1e-10);
+  p2->set_surface_pressure(1000);
+  BOOST_CHECK_CLOSE(t2->temperature(p450).value.value(), 225.0, 1e-10);
 }
 
 // The same with both in one state vector, as the configurations attach
 // them: one update reaches both, so the temperature follows the new
-// grid. (Shows why bug 30 is latent.)
+// grid.
 BOOST_AUTO_TEST_CASE(pressure_and_temperature_updated_together)
 {
   Array<double, 1> a(3), b(3), t(3);

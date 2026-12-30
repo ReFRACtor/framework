@@ -344,6 +344,16 @@ from the plan's table when the bindings change.
   objects; the values the first one doesn't retrieve became the second one's. Its `state_mapping` isn't the object passed in then.
 * `StateMappingBasisMatrix.from_x_subset`, `from_x_subset_exclude_gap` and `make_maps`, the class methods refractor-muses added to
   the class, are in framework. A retrieval grid with fewer than two points, out of order or with duplicates raises a `ValueError`.
+* `TemperatureLevel`, `TemperatureLevelOffset`, `AbsorberVmrLevel`, `AerosolShapeGaussian` and the other classes on `TemperatureImpBase`,
+  `AbsorberVmrImpBase` and `AerosolExtinctionImpBase` follow a change of the pressure they were made with. When only the pressure
+  changed (in a retrieval of the surface pressure without the temperature, for example) they kept the values and derivatives for the
+  old levels. A profile made with a `PressureWithCloudHandling` now fails when the cloud is switched on, since its levels are then
+  fewer: make it with the clear pressure, as the creators do.
+* The RT classes read the number of layers and the surface type at the start of a calculation, not when told of a change, when some
+  parts of the atmosphere may not have been updated. `AtmosphereStandard` tells its observers of a change of the absorber or of the
+  aerosol once, not twice.
+* Two `AutoDerivative` whose gradients have different sizes raise an exception when combined. A Release build gave a wrong result,
+  with values from outside of the shorter gradient.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.

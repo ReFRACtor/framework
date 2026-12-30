@@ -35,7 +35,10 @@ public:
   AutoDerivativeWithUnit<double>
   temperature(const AutoDerivativeWithUnit<double>& Press) const override
   {
+    if(!pressure_cache.cache_valid_flag())
+      cache.invalidate_cache();
     cache.fill_cache_if_needed(*this);
+    pressure_cache.cache_valid_flag(true);
     return AutoDerivativeWithUnit<double>(
         cache.tgrid(Press.convert(units::Pa).value), units::K);
   }
@@ -65,6 +68,7 @@ protected:
   {
     SubStateVectorArray<Temperature>::init(Coeff, Map);
     press = Press;
+    watch_pressure();
   }
 
   //-----------------------------------------------------------------------
@@ -87,7 +91,17 @@ protected:
 
   boost::shared_ptr<Pressure> press;
 private:
-  FP_SERIALIZABLE();
+  // Told by the pressure when it changes: the cached grid depends on its
+  // levels. Not in the archive. (cache itself can't be used for this: the
+  // archive would reach it by the pressure's pointer before it is written
+  // as a member.)
+  mutable CacheInvalidatedObserver pressure_cache;
+  void watch_pressure()
+  {
+    if(press)
+      press->add_cache_invalidated_observer(pressure_cache);
+  }
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 using SubStateVectorArrayTemperature = SubStateVectorArray<Temperature>;
 }

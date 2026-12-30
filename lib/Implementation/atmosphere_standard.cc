@@ -218,8 +218,9 @@ void AtmosphereStandard::initialize()
 {
   if(!absorber)
     throw Exception("Absorber is not allowed to be null in AtmosphereStandard");
+  // Each input is observed once, through one of the two lists: with both
+  // the RT would hear of each change twice.
   absorber->add_observer(*this);
-  absorber->add_cache_invalidated_observer(*this);
   if(!pressure)
     throw Exception("Pressure is not allowed to be null in AtmosphereStandard");
   pressure->add_cache_invalidated_observer(*this);
@@ -237,9 +238,7 @@ void AtmosphereStandard::initialize()
 
   if(aerosol) {
     aerosol->add_observer(*this);
-    aerosol->add_cache_invalidated_observer(*this);
   }
-  pressure->add_observer(*this);
 
   // Use a map caches, to allow the reuse of values needed outside of the
   // main spectral grid loops

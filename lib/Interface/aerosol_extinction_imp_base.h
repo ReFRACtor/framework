@@ -106,6 +106,7 @@ protected:
     SubStateVectorArray<AerosolExtinction>::init(Coeff, in_map);
     aerosol_name_ = Aerosol_name;
     press = Press;
+    watch_pressure();
   }
 
   //-----------------------------------------------------------------------
@@ -132,15 +133,24 @@ protected:
 private:
   void fill_cache() const
   {
-    if(cache_stale) {
+    if(cache_stale || !pressure_cache.cache_valid_flag()) {
       aext.resize_number_variable(coeff.number_variable());
       aext.jacobian() = 0;
       calc_aerosol_extinction();
     }
     cache_stale = false;
+    pressure_cache.cache_valid_flag(true);
   }
   std::string aerosol_name_;
-  FP_SERIALIZABLE();
+  // Told by the pressure when it changes: the cached values depend on its
+  // levels. Not in the archive.
+  mutable CacheInvalidatedObserver pressure_cache;
+  void watch_pressure()
+  {
+    if(press)
+      press->add_cache_invalidated_observer(pressure_cache);
+  }
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 using SubStateVectorArrayAerosolExtinction =
     SubStateVectorArray<AerosolExtinction>;

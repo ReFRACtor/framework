@@ -56,6 +56,7 @@ protected:
     cache_stale = true;
     gas_name_ = Gas_name;
     mapped_pressure = Mapped_Press;
+    watch_pressure();
     SubStateVectorArray<AbsorberVmr>::init(Coeff, in_map);
   }
 
@@ -82,12 +83,21 @@ protected:
 private:
   void fill_cache() const
   {
-    if(cache_stale)
+    if(cache_stale || !pressure_cache.cache_valid_flag())
       calc_vmr();
     cache_stale = false;
+    pressure_cache.cache_valid_flag(true);
   }
   std::string gas_name_;
-  FP_SERIALIZABLE();
+  // Told by the pressure when it changes: the cached values depend on its
+  // levels. Not in the archive.
+  mutable CacheInvalidatedObserver pressure_cache;
+  void watch_pressure()
+  {
+    if(mapped_pressure)
+      mapped_pressure->add_cache_invalidated_observer(pressure_cache);
+  }
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 using SubStateVectorArrayAbsorberVmr = SubStateVectorArray<AbsorberVmr>;
 }

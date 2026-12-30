@@ -7,11 +7,27 @@ SUB_STATE_VECTOR_ARRAY_SERIALIZE(AerosolExtinction,
                                  SubStateVectorArrayAerosolExtinction);
 
 template<class Archive>
-void AerosolExtinctionImpBase::serialize(
-    Archive& ar, [[maybe_unused]] const unsigned int version)
+void AerosolExtinctionImpBase::serialize(Archive& ar,
+                                         const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(SubStateVectorArrayAerosolExtinction) & FP_NVP(press) &
       FP_NVP_(aerosol_name);
+  FP_SPLIT_SAVE_LOAD(ar, version);
+}
+
+template<class Archive>
+void AerosolExtinctionImpBase::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
+{
+}
+
+// pressure_cache isn't in the archive, so the loaded pressure doesn't know it
+template<class Archive>
+void AerosolExtinctionImpBase::load([[maybe_unused]] Archive& ar,
+                                    [[maybe_unused]] const unsigned int version)
+{
+  watch_pressure();
 }
 
 FP_IMPLEMENT(AerosolExtinctionImpBase);

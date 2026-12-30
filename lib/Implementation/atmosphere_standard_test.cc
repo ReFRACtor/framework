@@ -4,6 +4,7 @@
 #include "generic_object_map.h"
 
 #include "atmosphere_standard.h"
+#include "aerosol_optical.h"
 #include "atmosphere_legacy.h"
 #include "altitude.h"
 #include "fp_serialize_support.h"
@@ -600,6 +601,48 @@ BOOST_AUTO_TEST_CASE(caches_follow_the_sensor)
                         col_ref[static_cast<std::size_t>(s)], 1e-12);
     }
   }
+}
+
+// Origin: FD3 (DR24). The absorber and the aerosol had the atmosphere in both
+// of their lists, so the RT was told of each change twice.
+BOOST_AUTO_TEST_CASE(told_once_of_a_change)
+{
+  class Count : public Observer<RtAtmosphere> {
+  public:
+    void notify_update(const RtAtmosphere&) override { ++n; }
+    int n = 0;
+  } count;
+  // A new one: the fixture's comes from an archive written when it was in
+  // both lists.
+  auto a = boost::make_shared<AtmosphereStandard>(
+      atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
+      atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
+      atm->ground(), atm->altitude_ptr(), atm->constant_ptr());
+  a->add_observer(count);
+  // Each in a state vector of its own, so nothing else changes
+  auto update = [&](SubStateVectorObserver& Obs) {
+    if(Obs.state_vector_start_index() >= 0)
+      statev->remove_observer(Obs);
+    StateVector sv;
+    sv.add_observer(Obs);
+    Array<double, 1> x(Obs.sub_vector_size());
+    x = 0.5;
+    count.n = 0;
+    sv.update_state(x);
+    const int n = count.n;
+    sv.remove_observer(Obs);
+    return n;
+  };
+  auto vmr = boost::dynamic_pointer_cast<SubStateVectorObserver>(
+      atm->absorber_ptr()->absorber_vmr("H2O"));
+  BOOST_REQUIRE(vmr);
+  BOOST_CHECK_EQUAL(update(*vmr), 1);
+  auto aer = boost::dynamic_pointer_cast<AerosolOptical>(atm->aerosol_ptr());
+  BOOST_REQUIRE(aer);
+  auto ext = boost::dynamic_pointer_cast<SubStateVectorObserver>(
+      aer->aerosol_extinction(0));
+  BOOST_REQUIRE(ext);
+  BOOST_CHECK_EQUAL(update(*ext), 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

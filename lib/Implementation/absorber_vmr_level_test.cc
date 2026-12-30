@@ -3,6 +3,7 @@
 #include "unit_test_support.h"
 #include "snapshot_test_support.h"
 #include "pressure_sigma.h"
+#include "generic_object_map.h"
 #include <locale>
 
 using namespace FullPhysics;
@@ -108,6 +109,32 @@ BOOST_AUTO_TEST_CASE(state_vector_name_other_locale)
   std::string name = avmr.state_vector_name_i(1);
   std::locale::global(old);
   BOOST_CHECK_EQUAL(name, expected);
+}
+
+// Origin: FD3 (bug 30, DC1). Only the pressure changes: the VMR was still
+// interpolated on the old levels.
+BOOST_AUTO_TEST_CASE(pressure_changed_alone)
+{
+  Array<double, 1> a(3), b(3), v(3);
+  a = 0;
+  b = 0.3, 0.6, 1.0;
+  v = 1, 2, 3;
+  auto p = boost::make_shared<PressureSigma>(a, b, 1000);
+  auto vmr = boost::make_shared<AbsorberVmrLevel>(p, v, "CO2");
+  const AutoDerivative<double> p600(600);
+  BOOST_CHECK_CLOSE(vmr->volume_mixing_ratio(p600).value(), 2.0, 1e-10);
+  p->set_surface_pressure(2000);
+  BOOST_CHECK_CLOSE(vmr->volume_mixing_ratio(p600).value(), 1.0, 1e-10);
+  // Also after a round trip through an archive
+  auto m = boost::make_shared<GenericObjectMap>();
+  (*m)["p"] = p;
+  (*m)["v"] = vmr;
+  auto l = serialize_read_string<GenericObjectMap>(serialize_write_string(m));
+  auto p2 = boost::dynamic_pointer_cast<PressureSigma>((*l)["p"]);
+  auto v2 = boost::dynamic_pointer_cast<AbsorberVmrLevel>((*l)["v"]);
+  BOOST_CHECK_CLOSE(v2->volume_mixing_ratio(p600).value(), 1.0, 1e-10);
+  p2->set_surface_pressure(1000);
+  BOOST_CHECK_CLOSE(v2->volume_mixing_ratio(p600).value(), 2.0, 1e-10);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
