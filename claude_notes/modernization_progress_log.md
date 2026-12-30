@@ -3643,3 +3643,26 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **Ruling (maintainer 2026-12-30), `Time.parse_time`:** what Boost's parser misread silently (a time zone offset, a negative hour, an hour, minute or
   second out of range), month names and separators other than `-`, `/` and `:` are refused with an error that shows the string. Kept: a blank for the
   `T`, no `Z`, text after the `Z` ignored, single digits, no minutes or seconds, `/` in the date, `24:00:00`, second 60.
+
+## 2026-12-30: Phase FD's missed configurations, F2's baseline
+
+`ci_local.sh release multiview minimums lua oss clang16 nobindings coverage newest`, on `84f22b77`, 07:17 to 12:21 (`../framework-build/fd1/ci_rest.log`):
+
+| Configuration | C++ | Python | Other |
+|---|---|---|---|
+| release | ok | 2790 passed, 101 skipped | ok |
+| multiview | ok | 2786, 105 | ok |
+| minimums | ok | 2786, 105 | ok |
+| lua | ok | (no pytest row in the log) | ok |
+| oss | ok | 2789, 102 | ok |
+| clang16 | ok | 2788, 103 | 4 new warnings, below |
+| nobindings | ok | (no pytest row in the log) | ok |
+| coverage | ok | 2786, 105 | no warnings baseline for this configuration (never had one) |
+| newest (canary) | `golden_archive`, `golden_archive_fixture` fail | 2784, 105, 2 failed | the archive number of Boost 1.93, as at F1's end |
+
+* `newest`'s two Python failures are `test_golden_shelve_fresh_write` and `_rewrite_identical` for `pressure_sigma.json`, one byte: the same archive number.
+* **clang's four new warnings**, all in code changed since the last clang build. Fixed before F2: `SampleGridImpBase` and `ObservationSvImpBase`
+  defaulted a copy constructor that can't exist, `InterpolatePoint` didn't declare its copy. Accepted, into the baseline:
+  `AerosolOptical::notify_remove` hides the other overloads, as `AtmosphereStandard`'s does.
+* coverage's Python tests took 6046 s, 3310 s on average before. Reason not looked into.
+* The comparison files of Phase FD in `../framework-build/fd1` are deleted (approved 2026-12-30).
