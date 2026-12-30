@@ -1,8 +1,9 @@
 # Adds the constructors for a retrieval grid that is a subset of the forward
 # model grid to StateMappingBasisMatrix from swig
 
-import numpy as np
+import itertools
 
+import numpy as np
 from refractor.framework_swig.state_mapping_basis_matrix import StateMappingBasisMatrix
 
 
@@ -32,7 +33,7 @@ def _make_maps(cls, x, ind, log_interp=True):
     if not np.all(np.diff(ret_x) > 0):
         raise ValueError("The retrieval grid needs to be in the order of the full grid, without duplicates")
     m_state = np.zeros((len(ind), len(x)))
-    for j, (x1, x2) in enumerate(zip(ret_x[:-1], ret_x[1:], strict=True)):
+    for j, (x1, x2) in enumerate(itertools.pairwise(ret_x)):
         k = (x >= x1) & (x <= x2)
         coef = (x2 - x[k]) / (x2 - x1)
         m_state[j, k] = coef
@@ -62,7 +63,7 @@ def _from_x_subset_exclude_gap(cls, x, ind, log_interp=True, gap_threshold=50.0)
         raise ValueError("x needs to be increasing")
     m_state, m_pars = cls.make_maps(x, ind + 1, log_interp)
     x_ret = x[ind]
-    for x1, x2 in zip(x_ret[:-1], x_ret[1:], strict=True):
+    for x1, x2 in itertools.pairwise(x_ret):
         if x2 - x1 > gap_threshold:
             m_state[:, (x > x1) & (x < x2)] = 0
     return cls(m_state.transpose(), m_pars.transpose())

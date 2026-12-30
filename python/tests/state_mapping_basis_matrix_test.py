@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 import refractor.framework as rf
 
 # Origin: plan FD2 (DR22), the constructors that were refractor-muses'
