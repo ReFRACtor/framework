@@ -16,7 +16,7 @@ namespace FullPhysics {
 *******************************************************************/
 class Spectrum : public Printable<Spectrum> {
 public:
-  Spectrum(const SpectralDomain& Spec_domain, const SpectralRange& Spec_range);
+  Spectrum(SpectralDomain Spec_domain, SpectralRange Spec_range);
 
   //-----------------------------------------------------------------------
   /// Spectral domain (i.e., wavenumber or wavelength).
@@ -36,10 +36,7 @@ public:
   /// Clones object into a new copy
   //-----------------------------------------------------------------------
 
-  const Spectrum clone() const
-  {
-    return Spectrum(spec_domain_.clone(), spec_range_.clone());
-  }
+  Spectrum clone() const { return *this; }
 
   virtual void print(std::ostream& Os) const { Os << "Spectrum"; }
 
@@ -47,8 +44,11 @@ public:
   Spectrum() = default;
   // Put in virtual table, again for use by SWIG
   ~Spectrum() override = default;
+  // A copy has its own data, as the parts do
   Spectrum(const Spectrum&) = default;
   Spectrum& operator=(const Spectrum&) = default;
+  Spectrum(Spectrum&&) = default;
+  Spectrum& operator=(Spectrum&&) = default;
 private:
   SpectralDomain spec_domain_;
   SpectralRange spec_range_;

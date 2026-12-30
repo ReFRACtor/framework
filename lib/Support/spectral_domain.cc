@@ -374,9 +374,5 @@ SpectralDomain SpectralDomain::add_padding(const DoubleWithUnit& padding) const
 
 SpectralDomain SpectralDomain::clone() const
 {
-  if(sindex_.rows() > 0) {
-    return SpectralDomain(data_.copy(), sindex_.copy(), units_);
-  } else {
-    return SpectralDomain(data_.copy(), units_);
-  }
+  return *this;
 }

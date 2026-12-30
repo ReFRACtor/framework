@@ -2,6 +2,7 @@
 
 #include "spectrum.h"
 #include "observer.h"
+#include <utility>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -14,16 +15,15 @@ public:
   /// Constructor.
   //-----------------------------------------------------------------------
 
-  NamedSpectrum(const SpectralDomain& Spec_domain,
-                const SpectralRange& Spec_range, const std::string& Name,
-                int Index)
-    : Spectrum(Spec_domain, Spec_range), name_(Name), index_(Index)
+  NamedSpectrum(SpectralDomain Spec_domain, SpectralRange Spec_range,
+                const std::string& Name, int Index)
+    : Spectrum(std::move(Spec_domain), std::move(Spec_range)), name_(Name),
+      index_(Index)
   {
   }
 
-  NamedSpectrum(const Spectrum& Spec, const std::string& Name, int Index)
-    : Spectrum(Spec.spectral_domain(), Spec.spectral_range()), name_(Name),
-      index_(Index)
+  NamedSpectrum(Spectrum Spec, const std::string& Name, int Index)
+    : Spectrum(std::move(Spec)), name_(Name), index_(Index)
   {
   }
 

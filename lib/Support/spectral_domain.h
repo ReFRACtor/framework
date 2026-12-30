@@ -31,10 +31,13 @@ class SpectralDomain : public Printable<SpectralDomain> {
 public:
   enum TypePreference : int { PREFER_WAVENUMBER, PREFER_WAVELENGTH };
 
+  /// A copy has its own data, so changing one of the two leaves the other
+  /// as it is. (Copying an ArrayAd or a blitz::Array shares the data.)
   SpectralDomain(const SpectralDomain& sd)
-    : data_(sd.data_ad().copy()), sindex_(sd.sample_index()), units_(sd.units())
+    : data_(sd.data_.copy()), sindex_(sd.sindex_.copy()), units_(sd.units_)
   {
   }
+  SpectralDomain(SpectralDomain&& sd) noexcept { take(sd); }
 
   ~SpectralDomain() override = default;
 
@@ -130,24 +133,42 @@ public:
   }
   bool operator!=(const SpectralDomain& A) const { return !(A == *this); }
 
-  // We must defined a copy operator because the default one will not copy sindex_ properly and leave it empty,
-  // The default copy operator for Blitz++ assumes that the LHS is already sized appropriately
-  // This operator will be used by SWIG when using directors
+  // Not the default ones: assigning a blitz::Array copies into the array on
+  // the left, which has to have the right size already. SWIG uses the
+  // assignment for directors.
   SpectralDomain& operator=(const SpectralDomain& sd)
   {
-    data_.reference(sd.data_ad().copy());
-    sindex_.reference(sd.sample_index().copy());
-    units_ = sd.units();
+    if(this != &sd) {
+      data_.reference(sd.data_.copy());
+      sindex_.reference(sd.sindex_.copy());
+      units_ = sd.units_;
+    }
+    return *this;
+  }
+  SpectralDomain& operator=(SpectralDomain&& sd) noexcept
+  {
+    if(this != &sd)
+      take(sd);
     return *this;
   }
 
-  /// Default constructor needed for SWIG
   SpectralDomain() = default;
 
 private:
   ArrayAd<double, 1> data_;
   blitz::Array<int, 1> sindex_;
   Unit units_;
+
+  // Take the data of sd without copying it, and leave sd empty, so that the
+  // two don't share it
+  void take(SpectralDomain& sd)
+  {
+    data_.reference(sd.data_);
+    sindex_.reference(sd.sindex_);
+    units_ = sd.units_;
+    sd.data_.reference(ArrayAd<double, 1>());
+    sd.sindex_.reference(blitz::Array<int, 1>());
+  }
   FP_SERIALIZABLE();
 };
 }

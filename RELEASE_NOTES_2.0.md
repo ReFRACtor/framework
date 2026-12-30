@@ -360,6 +360,9 @@ from the plan's table when the bindings change.
   with values from outside of the shorter gradient.
 * `ConnorSolverMAP` leaves the problem, the state vector and the fit statistic at the last good point when it gives up after too many
   diverging steps, or when the model gives a value that isn't finite. They stayed at the point that was refused.
+* Copies of `SpectralDomain`, `SpectralRange`, `Spectrum` and `NamedSpectrum` in C++ have their own data, however they are made. Copy
+  construction shared it for a `SpectralRange`, and for the sample index of a `SpectralDomain`, while assignment copied. They can be
+  moved. `ArrayAd` and `blitz::Array` still share their data when copied, so a spectrum made from an array shares it with that array.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million
   points takes 24 MB in place of 160 MB and is interpolated two to six times faster. Archives from earlier versions can still be read.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and

@@ -1,3 +1,5 @@
+#include "named_spectrum.h"
+#include <utility>
 #include "spectral_range.h"
 #include "unit_test_support.h"
 #include "spectrum.h"
@@ -60,6 +62,81 @@ BOOST_AUTO_TEST_CASE(uncertainty_size_checked)
   SpectralRange r2(d, Unit("W"), Array<double, 1>());
   r2.data_ad(ArrayAd<double, 1>(4, 0));
   BOOST_CHECK_EQUAL(r2.data().rows(), 4);
+}
+
+// Origin: FD7, DR26. A copy of a spectrum or one of its parts, by
+// construction or by assignment, has its own data; a move takes the data
+// and leaves the source empty.
+BOOST_AUTO_TEST_CASE(copies_have_their_own_data)
+{
+  Array<double, 1> w(3), y(3), u(3);
+  Array<int, 1> si(3);
+  w = 1, 2, 3;
+  y = 10, 20, 30;
+  u = 0.1, 0.2, 0.3;
+  si = 1, 2, 3;
+  ArrayAd<double, 1> yad(y.copy(), 2);
+  yad.jacobian() = 5;
+  auto unchanged = [](const Spectrum& s) {
+    BOOST_CHECK_EQUAL(s.spectral_range().data()(1), 20);
+    BOOST_CHECK_EQUAL(s.spectral_range().data_ad().jacobian()(1, 1), 5);
+    BOOST_CHECK_EQUAL(s.spectral_range().uncertainty()(1), 0.2);
+    BOOST_CHECK_EQUAL(s.spectral_domain().data()(1), 2);
+    BOOST_CHECK_EQUAL(s.spectral_domain().sample_index()(1), 2);
+  };
+  // Changes everything, also what is only given as const
+  auto change = [](const Spectrum& s) {
+    ArrayAd<double, 1> d(s.spectral_range().data_ad());
+    d.value() = -1;
+    d.jacobian() = -1;
+    Array<double, 1> unc(s.spectral_range().uncertainty());
+    unc = -1;
+    Array<double, 1> x(s.spectral_domain().data());
+    x = -1;
+    Array<int, 1> i(s.spectral_domain().sample_index());
+    i = -1;
+  };
+  Spectrum s(SpectralDomain(w, si, units::inv_cm),
+             SpectralRange(yad, Unit("W"), u));
+
+  Spectrum c1(s);
+  change(c1);
+  unchanged(s);
+  Spectrum c2;
+  c2 = s;
+  change(c2);
+  unchanged(s);
+  Spectrum c3(s.spectral_domain(), s.spectral_range());
+  change(c3);
+  unchanged(s);
+  NamedSpectrum c4(s, "name", 1);
+  change(c4);
+  unchanged(s);
+  NamedSpectrum c5(c4);
+  c5 = NamedSpectrum(s, "other", 2);
+  BOOST_CHECK_EQUAL(c5.name(), "other");
+  change(c5);
+  unchanged(s);
+
+  // Assigned to itself
+  const Spectrum& self = s;
+  s = self;
+  unchanged(s);
+
+  // Moved
+  const double* p = s.spectral_range().data().data();
+  Spectrum m1(std::move(s));
+  unchanged(m1);
+  BOOST_CHECK(m1.spectral_range().data().data() == p);
+  // NOLINTNEXTLINE(bugprone-use-after-move)
+  BOOST_CHECK_EQUAL(s.spectral_range().data().rows(), 0);
+  BOOST_CHECK_EQUAL(s.spectral_range().uncertainty().rows(), 0);
+  BOOST_CHECK_EQUAL(s.spectral_domain().data().rows(), 0);
+  BOOST_CHECK_EQUAL(s.spectral_domain().sample_index().rows(), 0);
+  Spectrum m2;
+  m2 = std::move(m1);
+  unchanged(m2);
+  BOOST_CHECK(m2.spectral_range().data().data() == p);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

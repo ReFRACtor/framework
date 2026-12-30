@@ -57,7 +57,14 @@ public:
     check_uncertainty_size(data_.rows());
   }
 
-  SpectralRange(const SpectralRange&) = default;
+  /// A copy has its own data, so changing one of the two leaves the other
+  /// as it is. (Copying an ArrayAd or a blitz::Array shares the data.)
+  SpectralRange(const SpectralRange& V)
+    : data_(V.data_.copy()), units_(V.units_),
+      uncertainty_(V.uncertainty_.copy())
+  {
+  }
+  SpectralRange(SpectralRange&& V) noexcept { take(V); }
   ~SpectralRange() override = default;
 
   //-----------------------------------------------------------------------
@@ -66,9 +73,17 @@ public:
 
   SpectralRange& operator=(const SpectralRange& V)
   {
-    data_.reference(V.data_ad().copy());
-    units_ = V.units();
-    uncertainty_.reference(V.uncertainty().copy());
+    if(this != &V) {
+      data_.reference(V.data_.copy());
+      units_ = V.units_;
+      uncertainty_.reference(V.uncertainty_.copy());
+    }
+    return *this;
+  }
+  SpectralRange& operator=(SpectralRange&& V) noexcept
+  {
+    if(this != &V)
+      take(V);
     return *this;
   }
 
@@ -119,10 +134,7 @@ public:
   /// Clones object into a new copy
   //-----------------------------------------------------------------------
 
-  const SpectralRange clone() const
-  {
-    return SpectralRange(data_.copy(), units_, uncertainty_.copy());
-  }
+  SpectralRange clone() const { return *this; }
 
   //-----------------------------------------------------------------------
   /// Units of data.
@@ -148,6 +160,17 @@ private:
   ArrayAd<double, 1> data_;
   Unit units_;
   blitz::Array<double, 1> uncertainty_;
+
+  // Take the data of V without copying it, and leave V empty, so that the
+  // two don't share it
+  void take(SpectralRange& V)
+  {
+    data_.reference(V.data_);
+    units_ = V.units_;
+    uncertainty_.reference(V.uncertainty_);
+    V.data_.reference(ArrayAd<double, 1>());
+    V.uncertainty_.reference(blitz::Array<double, 1>());
+  }
   FP_SERIALIZABLE();
 };
 }

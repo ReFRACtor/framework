@@ -267,7 +267,10 @@ def _temperature_block(**kw):
 # Origin: review pass 1 of 2026-12, P9: alt_grid made a second pressure and
 # altitude, which don't follow the state, and kept the first grid
 def test_atmosphere_dict_creator_alt_grid_follows_the_pressure(lam):
-    d = build(creator.atmosphere.AtmosphereDictCreator, pressure=_pressure_block(),
+    # Not pure sigma levels: their altitudes don't depend on the surface
+    # pressure, as the temperature belongs to the levels
+    hybrid = {**_pressure_block(), "a_coeff": np.array([5e3, 4e3, 2e3, 1e3, 0.0])}
+    d = build(creator.atmosphere.AtmosphereDictCreator, pressure=hybrid,
               temperature=_temperature_block(), absorber=[],
               altitude={"creator": creator.atmosphere.AltitudeHydrostatic, "latitude": lam["latitude"],
                         "surface_height": lam["surface_height"], "num_channels": 3})

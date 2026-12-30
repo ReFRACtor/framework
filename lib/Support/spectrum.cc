@@ -1,5 +1,6 @@
 #include "spectrum.h"
 #include "fp_serialize_support.h"
+#include <utility>
 using namespace FullPhysics;
 
 template<class Archive>
@@ -28,9 +29,8 @@ REGISTER_LUA_END()
 /// Constructor.
 //-----------------------------------------------------------------------
 
-Spectrum::Spectrum(const SpectralDomain& Spec_domain,
-                   const SpectralRange& Spec_range)
-  : spec_domain_(Spec_domain), spec_range_(Spec_range)
+Spectrum::Spectrum(SpectralDomain Spec_domain, SpectralRange Spec_range)
+  : spec_domain_(std::move(Spec_domain)), spec_range_(std::move(Spec_range))
 {
   if(spectral_domain().data().rows() != spectral_range().data().rows()) {
     Exception e;
