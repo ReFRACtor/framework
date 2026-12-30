@@ -47,6 +47,7 @@ target_sources(refractor PRIVATE
     string_vector_to_char.cc
     sub_state_vector_observer.cc
     sub_state_vector_proxy.cc
+    temporary_file.cc
     unit.cc
 )
 
@@ -99,6 +100,7 @@ target_sources(refractor_test_objects PRIVATE
     spectral_range_test.cc
     state_vector_test.cc
     string_vector_to_char_test.cc
+    temporary_file_test.cc
     unit_test.cc
     unit_test_support_test.cc
     snapshot_test_support_test.cc

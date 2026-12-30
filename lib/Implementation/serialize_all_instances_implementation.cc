@@ -2,7 +2,7 @@
 // that aren't in the fixtures, built by hand (some on a fixture's
 // pressure, or a file of the test data).
 #include "serialize_all_instances.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 #include "absco_aer.h"
 #include "absco_coeff.h"
 #include "absorber_absco.h"
@@ -643,8 +643,8 @@ void FullPhysics::add_serialize_instances_implementation(
   // The coeff tables are only in the full ABSCO tables, not in the
   // reduced ones of test/unit/data/in/absco (the default abscodir), so
   // the entry is there only when the file is (as in absco_coeff_test.cc).
-  if(boost::filesystem::exists(GlobalFixture().absco_data_dir() +
-                               "/coeff/NO2_19840-37879_v0.0_init_new.nc"))
+  if(std::filesystem::exists(GlobalFixture().absco_data_dir() +
+                             "/coeff/NO2_19840-37879_v0.0_init_new.nc"))
     add_object<AbscoCoeff>(
         T, a, "AbscoCoeff",
         [] {

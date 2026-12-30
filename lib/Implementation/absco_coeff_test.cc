@@ -2,7 +2,7 @@
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
 #include "spectral_bound.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -14,7 +14,7 @@ BOOST_AUTO_TEST_CASE(basic)
   std::string NO2_absco_coeff_path =
       absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc";
   REFRACTOR_SKIP_UNLESS(
-      boost::filesystem::exists(NO2_absco_coeff_path),
+      std::filesystem::exists(NO2_absco_coeff_path),
       "coeff/NO2_19840-37879_v0.0_init_new.nc not found under "
       "abscodir (the full ABSCO tables)");
   IfstreamCs expected_data(test_data_dir() + "expected/absco_coeff/basic");
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(serialization)
   std::string NO2_absco_coeff_path =
       absco_data_dir() + "/coeff/NO2_19840-37879_v0.0_init_new.nc";
   REFRACTOR_SKIP_UNLESS(
-      boost::filesystem::exists(NO2_absco_coeff_path),
+      std::filesystem::exists(NO2_absco_coeff_path),
       "coeff/NO2_19840-37879_v0.0_init_new.nc not found under "
       "abscodir (the full ABSCO tables)");
   boost::shared_ptr<AbscoCoeff> a =

@@ -5,7 +5,7 @@
 #include "temperature_level.h"
 #include "pressure_sigma.h"
 #include "ground_emissivity_piecewise.h"
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -32,7 +32,7 @@ OssConfigurationFixture::OssConfigurationFixture()
   sol_file = dir + "newkur.dat";
   fix_file = dir + "default.dat";
   have_oss_data =
-      boost::filesystem::exists(sel_file) && boost::filesystem::exists(od_file);
+      std::filesystem::exists(sel_file) && std::filesystem::exists(od_file);
   // As script/make_oss_reference.py's GASES and JACOBIAN_GASES
   gas_names = {"H2O", "CO2", "O3", "N2O", "CO", "CH4"};
   gas_jacobian_names = {"H2O", "O3"};

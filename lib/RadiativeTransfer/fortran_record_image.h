@@ -1,7 +1,8 @@
 #pragma once
 #include "fp_exception.h"
-#include <boost/filesystem.hpp>
+#include "temporary_file.h"
 #include <cstddef>
+#include <filesystem>
 #include <string>
 
 namespace FullPhysics {
@@ -27,11 +28,9 @@ void check_fortran_record_image(const T& Obj, const std::string& Data,
                                 const std::string& Class_name,
                                 const std::string& Rt_name)
 {
-  boost::filesystem::path f = boost::filesystem::temp_directory_path() /
-                              boost::filesystem::unique_path();
-  Obj.write_fortran_file(f.string());
-  std::size_t sz = boost::filesystem::file_size(f);
-  boost::filesystem::remove(f);
+  const TemporaryFile tf;
+  Obj.write_fortran_file(tf.file_name());
+  const std::size_t sz = std::filesystem::file_size(tf.file_name());
   if(sz != Data.size()) {
     Exception e;
     e << Class_name << ": the archive's Fortran record image has "

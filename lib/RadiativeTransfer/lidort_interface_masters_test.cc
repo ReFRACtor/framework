@@ -2,10 +2,10 @@
 #include <tuple>
 #include <blitz/array.h>
 #include <cmath>
+#include "temporary_file.h"
 #include "unit_test_support.h"
 #include "linear_algebra.h"
 #include "serialize_function.h"
-#include <boost/filesystem.hpp>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
@@ -542,13 +542,10 @@ BOOST_AUTO_TEST_CASE(lidort_lps_master)
 BOOST_AUTO_TEST_CASE(record_image_of_other_dimensions_throws)
 {
   auto m = boost::make_shared<Lidort_Lps_Masters>();
-  boost::filesystem::path f = boost::filesystem::unique_path();
-  m->write_fortran_file(f.string());
-  std::uint64_t sz = boost::filesystem::file_size(f);
-  std::string image(sz, '\0');
-  std::ifstream(f.string(), std::ios::binary)
-      .read(&image[0], static_cast<std::streamsize>(sz));
-  boost::filesystem::remove(f);
+  const TemporaryFile f;
+  m->write_fortran_file(f.file_name());
+  const std::string image = f.content();
+  const std::uint64_t sz = image.size();
   std::string a = serialize_write_binary(m);
   // The image is stored as its length (8 bytes) followed by its bytes
   std::string len(reinterpret_cast<const char*>(&sz), sizeof(sz));
