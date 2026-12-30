@@ -114,18 +114,21 @@ void SpurrRt::check_default_geometry() const
 }
 
 //-----------------------------------------------------------------------
-/// The ground may have another surface type than the last time (e.g.
-/// GroundWithCloudHandling, when the cloud is switched on), and nothing
-/// tells us so: the atmosphere doesn't observe its ground. Ask it.
+/// Give the driver the number of layers and the surface type, if the
+/// atmosphere changed. The ground may have another surface type than the
+/// last time without that (e.g. GroundWithCloudHandling, when the cloud
+/// is switched on), and nothing tells us so: the atmosphere doesn't
+/// observe its ground. Ask it.
 //-----------------------------------------------------------------------
 
-void SpurrRt::update_surface_type() const
+void SpurrRt::update_driver_atmosphere() const
 {
-  if(rt_driver_->surface_type() == surface_type())
+  if(!atm_changed && rt_driver_->surface_type() == surface_type())
     return;
   rt_driver_->notify_update(*atm);
   alt_spec_index_cache = -1;
   geo_valid = false;
+  atm_changed = false;
 }
 
 //-----------------------------------------------------------------------
@@ -230,7 +233,7 @@ Array<double, 1> SpurrRt::stokes_geometry(
                        .value());
   }
 
-  update_surface_type();
+  update_driver_atmosphere();
 
   // Update user levels if necessary
   update_altitude(Spec_index);
@@ -325,7 +328,7 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
 
-  update_surface_type();
+  update_driver_atmosphere();
 
   // Update user levels if necessary
   update_altitude(Spec_index);
@@ -532,7 +535,7 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
                        .value());
   }
 
-  update_surface_type();
+  update_driver_atmosphere();
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 
@@ -583,7 +586,7 @@ ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn(
     jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
   }
 
-  update_surface_type();
+  update_driver_atmosphere();
   update_altitude(Spec_index);
   update_multi_view_geometry(Sza, Zen, Azm);
 

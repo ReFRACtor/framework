@@ -36,13 +36,15 @@ public:
   //-----------------------------------------------------------------------
   /// For performance, we cache some data as we calculate it. This
   /// becomes stale when the Atmosphere is changed, so we observe atm
-  /// and mark the cache when it changes.
+  /// and mark the cache when it changes. Nothing is read from the
+  /// atmosphere here: some of its parts may not have been updated yet.
+  /// The driver gets the change with the next calculation.
   //-----------------------------------------------------------------------
-  void notify_update(const RtAtmosphere& Atm) override
+  void notify_update([[maybe_unused]] const RtAtmosphere& Atm) override
   {
     alt_spec_index_cache = -1;
     geo_valid = false;
-    rt_driver_->notify_update(Atm);
+    atm_changed = true;
   }
 
   /// Number of stokes in returned stokes values
@@ -177,7 +179,9 @@ protected:
   mutable int alt_spec_index_cache;
   mutable bool geo_valid;
   mutable double geo_sza, geo_zen, geo_azm;
-  void update_surface_type() const;
+  // The driver hasn't seen the last change of the atmosphere
+  mutable bool atm_changed = true;
+  void update_driver_atmosphere() const;
   virtual void update_altitude(int spec_index) const;
   virtual void update_geometry(double Sza, double Zen, double Azm) const;
   static void check_geometry(double Sza, double Zen, double Azm);

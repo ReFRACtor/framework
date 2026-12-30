@@ -408,7 +408,7 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // The ground may have changed its type without telling (see
-  // SpurrRt::update_surface_type)
+  // SpurrRt::update_driver_atmosphere)
   if(driver->surface_type() != surface_type())
     driver->surface_type(surface_type());
   update_altitude(Spec_index);
@@ -483,7 +483,7 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
     const boost::shared_ptr<OpticalProperties>& Opt_prop) const
 {
   // The ground may have changed its type without telling (see
-  // SpurrRt::update_surface_type)
+  // SpurrRt::update_driver_atmosphere)
   if(driver->surface_type() != surface_type())
     driver->surface_type(surface_type());
   update_altitude(Spec_index);

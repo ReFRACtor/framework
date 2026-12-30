@@ -61,21 +61,18 @@ PCARt::PCARt(const boost::shared_ptr<AtmosphereStandard>& Atm,
         do_solar_sources, do_thermal_emission));
   }
 
-  num_gas = atm->absorber_ptr()->number_species();
-  num_layer = atm->pressure_ptr()->number_layer();
-
-  if(aerosol_optical)
-    num_aerosol = aerosol_optical->number_particle();
-  else
-    num_aerosol = 0;
-
-  num_packed_var = 2 + num_aerosol;
+  update_sizes();
 
   // Watch atmosphere for changes, so we clear cache if needed.
   atm->add_observer(*this);
 }
 
-void PCARt::notify_update([[maybe_unused]] const RtAtmosphere& a)
+//-----------------------------------------------------------------------
+/// The sizes are read at the start of a calculation and not when the
+/// atmosphere changes, when some of its parts may not have been updated.
+//-----------------------------------------------------------------------
+
+void PCARt::update_sizes() const
 {
   num_gas = atm->absorber_ptr()->number_species();
   num_layer = atm->pressure_ptr()->number_layer();
@@ -375,6 +372,7 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
 
   // Clear out debugging and per call objects
   clear_pca_objects();
+  update_sizes();
 
   // Our final output from this routine
   Array<double, 2> stokes_output(Spec_domain.data().rows(), number_stokes());
@@ -533,6 +531,7 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
 
   // Clear out debugging and per call objects
   clear_pca_objects();
+  update_sizes();
 
   // Our final output from this routine
   ArrayAd<double, 2> stokes_output(Spec_domain.data().rows(), number_stokes(),

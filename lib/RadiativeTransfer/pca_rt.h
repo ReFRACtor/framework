@@ -59,7 +59,8 @@ public:
         const boost::shared_ptr<RadiativeTransferSingleWn>& First_order_rt =
             nullptr);
 
-  void notify_update(const RtAtmosphere& atm) override;
+  /// Nothing to do, a calculation starts with the atmosphere as it is
+  void notify_update(const RtAtmosphere&) override {}
 
   virtual int number_stream() const { return lidort_rt->number_stream(); }
 
@@ -154,10 +155,11 @@ private:
   int num_eofs = 0;
 
   // Sizes needed for allocating arrays
-  int num_gas = 0;
-  int num_aerosol = 0;
-  int num_layer = 0;
-  int num_packed_var = 0;
+  void update_sizes() const;
+  mutable int num_gas = 0;
+  mutable int num_aerosol = 0;
+  mutable int num_layer = 0;
+  mutable int num_packed_var = 0;
 
   // Whether to use the non-standard 3M correction that also involves using FO in the correction factor.
   // Typically this should always be disabled
