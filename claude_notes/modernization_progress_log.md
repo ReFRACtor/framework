@@ -3666,3 +3666,5 @@ compare them in turn. Whether the option stays is with the maintainer.
   `AerosolOptical::notify_remove` hides the other overloads, as `AtmosphereStandard`'s does.
 * coverage's Python tests took 6046 s, 3310 s on average before. Reason not looked into.
 * The comparison files of Phase FD in `../framework-build/fd1` are deleted (approved 2026-12-30).
+* **Coverage** at Phase FD's end (C++ tests alone, hand-written): **94.6%** of 26,699 lines, 93.0% at F1's end. `coverage.sh` had counted the objects
+  of the sources FD deleted (89.9% with them) and stopped on merging an older Python result: it now deletes both. The Python part wasn't measured again.

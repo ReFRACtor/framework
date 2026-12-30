@@ -1,5 +1,4 @@
-1	lib/Implementation/atmosphere_legacy.h: warning: 'FullPhysics::AtmosphereLegacy::notify_add' hides overloaded virtual functions [-Woverloaded-virtual]
-1	lib/Implementation/atmosphere_legacy.h: warning: 'FullPhysics::AtmosphereLegacy::notify_remove' hides overloaded virtual functions [-Woverloaded-virtual]
+1	lib/Implementation/aerosol_optical.h: warning: 'FullPhysics::AerosolOptical::notify_remove' hides overloaded virtual functions [-Woverloaded-virtual]
 1	lib/Implementation/atmosphere_standard.h: warning: 'FullPhysics::AtmosphereStandard::notify_add' hides overloaded virtual functions [-Woverloaded-virtual]
 1	lib/Implementation/atmosphere_standard.h: warning: 'FullPhysics::AtmosphereStandard::notify_remove' hides overloaded virtual functions [-Woverloaded-virtual]
 1	lib/Implementation/ground_with_cloud_handling.h: warning: 'FullPhysics::GroundWithCloudHandling::notify_update' hides overloaded virtual function [-Woverloaded-virtual]

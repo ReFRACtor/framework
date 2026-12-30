@@ -16,7 +16,8 @@
 # script checks that.
 #
 # Options:
-#   --cpp-only    Only run the C++ tests (about 30 minutes in a Debug build).
+#   --cpp-only    Only run the C++ tests (about 30 minutes in a Debug build);
+#                 an earlier python result is dropped.
 #   --python-only Only run the python tests (about 15 minutes; keeps an
 #                 earlier C++ result).
 #   -j N          Parallel jobs for ctest and gcovr (default: number of CPUs).
@@ -88,11 +89,25 @@ lib_filter=(--filter "$srcdir/lib/"
 cd "$builddir"
 trap 'echo "coverage.sh failed; see the logs in $outdir" >&2' ERR
 
+# ninja leaves the objects of a deleted source, and gcovr would count its
+# lines as not covered.
+ninja -t targets all | sed -n 's/\.o: .*$/.gcno/p' | sort -u > "$outdir/live_gcno"
+find . -path "./coverage" -prune -o -name '*.gcno' -printf '%P\n' | sort |
+    comm -23 - "$outdir/live_gcno" | while read -r f; do
+        echo "Deleting $f, its source is gone"
+        rm -f "$f" "${f%.gcno}.gcda" "${f%.gcno}.o"
+    done
+
 run_gcovr() {
     # gcovr finds no .gcda for a source no test ran: that is 0%, as intended
     # (its .gcno has the lines).
     gcovr "${gcovr_opts[@]}" "${lib_filter[@]}" "$@"
 }
+
+if [ $do_python = no ]; then
+    # An earlier python result can be of older sources, which don't merge
+    rm -f "$outdir"/{py_cpp,bindings,py,combined}.json
+fi
 
 if [ $do_cpp = yes ]; then
     echo "Running C++ tests (slow at -O0, about 30 minutes)"
