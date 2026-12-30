@@ -2,7 +2,6 @@
 
 #include "aerosol_extinction_level.h"
 #include "pressure.h"
-#include <boost/lexical_cast.hpp>
 
 namespace FullPhysics {
 /****************************************************************/ /**

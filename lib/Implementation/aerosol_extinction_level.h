@@ -2,7 +2,6 @@
 
 #include "aerosol_extinction_imp_base.h"
 #include "state_mapping_linear.h"
-#include <boost/lexical_cast.hpp>
 
 namespace FullPhysics {
 /****************************************************************/ /**

@@ -3,11 +3,28 @@
 #include "fp_exception.h"
 #include <regex>
 #include <sys/resource.h>
-#include <boost/lexical_cast.hpp>
 #include <unistd.h>
 #include <fstream>
+#include <charconv>
+#include <string>
 
 using namespace FullPhysics;
+
+namespace {
+/// The whole string as a number, whatever the program's locale is.
+double to_double(const std::string& S)
+{
+  double res = 0;
+  const char* end = S.data() + S.size();
+  const auto [last, err] = std::from_chars(S.data(), end, res);
+  if(err != std::errc() || last != end) {
+    Exception e;
+    e << "'" << S << "' is not a number";
+    throw e;
+  }
+  return res;
+}
+} // namespace
 
 //-----------------------------------------------------------------------
 /// This is the reference CPU speed that we normalize against. We
@@ -53,7 +70,7 @@ LogTiming::LogTiming()
       cpu_model = m[1].str();
       while(!std::regex_match(ln, m, std::regex("cpu MHz\\s*:\\s*(.*)")))
         getline(proc, ln);
-      speed_mhz = boost::lexical_cast<double>(m[1].str());
+      speed_mhz = to_double(m[1].str());
     }
   } catch(const std::ifstream::failure& e) {
     // Clear any partial initialization.
@@ -109,19 +126,19 @@ void LogTiming::write_to_log(const std::string& Prefix) const
     std::smatch m;
     while(!std::regex_match(ln, m, std::regex("VmPeak:\\s*(\\d+)\\s*kB")))
       getline(proc, ln);
-    double t = boost::lexical_cast<double>(m[1].str());
+    double t = to_double(m[1].str());
     log << "Virtual memory maximum:  " << (t / 1024) << " MB\n";
     while(!std::regex_match(ln, m, std::regex("VmSize:\\s*(\\d+)\\s*kB")))
       getline(proc, ln);
-    t = boost::lexical_cast<double>(m[1].str());
+    t = to_double(m[1].str());
     log << "Virtual memory current:  " << (t / 1024) << " MB\n";
     while(!std::regex_match(ln, m, std::regex("VmHWM:\\s*(\\d+)\\s*kB")))
       getline(proc, ln);
-    t = boost::lexical_cast<double>(m[1].str());
+    t = to_double(m[1].str());
     log << "Resident memory maximum: " << (t / 1024) << " MB\n";
     while(!std::regex_match(ln, m, std::regex("VmRSS:\\s*(\\d+)\\s*kB")))
       getline(proc, ln);
-    t = boost::lexical_cast<double>(m[1].str());
+    t = to_double(m[1].str());
     log << "Resident memory current: " << (t / 1024) << " MB\n";
   } catch(const std::ifstream::failure& e) {
     log << "Memory usage information isn't available on this platform\n"

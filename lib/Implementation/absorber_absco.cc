@@ -7,7 +7,6 @@
 #include "ostream_pad.h"
 #include "absco.h"
 #include <boost/algorithm/string/predicate.hpp>
-#include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;

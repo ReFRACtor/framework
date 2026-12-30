@@ -1,6 +1,5 @@
 #include "sample_grid_spectral_domain.h"
 #include "fp_serialize_support.h"
-#include <boost/lexical_cast.hpp>
 using namespace FullPhysics;
 using namespace blitz;
 

@@ -2,7 +2,6 @@
 
 #include "aerosol_property.h"
 #include "sub_state_vector_array.h"
-#include <boost/lexical_cast.hpp>
 
 namespace FullPhysics {
 /****************************************************************/ /**

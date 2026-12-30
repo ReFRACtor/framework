@@ -2,7 +2,6 @@
 #include "sub_state_vector_observer.h"
 #include "state_mapping_linear.h"
 #include <blitz/array.h>
-#include <boost/lexical_cast.hpp>
 #include <boost/make_shared.hpp>
 
 namespace FullPhysics {

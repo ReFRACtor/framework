@@ -3,7 +3,6 @@
 #include "state_mapping_linear.h"
 #include "fp_exception.h"
 #include "ostream_pad.h"
-#include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;

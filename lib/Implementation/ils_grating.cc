@@ -4,7 +4,6 @@
 #include "ostream_pad.h"
 #include "fp_logger.h"
 #include <algorithm>
-#include <boost/lexical_cast.hpp>
 using namespace FullPhysics;
 using namespace blitz;
 

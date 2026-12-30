@@ -3,7 +3,6 @@
 #include "fp_exception.h"
 #include "fp_serialize_support.h"
 #include <algorithm>
-#include <boost/lexical_cast.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;

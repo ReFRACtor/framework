@@ -1,4 +1,3 @@
-#include <boost/lexical_cast.hpp>
 #include "sub_state_vector_proxy.h"
 #include "state_vector.h"
 #include "unit_test_support.h"
@@ -22,7 +21,7 @@ public:
   void state_vector_name_sub(Array<std::string, 1>& Sv_name) const override
   {
     for(int i = 0; i < Sv_name.rows(); ++i)
-      Sv_name(i) = prefix + boost::lexical_cast<std::string>(i);
+      Sv_name(i) = prefix + std::to_string(i);
   }
   ArrayAd<double, 1> sub_state_vector_values() const override
   {
