@@ -1,4 +1,5 @@
 target_sources(refractor PRIVATE
+    accumulated_timer.cc
     array_ad.cc
     array_ad_with_unit.cc
     array_with_unit.cc
@@ -32,6 +33,7 @@ target_sources(refractor PRIVATE
     observer.cc
     old_constant.cc
     polynomial_eval.cc
+    progress_display.cc
     rayleigh_greek_moment.cc
     rf_gauleg.cc
     spectral_bound.cc
@@ -84,6 +86,7 @@ target_sources(refractor_test_objects PRIVATE
     ostream_pad_test.cc
     polynomial_eval_test.cc
     printable_test.cc
+    progress_display_test.cc
     rayleigh_greek_moment_test.cc
     spectral_bound_test.cc
     stacked_radiance_mixin_test.cc

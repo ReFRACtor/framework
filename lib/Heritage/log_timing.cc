@@ -91,7 +91,9 @@ void LogTiming::write_to_log(const std::string& Prefix) const
 {
   // Grab all the timing information at once, so we don't have
   // inconsistent times in the report.
-  double wtime = static_cast<double>(wall_clock.elapsed().wall) * 1e-9;
+  double wtime =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+          .count();
   struct rusage r_usage{};
   int status = getrusage(RUSAGE_SELF, &r_usage);
   if(status != 0)

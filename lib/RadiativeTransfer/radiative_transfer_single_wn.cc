@@ -20,7 +20,7 @@ RadiativeTransferSingleWn::stokes(const SpectralDomain& Spec_domain,
   FunctionTimer ft(timer.function_timer(true));
 
   Array<double, 1> wn(Spec_domain.wavenumber());
-  boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
+  boost::shared_ptr<ProgressDisplay> disp = progress_display(wn);
   Array<double, 2> res(wn.rows(), number_stokes());
 
   for(int i = 0; i < wn.rows(); ++i) {
@@ -42,7 +42,7 @@ ArrayAd<double, 2> RadiativeTransferSingleWn::stokes_and_jacobian(
   Array<double, 1> wn(Spec_domain.wavenumber());
   if(wn.rows() < 1) // Handle degenerate case.
     return ArrayAd<double, 2>(0, number_stokes(), 0);
-  boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
+  boost::shared_ptr<ProgressDisplay> disp = progress_display(wn);
   ArrayAd<double, 1> t = stokes_and_jacobian_single_wn(wn(0), Sensor_index);
   ArrayAd<double, 2> res(wn.rows(), number_stokes(), t.number_variable());
   res(0, Range::all()) = t;

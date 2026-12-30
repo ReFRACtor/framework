@@ -318,7 +318,7 @@ void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Sensor_index,
   Range ra(Range::all());
   Array<double, 1> wn(Spec_domain.wavenumber());
 
-  boost::shared_ptr<boost::timer::progress_display> disp = progress_display(wn);
+  boost::shared_ptr<ProgressDisplay> disp = progress_display(wn);
 
   // Cast into an AtmosphereStandard because we need some AtmosphereStandard specific
   // values below, namely to pull out the Atmosphere class

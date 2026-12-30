@@ -1,7 +1,7 @@
 #pragma once
 #include "printable.h"
 #include "connor_solver.h"
-#include <boost/timer/timer.hpp>
+#include <chrono>
 
 namespace FullPhysics {
 
@@ -19,7 +19,7 @@ public:
 private:
   int number_divergent{-1};
   int number_iteration{-1};
-  boost::timer::cpu_timer wall_clock;
+  std::chrono::steady_clock::time_point start{std::chrono::steady_clock::now()};
   double cpu_factor;
   double speed_mhz;
   std::string cpu_model;

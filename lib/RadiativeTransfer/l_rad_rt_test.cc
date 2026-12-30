@@ -421,14 +421,14 @@ BOOST_AUTO_TEST_CASE(reflectance_second_order_serialization)
 BOOST_AUTO_TEST_CASE(l_rad_timing)
 {
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
-  boost::timer::cpu_timer tm;
+  const double start = user_cpu_time();
   RtAtmosphere& atm = *config_atmosphere;
   for(int i = 1; i <= 28021; ++i) {
     double wn = 12929.93 + i * 0.01;
     ArrayAd<double, 1> res(rt_lrad_only->stokes_and_jacobian_single_wn(wn, 0));
     if(i % 1000 == 0)
       std::cerr << "Done with " << i << "\n"
-                << "Total: " << tm.format() << "\n"
+                << "Total: " << user_cpu_time() - start << " s\n"
                 << atm.timer_info() << "\n";
   }
 }

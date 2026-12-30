@@ -98,7 +98,7 @@ void PCARt::compute_bins(const SpectralDomain& Spec_domain,
 
   boost::optional<std::string> progress_message(
       "Optical Properties: Channel " + std::to_string(Sensor_index + 1));
-  boost::shared_ptr<boost::timer::progress_display> progress_bar =
+  boost::shared_ptr<ProgressDisplay> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
   // Compute optical properties for the whole band
@@ -387,7 +387,7 @@ blitz::Array<double, 2> PCARt::stokes(const SpectralDomain& Spec_domain,
 
   boost::optional<std::string> progress_message(
       "PCA RT: Channel " + std::to_string(Sensor_index + 1));
-  boost::shared_ptr<boost::timer::progress_display> progress_bar =
+  boost::shared_ptr<ProgressDisplay> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
   // Compute values for each bin
@@ -547,7 +547,7 @@ ArrayAd<double, 2> PCARt::stokes_and_jacobian(const SpectralDomain& Spec_domain,
 
   boost::optional<std::string> progress_message(
       "PCA RT + Jacobian: Channel " + std::to_string(Sensor_index + 1));
-  boost::shared_ptr<boost::timer::progress_display> progress_bar =
+  boost::shared_ptr<ProgressDisplay> progress_bar =
       progress_display(Spec_domain.data(), progress_message);
 
   // Compute values for each bin

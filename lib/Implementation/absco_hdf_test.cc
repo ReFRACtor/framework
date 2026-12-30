@@ -2,7 +2,7 @@
 #include "unit_test_support.h"
 #include "ifstream_cs.h"
 #include "spectral_bound.h"
-#include <boost/timer/timer.hpp>
+#include "accumulated_timer.h"
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -321,18 +321,18 @@ BOOST_AUTO_TEST_CASE(timing)
 {
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   // Read through all the data, to make sure it doesn't take to long.
-  boost::timer::cpu_timer tm;
+  const double start = user_cpu_time();
   std::cerr << "Starting read of all data\n";
   AbscoHdf f(absco_data_dir() +
              "/legacy/o2_v151005_cia_mlawer_v151005r1_narrow.h5");
   for(int j = 0; j < 28021; ++j) {
     if(j % 1000 == 0)
       std::cerr << "Reading " << j << "\n"
-                << "Total time: " << tm.format() << "\n";
+                << "Total time: " << user_cpu_time() - start << " s\n";
     f.read<float, 3>(12929.94 + j * 0.01);
   }
   std::cerr << "Done\n"
-            << "Total time: " << tm.format() << "\n";
+            << "Total time: " << user_cpu_time() - start << " s\n";
 }
 
 BOOST_AUTO_TEST_CASE(cache_boundary)

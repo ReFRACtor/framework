@@ -1,10 +1,10 @@
 #pragma once
 #include "printable.h"
 #include "accumulated_timer.h"
+#include "progress_display.h"
 #include "array_ad.h"
 #include "spectrum.h"
 #include <blitz/array.h>
-#include <boost/timer/progress_display.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/optional.hpp>
 
@@ -63,7 +63,7 @@ public:
   }
 protected:
   static AccumulatedTimer timer;
-  boost::shared_ptr<boost::timer::progress_display>
+  boost::shared_ptr<ProgressDisplay>
   progress_display(const blitz::Array<double, 1>& wn,
                    boost::optional<std::string> message =
                        boost::optional<std::string>()) const;

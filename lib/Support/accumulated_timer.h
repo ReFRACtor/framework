@@ -2,9 +2,14 @@
 #include "printable.h"
 #include "logger.h"
 #include <boost/shared_ptr.hpp>
-#include <boost/timer/timer.hpp>
 
 namespace FullPhysics {
+//-----------------------------------------------------------------------
+/// User CPU time this process has used so far, in seconds. All its
+/// threads count, the time spent in the system doesn't.
+//-----------------------------------------------------------------------
+double user_cpu_time();
+
 class FunctionTimer;
 class FunctionTimerR;
 
@@ -12,7 +17,8 @@ class FunctionTimerR;
   This is a simple timer class that can be used to accumulate the time
   spent in multiple calls to a function. You get a function timer from
   this class, which keeps track of the time that object exists and
-  adds it to the elapsed time.
+  adds it to the elapsed time. The time is user CPU time, not wall
+  clock time.
 
   Thread safety: none. The elapsed time is changed through const
   functions without a lock, so one timer can't be used from two threads.
@@ -27,7 +33,7 @@ public:
   explicit AccumulatedTimer(const std::string& Desc) : desc(Desc) {}
 
   //-----------------------------------------------------------------------
-  /// Total elapsed time.
+  /// Total elapsed time, in seconds.
   //-----------------------------------------------------------------------
 
   double elapsed() const { return elapsed_; }
@@ -62,29 +68,12 @@ public:
     : at(At), auto_log(Auto_log)
   {
   }
-  ~FunctionTimerR()
-  {
-    // Time is in nanonseconds, but we accumulate as seconds
-    at.elapsed_ += static_cast<double>(t.elapsed().user) / 1e9;
-    if(auto_log) {
-      // There appears to be a bug, t.format() can throw a
-      // std::bad_cast. This appears to be internal to boost, where
-      // it casts its nanoseconds type to double using a
-      // static_cast. This really should work, but it doesn't.
-      // Work around this by just using elapsed user time. This
-      // is pretty much what we want anyways.
-      // Logger::info() << "Current: " << at.desc << " elapsed time "
-      // 		     << t.format() << "\n";
-      Logger::info() << "Current: " << at.desc << " elapsed time "
-                     << static_cast<double>(t.elapsed().user) / 1e9 << "\n";
-      Logger::info() << "Total:   " << at << "\n";
-    }
-  }
+  ~FunctionTimerR();
   FunctionTimerR(const FunctionTimerR&) = delete;
   FunctionTimerR& operator=(const FunctionTimerR&) = delete;
 private:
   const AccumulatedTimer& at;
-  boost::timer::cpu_timer t;
+  double start{user_cpu_time()};
   bool auto_log;
 };
 

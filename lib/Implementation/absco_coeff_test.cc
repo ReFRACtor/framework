@@ -3,7 +3,6 @@
 #include "ifstream_cs.h"
 #include "spectral_bound.h"
 #include <boost/filesystem.hpp>
-#include <boost/timer/timer.hpp>
 
 using namespace FullPhysics;
 using namespace blitz;
