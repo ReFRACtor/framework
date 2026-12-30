@@ -3,11 +3,12 @@
 #include <cmath>
 #include "fp_serialize_support.h"
 #include "boost_rational_serialize_support.h"
+#include <charconv>
+#include <optional>
+#include <string_view>
+#include <utility>
+#include <vector>
 using namespace FullPhysics;
-
-#include <boost/spirit/include/qi.hpp>
-#include <boost/phoenix/operator.hpp>
-#include <boost/phoenix/bind.hpp>
 
 template<class Archive>
 void Unit::serialize(Archive& ar, [[maybe_unused]] const unsigned int version)
@@ -195,91 +196,261 @@ double FullPhysics::conversion(const Unit& Dunit_from, const Unit& Dunit_to)
   return Dunit_from.conversion_to_si() / Dunit_to.conversion_to_si();
 }
 
-namespace qi = boost::spirit::qi;
-namespace ascii = boost::spirit::ascii;
+namespace {
+
+template<class T>
+using SymbolTable = std::vector<std::pair<std::string_view, T>>;
+
+/// The names of the base units.
+const SymbolTable<Unit>& base_unit_table()
+{
+  using namespace units;
+  static const SymbolTable<Unit> res{{"m", m},
+                                     {"meter", m},
+                                     {"Meters", m},
+                                     {"micron", micron},
+                                     {"Microns", micron},
+                                     {"um", micron},
+                                     {"g", g},
+                                     {"gram", g},
+                                     {"s", s},
+                                     {"second", s},
+                                     {"Second", s},
+                                     {"sec", s},
+                                     {"day", day},
+                                     {"year", year},
+                                     {"K", K},
+                                     {"A", A},
+                                     {"mol", mol},
+                                     {"mole", mol},
+                                     {"cd", cd},
+                                     {"sr", sr},
+                                     {"rad", rad},
+                                     {"deg", deg},
+                                     {"Degrees", deg},
+                                     {"ph", ph},
+                                     {"Ph", ph},
+                                     {"sample_index", sample_index},
+                                     {"dimensionless", dimensionless},
+                                     {"mixed_units", mixed_units},
+                                     {"N", N},
+                                     {"Pa", Pa},
+                                     {"bar", bar},
+                                     {"mbar", mbar},
+                                     {"J", J},
+                                     {"W", W},
+                                     {"Wavenumbers", inv_cm},
+                                     {"Meters per second", m / s}};
+  return res;
+}
+
+/// The names of the prefixes.
+const SymbolTable<double>& prefix_table()
+{
+  static const SymbolTable<double> res{
+      {"Y", 1e24},      {"yotta", 1e24}, {"Z", 1e21},     {"zetta", 1e21},
+      {"E", 1e18},      {"exa", 1e18},   {"P", 1e15},     {"peta", 1e15},
+      {"T", 1e12},      {"tera", 1e12},  {"G", 1e9},      {"giga", 1e9},
+      {"M", 1e6},       {"mega", 1e6},   {"k", 1000},     {"kilo", 1000},
+      {"h", 100},       {"hecto", 100},  {"da", 10},      {"deca", 10},
+      {"d", 1e-1},      {"deci", 1e-1},  {"c", 1e-2},     {"centi", 1e-2},
+      {"m", 1e-3},      {"milli", 1e-3}, {"micro", 1e-6}, {"n", 1e-9},
+      {"nano", 1e-9},   {"p", 1e-12},    {"pico", 1e-12}, {"f", 1e-15},
+      {"femto", 1e-15}, {"a", 1e-18},    {"atto", 1e-18}, {"z", 1e-21},
+      {"zepto", 1e-21}, {"y", 1e-24},    {"yocto", 1e-24}};
+  return res;
+}
 
 /****************************************************************/ /**
-  Symbol table to parse a base unit.
+  Recursive descent parser for units. The grammar is
+
+      exp        = ws subexp { ( ws "*" ws | " " { " " } ) subexp } ws
+      subexp     = term { ws "/" ws term }
+      term       = ( unit [ group ] | group ) [ power ] [ brace_power ]
+      group      = "(" ws exp ws ")"
+      power      = ws "^" ws int
+      brace_power = ws "^" ws "{" ws int ws "}"
+      unit       = prefixunit [ base_unit ] | base_unit
+      prefixunit = prefix base_unit
+
+  where ws is any number of blanks. A name is the longest one of its table
+  that matches. A rule that doesn't match leaves the position where it was.
 *******************************************************************/
 
-struct base_unit_ : qi::symbols<char, Unit> {
-  base_unit_()
+class UnitParser {
+public:
+  explicit UnitParser(std::string_view S) : s(S) {}
+  std::optional<Unit> exp()
   {
-    using namespace units;
-    add("m", m)("meter", m)("Meters", m)("micron", micron)("Microns", micron)(
-        "um", micron)("g", g)("gram", g)("s", s)("second", s)("Second", s)(
-        "sec", s)("day", day)("year", year)("K", K)("A", A)("mol", mol)(
-        "mole", mol)("cd", cd)("sr", sr)("rad", rad)("deg", deg)("Degrees",
-                                                                 deg)("ph", ph)(
-        "Ph", ph)("sample_index", sample_index)("dimensionless", dimensionless)(
-        "mixed_units", mixed_units)("N", N)("Pa", Pa)("bar", bar)("mbar", mbar)(
-        "J", J)("W", W)("Wavenumbers", inv_cm)("Meters per second", m / s);
+    const std::size_t start = pos;
+    skip_blank();
+    std::optional<Unit> res = subexp();
+    if(!res) {
+      pos = start;
+      return res;
+    }
+    while(true) {
+      const std::size_t before = pos;
+      skip_blank();
+      const bool blank = pos != before;
+      if(literal('*'))
+        skip_blank();
+      else if(!blank)
+        break;
+      const std::optional<Unit> v = subexp();
+      if(!v) {
+        pos = before;
+        break;
+      }
+      *res *= *v;
+    }
+    skip_blank();
+    return res;
   }
-} base_unit;
 
-/****************************************************************/ /**
-  Symbol table to parse a prefix.
-*******************************************************************/
+  /// What is not parsed yet.
+  std::string_view rest() const { return s.substr(pos); }
+private:
+  std::string_view s;
+  std::size_t pos = 0;
 
-struct prefix_ : qi::symbols<char, double> {
-  prefix_()
+  void skip_blank()
   {
-    using namespace units;
-    add("Y", 1e24)("yotta", 1e24)("Z", 1e21)("zetta", 1e21)("E", 1e18)(
-        "exa", 1e18)("P", 1e15)("peta", 1e15)("T", 1e12)("tera", 1e12)(
-        "G", 1e9)("giga", 1e9)("M", 1e6)("mega", 1e6)("k", 1000)("kilo", 1000)(
-        "h", 100)("hecto", 100)("da", 10)("deca", 10)("d", 1e-1)("deci", 1e-1)(
-        "c", 1e-2)("centi", 1e-2)("m", 1e-3)("milli", 1e-3)("micro", 1e-6)(
-        "n", 1e-9)("nano", 1e-9)("p", 1e-12)("pico", 1e-12)("f", 1e-15)(
-        "femto", 1e-15)("a", 1e-18)("atto", 1e-18)("z", 1e-21)("zepto", 1e-21)(
-        "y", 1e-24)("yocto", 1e-24);
+    while(pos < s.size() && s[pos] == ' ')
+      ++pos;
   }
-} prefix;
 
-/****************************************************************/ /**
-  The grammer for parsing units.
-*******************************************************************/
-using iterator_type = std::string::const_iterator;
-struct unit_parser : qi::grammar<iterator_type, Unit()> {
-  unit_parser() : unit_parser::base_type(exp)
+  bool literal(char C)
   {
-    using namespace qi;
-    using namespace boost::phoenix;
-    using pow_f = Unit (*)(const Unit&, const boost::rational<int>&);
-    // Eat white space
-    ws = *lit(' ');
-    // This rule gets a base type, with a prefix.
-    prefixunit = lexeme[prefix[_val *= _1] >> base_unit[_val *= _1]];
-    // This gets either a unit, or a unit with a prefix
-    unit = prefixunit[_val *= _1] || base_unit[_val *= _1];
-
-    // A term is either a single unit, or a expresion between
-    // "(" and ")". Possibly raised to a power
-    term = (unit[_val *= _1] || ('(' >> ws >> exp[_val *= _1] >> ws >> ')'))
-           // This complicated expression just matches things like
-           // "^5" or "^{-1}".
-           >> -((ws >> lit('^') >> ws >>
-                 int_[_val = bind(static_cast<pow_f>(&pow), _val, _1)]) ||
-                (ws >> lit('^') >> ws >> lit('{') >> ws >>
-                 int_[_val = bind(static_cast<pow_f>(&pow), _val, _1)] >> ws >>
-                 lit('}')));
-
-    // A subexpression is either a term, or a term divided by another term
-
-    subexp = term[_val *= _1] >> *(ws >> lit('/') >> ws >> term[_val /= _1]);
-
-    // A expression is any product of subexpressions, possibly with '*'
-
-    exp =
-        ws >> subexp[_val *= _1] % ((ws >> lit('*') >> ws) || +lit(' ')) >> ws;
+    if(pos >= s.size() || s[pos] != C)
+      return false;
+    ++pos;
+    return true;
   }
-  qi::rule<iterator_type, Unit()> prefixunit;
-  qi::rule<iterator_type, Unit()> unit;
-  qi::rule<iterator_type, Unit()> term;
-  qi::rule<iterator_type, Unit()> subexp;
-  qi::rule<iterator_type, Unit()> exp;
-  qi::rule<iterator_type> ws;
+
+  template<class T> const T* symbol(const SymbolTable<T>& Table)
+  {
+    const std::pair<std::string_view, T>* best = nullptr;
+    for(const auto& e : Table)
+      if(rest().starts_with(e.first) &&
+         (!best || e.first.size() > best->first.size()))
+        best = &e;
+    if(!best)
+      return nullptr;
+    pos += best->first.size();
+    return &best->second;
+  }
+
+  std::optional<int> integer()
+  {
+    std::string_view t = rest();
+    // from_chars takes a "-" but not a "+"
+    const bool plus = t.starts_with('+');
+    if(plus)
+      t.remove_prefix(1);
+    if(plus && t.starts_with('-'))
+      return std::nullopt;
+    int res = 0;
+    const auto [end, err] = std::from_chars(t.data(), t.data() + t.size(), res);
+    if(err != std::errc())
+      return std::nullopt;
+    pos = static_cast<std::size_t>(end - s.data());
+    return res;
+  }
+
+  std::optional<Unit> unit()
+  {
+    const std::size_t start = pos;
+    std::optional<Unit> res;
+    if(const double* p = symbol(prefix_table())) {
+      if(const Unit* u = symbol(base_unit_table())) {
+        res.emplace();
+        *res *= *p;
+        *res *= *u;
+      } else
+        pos = start;
+    }
+    if(const Unit* u = symbol(base_unit_table())) {
+      if(!res)
+        res.emplace();
+      *res *= *u;
+    }
+    return res;
+  }
+
+  std::optional<Unit> group()
+  {
+    const std::size_t start = pos;
+    if(literal('(')) {
+      // exp takes the blanks on both sides
+      std::optional<Unit> res = exp();
+      if(res && literal(')'))
+        return res;
+    }
+    pos = start;
+    return std::nullopt;
+  }
+
+  std::optional<int> power(bool Brace)
+  {
+    const std::size_t start = pos;
+    skip_blank();
+    if(literal('^')) {
+      skip_blank();
+      if(!Brace || literal('{')) {
+        if(Brace)
+          skip_blank();
+        const std::optional<int> res = integer();
+        if(res && !Brace)
+          return res;
+        skip_blank();
+        if(res && literal('}'))
+          return res;
+      }
+    }
+    pos = start;
+    return std::nullopt;
+  }
+
+  std::optional<Unit> term()
+  {
+    std::optional<Unit> res = unit();
+    if(const std::optional<Unit> v = group()) {
+      if(res)
+        *res *= *v;
+      else
+        res = v;
+    }
+    if(!res)
+      return res;
+    if(const std::optional<int> p = power(false))
+      res = pow(*res, *p);
+    if(const std::optional<int> p = power(true))
+      res = pow(*res, *p);
+    return res;
+  }
+
+  std::optional<Unit> subexp()
+  {
+    std::optional<Unit> res = term();
+    while(res) {
+      const std::size_t before = pos;
+      skip_blank();
+      if(literal('/')) {
+        skip_blank();
+        if(const std::optional<Unit> v = term()) {
+          *res /= *v;
+          continue;
+        }
+      }
+      pos = before;
+      break;
+    }
+    return res;
+  }
 };
+
+} // namespace
 
 //-----------------------------------------------------------------------
 /// Parse a string, and return a Unit that matches the given
@@ -288,16 +459,14 @@ struct unit_parser : qi::grammar<iterator_type, Unit()> {
 
 Unit Unit::parse(const std::string& S)
 {
-  unit_parser unitp;
-  Unit result = units::dimensionless;
-  std::string::const_iterator iter = S.begin();
-  bool r = qi::parse(iter, S.end(), unitp, result);
-  if(r && iter == S.end()) {
-    result.name(S);
-    return result;
+  UnitParser parser(S);
+  std::optional<Unit> result = parser.exp();
+  if(result && parser.rest().empty()) {
+    result->name(S);
+    return *result;
   }
   Exception e;
   e << "Parsing of unit string '" << S << "' failed.\n"
-    << "Parsing stopped at: '" << std::string(iter, S.end()) << "'\n";
+    << "Parsing stopped at: '" << std::string(parser.rest()) << "'\n";
   throw e;
 }

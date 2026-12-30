@@ -42,6 +42,42 @@ BOOST_AUTO_TEST_CASE(parser)
   BOOST_CHECK(Unit::parse("m / (kg / s^2)").is_commensurate(m / kg * (s * s)));
 }
 
+// Origin: modernization plan F2 (Boost.Spirit replaced): less usual forms the
+// parser has always accepted or refused
+BOOST_AUTO_TEST_CASE(parser_less_usual)
+{
+  using namespace units;
+  const std::pair<const char*, Unit> cases[] = {
+      {"cm^{-1}", inv_cm},
+      {" m ", m},
+      {"m*s", m * s},
+      {"m  s", m * s},
+      {"m^2^{3}", pow(m, 6)},
+      {"(m s)", m * s},
+      {"((m))^2", m * m},
+      // The prefix, not the meter, when a unit follows; the longest name
+      {"ms", 1e-3 * s},
+      {"mm", 1e-3 * m},
+      {"dam", 10 * m},
+      {"micron", micron},
+      {"Meters per second", m / s},
+      {"W / cm^2 / sr / cm^-1", W / (cm * cm) / sr / inv_cm},
+      // A "/" takes one term, the blank after it multiplies
+      {"m / s kg", m / s * kg}};
+  for(const auto& [text, expected] : cases) {
+    BOOST_TEST_CONTEXT(text)
+    {
+      const Unit u = Unit::parse(text);
+      BOOST_REQUIRE(u.is_commensurate(expected));
+      BOOST_CHECK_CLOSE(u.conversion_to_si(), expected.conversion_to_si(),
+                        1e-10);
+    }
+  }
+  for(const char* text : {"m^", "m^2.5", "m^s", "(m", "m)", "m /", "/ m",
+                          "m**s", "k", "m^{2", "garbage", "m 2", "()"})
+    BOOST_CHECK_THROW(Unit::parse(text), Exception);
+}
+
 BOOST_AUTO_TEST_CASE(equality_test)
 {
   Unit u1("m / (kg s)^2");
