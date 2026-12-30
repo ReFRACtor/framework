@@ -76,7 +76,6 @@ def test_oss_forward_model(sample_low_stream_rt, sample_high_stream_rt):
         oss_fname,
         oss_jacobians
     )
-    fm.setup_grid()
 
     # TODO: This requires setting abscodir to refractor_test_data/framework/absco
     rad = fm.radiance(0).spectral_range.data_ad
@@ -165,10 +164,9 @@ def test_oss_director_is_a_forward_model(oss_fm):
     assert oss_fm.desc() == str(oss_fm)
 
 
-# Origin: plan FT5 (A17): setup_grid reads the training file
+# Origin: plan FT5 (A17), DR13: the constructor reads the training file
 @require_serialize
-def test_oss_director_setup_grid(oss_fm):
-    oss_fm.setup_grid()
+def test_oss_director_training_file(oss_fm):
     train = np.load(unit_test_data + "OSS_training.npz")
     assert oss_fm.oss_sd.data == approx(train["instr_grid_nm"])
     assert oss_fm.rt_sd.data == approx(train["wl_hires_nm"])
@@ -187,25 +185,18 @@ def test_oss_director_setup_grid(oss_fm):
         assert oss_fm.spectral_domain(i).data.shape[0] > 0
 
 
-# Origin: plan FT5 (A17). F0 step 9, bug 54: oss_forward_model.py
-# spectral_domain, radiance and apply_spectrum_corrections test
-# "if not self.oss_spectral_grid" to raise "setup_grid needs to be called",
-# but the attribute was only made in setup_grid, so before it they raised
-# AttributeError.
-@pytest.mark.parametrize("call,args", [
-    ("spectral_domain", (0,)), ("radiance", (0,)),
-    ("apply_spectrum_corrections", (None, 0))])
+# Origin: FD4, DR13. The training file is read by the constructor, and
+# setup_grid, kept for one release, does nothing
 @require_serialize
-def test_oss_director_needs_setup_grid(oss_fm, call, args):
-    assert oss_fm.oss_spectral_grid is None
-    with pytest.raises(RuntimeError, match=f"setup_grid needs to be called before calling {call}"):
-        getattr(oss_fm, call)(*args)
+def test_oss_director_setup_grid_does_nothing(oss_fm):
+    g = oss_fm.oss_spectral_grid
+    oss_fm.setup_grid()
+    assert oss_fm.oss_spectral_grid is g
 
 
 # Origin: plan FT5 (A17): the sensor index is checked
 @require_serialize
 def test_oss_director_radiance_sensor_index(oss_fm):
-    oss_fm.setup_grid()
     for bad in (-1, 3, 10):
         with pytest.raises(RuntimeError, match="not in range"):
             oss_fm.radiance(bad)
@@ -218,7 +209,6 @@ def test_oss_director_jacobian_id_count(sample_low_stream_rt,
                                         sample_high_stream_rt):
     fm = oss_parts(sample_low_stream_rt, sample_high_stream_rt,
                    jacobian_ids=["CO"] * 3)
-    fm.setup_grid()
     with pytest.raises(RuntimeError, match="jacobian length"):
         fm.radiance(0)
 
@@ -228,7 +218,6 @@ def test_oss_director_jacobian_id_count(sample_low_stream_rt,
 # not there, and for a level past the last
 @require_serialize
 def test_oss_director_jacobian_interp(oss_fm):
-    oss_fm.setup_grid()
     from collections import defaultdict
     counter = defaultdict(int)
     # an unsupported name: the default, the counter is not touched
@@ -251,7 +240,6 @@ def test_oss_director_jacobian_interp(oss_fm):
 # skipping the Jacobian
 @require_serialize
 def test_oss_director_radiance_and_observers(oss_fm):
-    oss_fm.setup_grid()
     cap = CaptureNamedSpectra()
     oss_fm.add_observer_and_keep_reference(cap)
     spec = oss_fm.radiance(0)
@@ -312,7 +300,6 @@ def _constant_oss_fm(*jacobian_ids):
         rf.SpectralWindowRange(rf.ArrayWithUnit_double_3(np.array([[[2324.7, 2335.4]]]), nm)), _ConstantRt(),
         rf.SpectrumSamplingFixedSpacing(rf.ArrayWithUnit_double_1(np.array([0.05]), nm)), [[]],
         unit_test_data + "OSS_training.npz", *jacobian_ids)
-    fm.setup_grid()
     return fm
 
 
@@ -333,7 +320,7 @@ def test_oss_director_needs_jacobian_ids_for_a_jacobian():
     assert _constant_oss_fm().jacobian_ids == []
 
 
-# Origin: review pass 1 of 2026-12, P5: the constructors and setup_grid printed
+# Origin: review pass 1 of 2026-12, P5: the constructors printed
 def test_oss_director_prints_nothing(capfd):
     _constant_oss_fm()
     assert capfd.readouterr().out == ""

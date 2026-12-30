@@ -11,9 +11,9 @@ class SpectralFitSampleGrid(rf.SampleGridImpBase):
         self.instrument_grid = instrument_grid
         self.sensor_name = sensor_name
 
-    # Since sample_grid is %python_attribute in rf.SampleGrid, we must implement the 
+    # Since pixel_grid is %python_attribute in rf.SampleGrid, we must implement the 
     # renamed function instead of the Python property otherwise an infinite loop will occur
-    def _v_sample_grid(self) -> rf.SpectralDomain: 
+    def _v_pixel_grid(self) -> rf.SpectralDomain: 
 
         # Obtain updated coefficeints from retrieval vector
         mapped_coeffs = self.state_mapping.mapped_state(self.coefficient)

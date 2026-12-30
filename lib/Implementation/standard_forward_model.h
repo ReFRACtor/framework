@@ -9,6 +9,7 @@
 #include "instrument.h"
 #include "spectrum_sampling.h"
 #include "observer.h"
+#include <boost/make_shared.hpp>
 #include <vector>
 
 namespace FullPhysics {
@@ -32,20 +33,10 @@ public:
           Spectrum_effect =
               std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>>());
 
-  void setup_grid() override
-  {
-    g.reset(new ForwardModelSpectralGrid(inst, swin, spectrum_sampling_));
-  }
-
   int num_channels() const override { return swin->number_spectrometer(); }
 
   SpectralDomain spectral_domain(int sensor_index) const override
   {
-    if(!g) {
-      throw Exception(
-          "setup_grid needs to be called before calling spectral_domain");
-    }
-
     return g->low_resolution_grid(sensor_index);
   }
 
@@ -63,14 +54,22 @@ public:
 
   const boost::shared_ptr<Instrument>& instrument() const { return inst; }
 
-  void instrument(const boost::shared_ptr<Instrument>& V) { inst = V; }
+  void instrument(const boost::shared_ptr<Instrument>& V)
+  {
+    inst = V;
+    make_grid();
+  }
 
   const boost::shared_ptr<SpectralWindow>& spectral_window() const
   {
     return swin;
   }
 
-  void spectral_window(const boost::shared_ptr<SpectralWindow>& V) { swin = V; }
+  void spectral_window(const boost::shared_ptr<SpectralWindow>& V)
+  {
+    swin = V;
+    make_grid();
+  }
 
   const boost::shared_ptr<RadiativeTransfer>& radiative_transfer() const
   {
@@ -89,6 +88,7 @@ public:
   void spectrum_sampling(const boost::shared_ptr<SpectrumSampling>& V)
   {
     spectrum_sampling_ = V;
+    make_grid();
   }
 
   virtual Spectrum apply_spectrum_corrections(const Spectrum& highres_spec,
@@ -129,7 +129,14 @@ private:
   boost::shared_ptr<RadiativeTransfer> rt;
   boost::shared_ptr<SpectrumSampling> spectrum_sampling_;
   boost::shared_ptr<ForwardModelSpectralGrid> g;
-  FP_SERIALIZABLE();
+  // The grid of the parts, in place of one set with spectral_grid. It has no
+  // values of its own, it asks the parts each time.
+  void make_grid()
+  {
+    g = boost::make_shared<ForwardModelSpectralGrid>(inst, swin,
+                                                     spectrum_sampling_);
+  }
+  FP_SERIALIZABLE_WITH_SPLIT();
 };
 }
 

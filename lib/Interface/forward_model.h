@@ -13,10 +13,13 @@ specific effects to it.
 class ForwardModel : public StackedRadianceMixin {
 public:
   //-----------------------------------------------------------------------
-  /// This notifies the forward model that it should setup the grid
+  /// Does nothing for most forward models, which are ready to use once
+  /// constructed. Deprecated, will be removed in the release after 2.0.
+  /// OssForwardModel still needs it, and a forward model that contains
+  /// another one passes it on.
   //-----------------------------------------------------------------------
 
-  virtual void setup_grid() = 0;
+  virtual void setup_grid() {}
 
   //-----------------------------------------------------------------------
   /// The number of spectral channels associated with forward model.

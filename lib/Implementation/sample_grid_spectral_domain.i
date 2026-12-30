@@ -15,7 +15,7 @@ class SampleGridSpectralDomain: public SampleGridImpBase {
 public:
   SampleGridSpectralDomain(const SpectralDomain& Spec_domain, const std::string& Band_name);
   %python_attribute(sub_state_identifier, std::string);
-  %python_attribute(sample_grid, SpectralDomain);
+  %python_attribute(pixel_grid, SpectralDomain);
   %pickle_serialization();
 };
 

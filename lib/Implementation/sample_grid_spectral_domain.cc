@@ -46,7 +46,7 @@ SampleGridSpectralDomain::SampleGridSpectralDomain(
 }
 
 // See base class for description.
-SpectralDomain SampleGridSpectralDomain::sample_grid() const
+SpectralDomain SampleGridSpectralDomain::pixel_grid() const
 {
   return spec_domain;
 }

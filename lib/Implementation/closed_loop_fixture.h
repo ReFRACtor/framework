@@ -58,7 +58,6 @@ public:
         lrad->radiative_transfer(),
         boost::make_shared<SpectrumSamplingFixedSpacing>(spacing),
         cfm->spectrum_effect());
-    fm->setup_grid();
 
     // The elements the band has information on, and how far the truth is
     // from the start. The others stay where they are: their a priori sigma

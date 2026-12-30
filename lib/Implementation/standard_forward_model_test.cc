@@ -78,7 +78,6 @@ BOOST_AUTO_TEST_CASE(radiance)
 
   StandardForwardModel fm(config_instrument, swin, rt, config_spectrum_sampling,
                           spec_effect);
-  fm.setup_grid();
   Array<double, 1> rad_expect;
   expected >> rad_expect;
   Array<double, 1> rad(fm.radiance_all(true).spectral_range().data());
@@ -139,7 +138,6 @@ BOOST_AUTO_TEST_CASE(radiance_and_jacobian)
 
   StandardForwardModel fm(config_instrument, swin, rt, config_spectrum_sampling,
                           spec_effect);
-  fm.setup_grid();
   ArrayAd<double, 1> rad(fm.radiance_all().spectral_range().data_ad());
   if(false) { // Print out in case we need to update
               // expected results
@@ -210,7 +208,6 @@ BOOST_AUTO_TEST_CASE(serialization)
   boost::shared_ptr<StandardForwardModel> fm =
       boost::make_shared<StandardForwardModel>(
           config_instrument, swin, rt, config_spectrum_sampling, spec_effect);
-  fm->setup_grid();
   Array<double, 1> rad_expect;
   expected >> rad_expect;
   // XML is a bit larger here, because the particular object has
@@ -296,7 +293,6 @@ quick_lsi_forward_model(LidortLowHighLambertianFixture& F)
   }
   auto fm = boost::make_shared<StandardForwardModel>(
       F.config_instrument, swin, rt, quick_spectrum_sampling(), spec_effect);
-  fm->setup_grid();
   // The high resolution grid inside the reduced tables
   Array<double, 1> hres =
       fm->spectral_grid()->high_resolution_grid(0).wavenumber();
@@ -485,20 +481,40 @@ BOOST_FIXTURE_TEST_CASE(small_window_behaviour, LambertianConfigurationFixture)
   BOOST_CHECK_THROW(fm.radiance(3), Exception);
   BOOST_CHECK(fm.print_to_string().find("StandardForwardModel") == 0);
   BOOST_CHECK(fm.subobject_list().size() >= 5);
-  // Without setup_grid nothing can be computed.
+  // Ready to use once constructed, setup_grid does nothing (DR13).
   StandardForwardModel fm2(config_instrument, s.swin, s.rt,
                            config_spectrum_sampling);
   BOOST_CHECK_EQUAL(static_cast<int>(fm2.spectrum_effect().size()), 3);
-  BOOST_CHECK_THROW(fm2.spectral_domain(0), Exception);
-  BOOST_CHECK_THROW(fm2.radiance(0), Exception);
-  BOOST_CHECK_THROW(fm2.apply_spectrum_corrections(hres, 0), Exception);
-  // The setters.
-  fm2.spectral_grid(fm.spectral_grid());
+  const auto g2 = fm2.spectral_grid();
+  BOOST_REQUIRE(g2);
+  fm2.setup_grid();
+  BOOST_CHECK(fm2.spectral_grid() == g2);
   BOOST_CHECK_MATRIX_CLOSE(fm2.spectral_domain(0).data(), sd.data());
-  fm2.instrument(config_instrument);
-  fm2.spectral_window(s.swin);
+  BOOST_CHECK_MATRIX_CLOSE(
+      fm2.apply_spectrum_corrections(hres, 0).spectral_range().data(),
+      r0.spectral_range().data());
+  // The setters. One for a part of the grid makes a new grid, with it.
+  fm2.spectral_grid(fm.spectral_grid());
+  BOOST_CHECK(fm2.spectral_grid() == fm.spectral_grid());
   fm2.radiative_transfer(s.rt);
+  BOOST_CHECK(fm2.spectral_grid() == fm.spectral_grid());
+  Array<double, 3> wrange(3, 1, 2);
+  wrange = 0;
+  wrange(0, 0, Range::all()) = 12960, 12970;
+  fm2.spectral_window(boost::make_shared<SpectralWindowRange>(
+      ArrayWithUnit<double, 3>(wrange, units::inv_cm)));
+  BOOST_CHECK(fm2.spectral_grid() != fm.spectral_grid());
+  const int nsmall = fm2.spectral_domain(0).data().rows();
+  BOOST_CHECK_LT(nsmall, sd.data().rows());
+  fm2.instrument(config_instrument);
   fm2.spectrum_sampling(config_spectrum_sampling);
+  BOOST_CHECK_EQUAL(fm2.spectral_domain(0).data().rows(), nsmall);
+  // An archive from before 2.0 can be of a model whose grid wasn't made
+  fm2.spectral_grid(boost::shared_ptr<ForwardModelSpectralGrid>());
+  auto fmr = serialize_read_string<StandardForwardModel>(serialize_write_string(
+      boost::shared_ptr<StandardForwardModel>(to_ptr(fm2))));
+  BOOST_REQUIRE(fmr->spectral_grid());
+  BOOST_CHECK_EQUAL(fmr->spectral_domain(0).data().rows(), nsmall);
   // Spectrum effects for 2 bands where there are 3.
   std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>> se(2);
   BOOST_CHECK_THROW(StandardForwardModel(config_instrument, s.swin, s.rt,

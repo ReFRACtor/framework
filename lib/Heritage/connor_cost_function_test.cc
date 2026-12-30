@@ -129,7 +129,6 @@ quick_cost_function(ConfigurationFixture& F)
   auto fm = boost::make_shared<StandardForwardModel>(
       F.config_instrument, swin, F.config_rt, quick_spectrum_sampling(),
       cfm->spectrum_effect());
-  fm->setup_grid();
   Array<double, 1> hres =
       fm->spectral_grid()->high_resolution_grid(0).wavenumber();
   BOOST_CHECK(min(hres) > 13139.2);

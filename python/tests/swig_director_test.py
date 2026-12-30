@@ -383,8 +383,8 @@ class PySampleGrid(rf.SampleGridImpBase):
     def __init__(self):
         super().__init__(np.array([0.0]))
 
-    def _v_sample_grid(self):
-        hit("_v_sample_grid")
+    def _v_pixel_grid(self):
+        hit("_v_pixel_grid")
         return SD
 
     def _v_sub_state_identifier(self):
@@ -1036,7 +1036,7 @@ def _correction():
 def _sample_grid():
     g = PySampleGrid()
     fm = mini_model(ils=rf.IdentityIls(g))
-    return Case(g, fm, lambda: fm.radiance(0), {"_v_sample_grid"}, "_v_sample_grid")
+    return Case(g, fm, lambda: fm.radiance(0), {"_v_pixel_grid"}, "_v_pixel_grid")
 
 
 @scenario("IlsImpBase")

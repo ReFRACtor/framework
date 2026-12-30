@@ -42,7 +42,6 @@ public:
 
   std::string state_vector_name_i(int i) const override;
   SpectralDomain pixel_grid() const override;
-  SpectralDomain sample_grid() const override { return this->pixel_grid(); };
   void print(std::ostream& Os) const override;
 private:
   void initialize();

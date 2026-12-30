@@ -664,9 +664,9 @@ class WithSetupGrid(MusesFmLike):
 def _make_fm_class():
     return MusesFmLike, WithSetupGrid
 # Origin: plan FT6, DR13
-# muses: python/refractor/muses_py_fm/muses_forward_model.py:167 (setup_grid is `pass`); the pure virtual
-# setup_grid is left undefined
-def test_forward_model_leaving_pure_virtuals_undefined_is_used_through_the_ones_defined():
+# muses: python/refractor/muses_py_fm/muses_forward_model.py:167 (setup_grid is `pass`), here not
+# defined at all
+def test_forward_model_without_setup_grid():
     Fm, FmWithSetup = _make_fm_class()
     fm = Fm(2.0)
     # C++ (ForwardModel/StackedRadianceMixin) calling the Python functions
@@ -674,8 +674,7 @@ def test_forward_model_leaving_pure_virtuals_undefined_is_used_through_the_ones_
     assert fm.spectral_domain_all().data == pytest.approx([1, 2, 3, 11, 12, 13])
     assert fm.radiance_all().spectral_range.data == pytest.approx([2, 4, 6, 2, 4, 6])
     assert fm.radiance(1).spectral_range.data == pytest.approx([2, 4, 6])
-    with pytest.raises(RuntimeError, match="pure virtual"):
-        fm.setup_grid()
+    fm.setup_grid()  # does nothing by default (DR13)
     f2 = FmWithSetup()
     f2.setup_grid()
     assert f2.setup_called == 1

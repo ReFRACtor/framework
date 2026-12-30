@@ -47,7 +47,6 @@ public:
   virtual Spectrum radiance_all(bool skip_jacobian = false) const;
   %python_attribute(num_channels, virtual int)
   virtual SpectralDomain spectral_domain(int sensor_index) const;
-  virtual void setup_grid();
   %python_attribute_with_set(instrument, boost::shared_ptr<Instrument>);
   %python_attribute_with_set(spectral_window, boost::shared_ptr<SpectralWindow>);
   %python_attribute_with_set(radiative_transfer, boost::shared_ptr<RadiativeTransfer>);

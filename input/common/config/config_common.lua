@@ -323,9 +323,6 @@ function ConfigCommon:do_config()
    self.state_vector:update_state(self.initial_guess:initial_guess(), 
                                   self.initial_guess:apriori_covariance())
 
-   -- Setup forward model grid, based on initial state vector
-   self.forward_model:setup_grid()
-
    self.observation = ObservationLevel1b(self.l1b, self.instrument, self.forward_model:spectral_grid())
 
    if(self.do_retrieval) then

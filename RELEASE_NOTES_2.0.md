@@ -370,6 +370,12 @@ from the plan's table when the bindings change.
   own type, `LRadDriver::BrdfType` (also `LRadRtBase::BrdfType`), where Cox-Munk is 2 and not 9. `LogImp::log_level` is an `enum class`
   too; `LogImp::DEBUG` still works. Use `std::to_underlying` where the number is needed. The indexes of `GroundBrdf` and `GroundRossLi`
   and `Unit::number_base_unit` are `int` constants, so the type `ParamIndex` is gone. Python and archives don't change.
+* **A forward model is ready to use once constructed.** `ForwardModel.setup_grid()` does nothing, is deprecated and will be removed in the
+  release after 2.0; `OssForwardModel` still needs it. A forward model written in Python doesn't have to define it. The setters of
+  `StandardForwardModel` for the instrument, the spectral window and the sampling make a new spectral grid, which replaces one set
+  through `spectral_grid`: set that last. The Python `OSSForwardModel` reads its training file in the constructor.
+* `SampleGrid.sample_grid` is removed, use `pixel_grid`, which had the same value. A sample grid written in Python defines
+  `_v_pixel_grid` in place of `_v_sample_grid`. `IlsImpBase.sample_grid()`, which gives the `SampleGrid` object, is unchanged.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million
   points takes 24 MB in place of 160 MB and is interpolated two to six times faster. Archives from earlier versions can still be read.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and

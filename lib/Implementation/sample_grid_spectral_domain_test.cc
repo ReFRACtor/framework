@@ -13,7 +13,7 @@ BOOST_AUTO_TEST_CASE(basic)
   sample_wavenumbers = 50000.0, 50000.0 / 2.0, 50000.0 / 3.0, 50000.0 / 4.0;
   SpectralDomain spec_domain(sample_wavenumbers, units::inv_cm);
   SampleGridSpectralDomain samp_grid(spec_domain, "Test band");
-  SpectralDomain sg = samp_grid.sample_grid();
+  SpectralDomain sg = samp_grid.pixel_grid();
   BOOST_CHECK_MATRIX_CLOSE(sg.data(), sample_wavenumbers);
   BOOST_CHECK_EQUAL(sg.units().name(), units::inv_cm.name());
   Array<double, 1> nm(4);

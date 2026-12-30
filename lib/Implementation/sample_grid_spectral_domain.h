@@ -25,7 +25,7 @@ public:
     return "sample_grid/" + band_name_;
   }
 
-  SpectralDomain sample_grid() const override;
+  SpectralDomain pixel_grid() const override;
   void print(std::ostream& Os) const override;
 private:
   SpectralDomain spec_domain;

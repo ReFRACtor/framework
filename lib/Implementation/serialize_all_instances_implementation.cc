@@ -781,8 +781,7 @@ void FullPhysics::add_serialize_instances_implementation(
             sample_spectrum(5).spectral_domain(), "ABO2");
       },
       [](const SampleGrid& A, const SampleGrid& B) {
-        BOOST_CHECK_MATRIX_CLOSE(A.sample_grid().data(),
-                                 B.sample_grid().data());
+        BOOST_CHECK_MATRIX_CLOSE(A.pixel_grid().data(), B.pixel_grid().data());
       });
   add_object<IdentityIls>(T, a, "IdentityIls", [] {
     return boost::make_shared<IdentityIls>(

@@ -30,15 +30,7 @@ public:
   /// processing.
   //-----------------------------------------------------------------------
 
-  virtual SpectralDomain sample_grid() const = 0;
-
-  //-----------------------------------------------------------------------
-  /// Supports old Dispersion call interface
-  /// gradient of the points wrt the state vector. This is for the
-  /// full instrument samples, i.e., any windowing etc. happens in later
-  /// processing.
-  //-----------------------------------------------------------------------
-  virtual SpectralDomain pixel_grid() const { return this->sample_grid(); }
+  virtual SpectralDomain pixel_grid() const = 0;
   virtual void print(std::ostream& Os) const { Os << "SampleGrid"; }
 private:
   FP_SERIALIZABLE();

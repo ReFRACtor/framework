@@ -6,13 +6,29 @@ using namespace FullPhysics;
 using namespace blitz;
 
 template<class Archive>
-void StandardForwardModel::serialize(
-    Archive& ar, [[maybe_unused]] const unsigned int version)
+void StandardForwardModel::serialize(Archive& ar, const unsigned int version)
 {
   ar& FP_BASE_OBJECT_NVP(ForwardModel) &
       FP_BASE_OBJECT_NVP(ObservableNamedSpectrumPtr) & FP_NVP(spec_effect) &
       FP_NVP(inst) & FP_NVP(swin) & FP_NVP(rt) & FP_NVP_(spectrum_sampling) &
       FP_NVP(g);
+  FP_SPLIT_SAVE_LOAD(ar, version);
+}
+
+template<class Archive>
+void StandardForwardModel::save(
+    [[maybe_unused]] Archive& ar,
+    [[maybe_unused]] const unsigned int version) const
+{
+}
+
+// Before 2.0 the grid was made by setup_grid, so an archive can be without
+template<class Archive>
+void StandardForwardModel::load([[maybe_unused]] Archive& ar,
+                                [[maybe_unused]] const unsigned int version)
+{
+  if(!g)
+    make_grid();
 }
 
 FP_IMPLEMENT(StandardForwardModel);
@@ -58,16 +74,13 @@ StandardForwardModel::StandardForwardModel(
         << num_channels();
     throw err;
   }
+  make_grid();
 }
 
 // See bass class for description.
 Spectrum StandardForwardModel::radiance(int sensor_index,
                                         bool Skip_jacobian) const
 {
-  if(!g) {
-    throw Exception("setup_grid needs to be called before calling radiance");
-  }
-
   range_check(sensor_index, 0, num_channels());
   Spectrum highres_spec = rt->reflectance(g->high_resolution_grid(sensor_index),
                                           sensor_index, Skip_jacobian);
@@ -92,11 +105,6 @@ Spectrum
 StandardForwardModel::apply_spectrum_corrections(const Spectrum& highres_spec,
                                                  int sensor_index) const
 {
-  if(!g) {
-    throw Exception("setup_grid needs to be called before calling "
-                    "apply_spectrum_corrections");
-  }
-
   Spectrum highres_spec_intepolated =
       g->interpolate_spectrum(highres_spec, sensor_index);
   notify_spectrum_update(highres_spec_intepolated, "high_res_interpolated",

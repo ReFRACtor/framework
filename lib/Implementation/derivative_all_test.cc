@@ -157,7 +157,7 @@ Array<double, 1> rt_value(const RadiativeTransferSingleWn& R,
 }
 ArrayAd<double, 1> ad_sample_grid(const SampleGrid& S)
 {
-  return S.sample_grid().data_ad();
+  return S.pixel_grid().data_ad();
 }
 ArrayAd<double, 1> ad_instrument(const Instrument& I)
 {

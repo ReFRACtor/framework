@@ -73,7 +73,6 @@ public:
     fm = boost::make_shared<StandardForwardModel>(F.config_instrument, swin, rt,
                                                   F.config_spectrum_sampling,
                                                   cfm->spectrum_effect());
-    fm->setup_grid();
   }
   boost::shared_ptr<SpectralWindow> swin;
   boost::shared_ptr<RadiativeTransfer> rt;

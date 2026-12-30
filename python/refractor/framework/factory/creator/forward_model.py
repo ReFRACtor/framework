@@ -306,8 +306,6 @@ class ForwardModel(Creator):
                                      self.spectrum_sampling(), 
                                      self.spectrum_effect())
 
-        fm.setup_grid()
-
         return fm
 
 def fm_level_index(fm_press, press):

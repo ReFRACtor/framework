@@ -335,7 +335,6 @@ BOOST_AUTO_TEST_CASE(test_double_accessors)
   state->print(os);
   BOOST_CHECK_EQUAL(os.str(), "TestModelState");
   boost::shared_ptr<TestLinearForwardModel> f = fm1();
-  f->setup_grid();
   BOOST_CHECK_EQUAL(f->print_to_string(), "TestLinearForwardModel");
   std::ostringstream os2;
   obs1()->print(os2);

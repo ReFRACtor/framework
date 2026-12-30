@@ -23,7 +23,7 @@ def test_spectral_fit_sample_grid_values_and_jacobian():
         "Instrument Grid Spectral Fit A Shift",
         "Instrument Grid Spectral Fit A Squeeze")
     sv.update_state(np.array([0.002, 1.5]))
-    d = g.sample_grid
+    d = g.pixel_grid
     np.testing.assert_allclose(d.data, 0.002 + 1.5 * wvl, rtol=1e-14)
     np.testing.assert_allclose(d.data_ad.jacobian,
                                np.column_stack([np.ones(5), wvl]), rtol=1e-14)
@@ -41,7 +41,7 @@ def test_spectral_fit_sample_grid_with_grid_derivatives():
     sv = rf.StateVector()
     sv.add_observer(g)
     sv.update_state(np.array([0.5, 2.0]))
-    d = g.sample_grid
+    d = g.pixel_grid
     np.testing.assert_allclose(d.data, 0.5 + 2.0 * wvl, rtol=1e-14)
     assert d.data_ad.jacobian.shape == (5, 2)
 
@@ -58,7 +58,7 @@ def test_spectral_fit_sample_grid_copy():
     assert type(c) is rf.SpectralFitSampleGrid
     assert c.sub_state_identifier == "spectral_fit/A"
     assert c.coefficient.value == approx([0.002, 1.5])
-    np.testing.assert_allclose(c.sample_grid.data, 0.002 + 1.5 * wvl,
+    np.testing.assert_allclose(c.pixel_grid.data, 0.002 + 1.5 * wvl,
                                rtol=1e-14)
 
 

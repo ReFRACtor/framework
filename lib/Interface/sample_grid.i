@@ -34,9 +34,8 @@ public:
   virtual ~SampleGrid();
   virtual void add_observer(Observer<SampleGrid>& Obs);
   virtual void remove_observer(Observer<SampleGrid>& Obs);
-  // In Python you need to override the renamed function _v_sample_grid
-  %python_attribute_abstract(sample_grid, SpectralDomain);
-  %python_attribute(pixel_grid, SpectralDomain);
+  // In Python you need to override the renamed function _v_pixel_grid
+  %python_attribute_abstract(pixel_grid, SpectralDomain);
   virtual void state_vector_name(const StateVector& Sv, 
                                  blitz::Array<std::string, 1>& Sv_name) const;
   virtual void notify_update(const StateVector& Observed_object);

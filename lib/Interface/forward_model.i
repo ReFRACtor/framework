@@ -34,7 +34,7 @@ public:
   virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false) const = 0;
   virtual SpectralDomain spectral_domain_all() const;
   virtual Spectrum radiance_all(bool skip_jacobian = false) const;
-  virtual void setup_grid() = 0;
+  virtual void setup_grid();
   virtual void print(std::ostream& Os) const;
   %python_attribute(subobject_list, std::vector<boost::shared_ptr<GenericObject> >);
   %pickle_serialization();

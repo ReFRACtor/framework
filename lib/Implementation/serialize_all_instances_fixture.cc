@@ -237,12 +237,11 @@ void FullPhysics::add_serialize_instances_fixture(SerializeInstanceTable& T)
         BOOST_CHECK_MATRIX_CLOSE(A.radiance(0).data(), B.radiance(0).data());
       })
       .print_name = "ExampleL1b";
-  add_fx<DispersionPolynomial>(T, lamb, "DispersionPolynomial",
-                               [](const SampleGrid& A, const SampleGrid& B) {
-                                 BOOST_CHECK_MATRIX_CLOSE(
-                                     A.sample_grid().data(),
-                                     B.sample_grid().data());
-                               });
+  add_fx<DispersionPolynomial>(
+      T, lamb, "DispersionPolynomial",
+      [](const SampleGrid& A, const SampleGrid& B) {
+        BOOST_CHECK_MATRIX_CLOSE(A.pixel_grid().data(), B.pixel_grid().data());
+      });
   add_fx<SpectralWindowRange>(
       T, lamb, "SpectralWindowRange",
       [](const SpectralWindow& A, const SpectralWindow& B) {

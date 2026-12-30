@@ -15,13 +15,12 @@ class OSSForwardModel(rf.StandardForwardModel):
     skip_jacobian is True."""
 
     def __init__(self, inst, swin, rt, spectrum_sampling, spectrum_effect, train_fname, jacobian_ids=None):
-        # Made by setup_grid
-        self.oss_spectral_grid = None
         self.train_fname = train_fname
         self.jacobian_ids = [] if jacobian_ids is None else jacobian_ids
         super().__init__(inst, swin, rt, spectrum_sampling, spectrum_effect)
+        self._load_training_data()
 
-    def setup_grid(self):
+    def _load_training_data(self):
         train_data = np.load(self.train_fname)
         self.rt_sd = rf.SpectralDomain(train_data['wl_hires_nm'], rf.Unit("nm"))
         self.oss_sd = rf.SpectralDomain(train_data['instr_grid_nm'], rf.Unit("nm"))
@@ -40,19 +39,13 @@ class OSSForwardModel(rf.StandardForwardModel):
                 if jac_name not in self.jacobians_supported:
                     self.jacobians_supported.append(jac_name)
 
-        super().setup_grid()
-
     def spectral_domain(self, sensor_index):
-        if self.oss_spectral_grid is None:
-            raise RuntimeError("setup_grid needs to be called before calling spectral_domain")
         return self.oss_spectral_grid.low_resolution_grid(sensor_index)
 
     def spectral_grid(self):
         return self.oss_spectral_grid
 
     def radiance(self, sensor_index, skip_jacobian=False):
-        if self.oss_spectral_grid is None:
-            raise RuntimeError("setup_grid needs to be called before calling radiance")
         if not (0 <= sensor_index < self.num_channels):
             raise RuntimeError(f"Sensor index not in range [0, {self.num_channels})")
 
@@ -116,9 +109,6 @@ class OSSForwardModel(rf.StandardForwardModel):
         return convolved_spec
 
     def apply_spectrum_corrections(self, highres_spec, sensor_index):
-        if self.oss_spectral_grid is None:
-            raise RuntimeError("setup_grid needs to be called before calling apply_spectrum_corrections")
-
         # highres_spec_intepolated = self.oss_spectral_grid.interpolate_spectrum(highres_spec, sensor_index)
         # self.notify_spectrum_update(highres_spec_intepolated, "high_res_interpolated", sensor_index);
 

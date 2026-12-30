@@ -24,9 +24,8 @@ namespace FullPhysics {
 class SampleGridImpBase: public SubStateVectorArray<SampleGrid> {
 public:
   %sub_state_virtual_func(SampleGrid);
-  // In Python you need to override the renamed function _v_sample_grid
-  %python_attribute_abstract(sample_grid, SpectralDomain);
-  %python_attribute(pixel_grid, SpectralDomain);
+  // In Python you need to override the renamed function _v_pixel_grid
+  %python_attribute_abstract(pixel_grid, SpectralDomain);
   %python_attribute_with_set(sv_name, std::vector<std::string>);
   virtual std::string desc() const;
   std::string print_to_string() const;

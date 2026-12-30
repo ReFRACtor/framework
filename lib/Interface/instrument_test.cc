@@ -40,7 +40,7 @@ public:
 class TestGrid : public SampleGridImpBase {
 public:
   explicit TestGrid(const Array<double, 1>& C) : SampleGridImpBase(C) {}
-  SpectralDomain sample_grid() const override
+  SpectralDomain pixel_grid() const override
   {
     return SpectralDomain(coeff.value(), units::micron);
   }
@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE(sample_grid)
   c = 0.76, 0.77;
   TestGrid t(c);
   BOOST_CHECK_EQUAL(base_print<SampleGridImpBase>(t), "SampleGridImpBase");
-  BOOST_CHECK_MATRIX_CLOSE_TOL(t.sample_grid().data(), c, 1e-12);
+  BOOST_CHECK_MATRIX_CLOSE_TOL(t.pixel_grid().data(), c, 1e-12);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

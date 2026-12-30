@@ -252,7 +252,7 @@ class PySampleGrid(rf.SampleGridImpBase):
     def __init__(self):
         super().__init__(np.array([0.0]))
 
-    def _v_sample_grid(self):
+    def _v_pixel_grid(self):
         return SD
 
     def _v_sub_state_identifier(self):
