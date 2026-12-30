@@ -1,11 +1,11 @@
-#include <algorithm>
 #include <functional>
-#include <boost/lexical_cast.hpp>
-#include <boost/geometry.hpp>
 
 #include "level_1b_info.h"
 #include "default_constant.h"
 #include "fp_serialize_support.h"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -27,6 +27,23 @@ void Level1bInfo::serialize(Archive& ar,
 
 FP_IMPLEMENT(Level1bInfo);
 
+namespace {
+/// Angle in radians between two points on a sphere, given in degrees. The
+/// haversine formula, which keeps its precision for close points.
+double great_circle_angle(double Lat1, double Lon1, double Lat2, double Lon2)
+{
+  constexpr double deg_to_rad = std::numbers::pi / 180;
+  const auto hav = [](double X) { return std::pow(std::sin(X / 2), 2); };
+  const double lat1 = Lat1 * deg_to_rad;
+  const double lat2 = Lat2 * deg_to_rad;
+  const double dlon = Lon2 * deg_to_rad - Lon1 * deg_to_rad;
+  const double a =
+      hav(lat2 - lat1) + std::cos(lat1) * std::cos(lat2) * hav(dlon);
+  // Rounding can put opposite points past 1
+  return 2 * std::asin(std::sqrt(std::min(a, 1.0)));
+}
+} // namespace
+
 DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr,
                                          double lat, double lon,
                                          int sensor_index)
@@ -35,16 +52,8 @@ DoubleWithUnit Level1bInfo::obs_distance(boost::shared_ptr<Level1b> level1b_ptr,
   Level1b* level1b = level1b_ptr.get();
   DoubleWithUnit curr_lat = level1b->latitude(sensor_index);
   DoubleWithUnit curr_lon = level1b->longitude(sensor_index);
-  // TODO: Add typedef for spherical_point someplace globally?
-  using spherical_point = boost::geometry::model::point<
-      double, 2,
-      boost::geometry::cs::spherical_equatorial<boost::geometry::degree>>;
-  spherical_point in_point(lon, lat);
-  spherical_point curr_point(curr_lon.value, curr_lat.value);
-  // Uses strategy::distance::haversine to get distance
-  DoubleWithUnit seperation =
-      boost::geometry::distance(in_point, curr_point) * cs.equatorial_radius();
-  return seperation;
+  return great_circle_angle(lat, lon, curr_lat.value, curr_lon.value) *
+         cs.equatorial_radius();
 }
 
 bool Level1bInfo::compare_level1b_distance(

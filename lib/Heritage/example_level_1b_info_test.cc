@@ -1,6 +1,8 @@
 #include <boost/make_shared.hpp>
 
+#include "default_constant.h"
 #include "unit_test_support.h"
+#include <numbers>
 #include "snapshot_test_support.h"
 #include "hdf_file.h"
 #include "fp_time.h"
@@ -43,6 +45,28 @@ BOOST_AUTO_TEST_CASE(obs_distance)
           .convert(expected_dist.units);
   BOOST_CHECK_CLOSE(dist.value, expected_dist.value, 1e-8);
   h_file->close();
+}
+
+// Origin: modernization plan F2 (Boost.Geometry replaced), known arcs
+BOOST_AUTO_TEST_CASE(obs_distance_known_arcs)
+{
+  ExampleLevel1bInfo info(test_data_dir() + "in/common/l1b_example_data.h5");
+  const boost::shared_ptr<Level1b> l1b = info.level1b_list()[0];
+  const double lat = l1b->latitude(0).value;
+  const double lon = l1b->longitude(0).value;
+  const double radius = DefaultConstant().equatorial_radius().value;
+  const auto angle = [&](double Lat, double Lon) {
+    return info.obs_distance(l1b, Lat, Lon, 0).value / radius;
+  };
+  const double degree = std::numbers::pi / 180;
+  BOOST_CHECK_EQUAL(angle(lat, lon), 0.0);
+  BOOST_CHECK_SMALL(angle(lat, lon + 360), 1e-12);
+  // The other side of the sphere, and the poles
+  BOOST_CHECK_CLOSE(angle(-lat, lon + 180), std::numbers::pi, 1e-5);
+  BOOST_CHECK_CLOSE(angle(90, 0), (90 - lat) * degree, 1e-10);
+  BOOST_CHECK_CLOSE(angle(-90, 77), (90 + lat) * degree, 1e-10);
+  // Along the meridian, a close point also
+  BOOST_CHECK_CLOSE(angle(lat + 1e-6, lon), 1e-6 * degree, 1e-6);
 }
 
 BOOST_AUTO_TEST_CASE(close_obs_distance)
