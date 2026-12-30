@@ -6,7 +6,7 @@
 #include "forward_model_spectral_grid.h"
 %}
 %base_import(spectrum_effect_imp_base)
-%import "rt_atmosphere.i"
+%import "atmosphere_standard.i"
 %import "spectrum_sampling.i"
 %import "double_with_unit.i"
 %import "stokes_coefficient.i"
@@ -16,7 +16,7 @@ namespace FullPhysics {
 class FluorescenceEffect : public SpectrumEffectImpBase {
 public:
   FluorescenceEffect(const blitz::Array<double, 1>& Coeff,
-                     const boost::shared_ptr<RtAtmosphere>& Atm,
+                     const boost::shared_ptr<AtmosphereStandard>& Atm,
                      const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
                      const DoubleWithUnit& Sza, 
                      const int Spec_index,

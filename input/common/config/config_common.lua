@@ -1385,7 +1385,7 @@ function ConfigCommon.fluorescence_effect:create()
    --local flag = self:retrieval_flag()
 
    local rad_unit = Unit(self.config.l1b:radiance_with_unit(0).units)
-   self.fluorescence_effect = FluorescenceEffect(self:apriori(),
+   self.fluorescence_effect = FluorescenceEffect.create(self:apriori(),
                      self.config.atmosphere,
                      self.config.stokes_coefficient,
                      self.config.l1b:zen_with_unit(0),

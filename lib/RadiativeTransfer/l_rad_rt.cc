@@ -322,10 +322,14 @@ void LRadRtBase::update_altitude(int spec_index) const
 
   driver->setup_geometry(alt, sza(spec_index), zen(spec_index),
                          azm(spec_index));
-  ArrayAd<double, 3> pf_min(atm_->phase_function_moments_wrt_rt(
-      wmin[static_cast<std::size_t>(spec_index)], spec_index));
-  ArrayAd<double, 3> pf_max(atm_->phase_function_moments_wrt_rt(
-      wmax[static_cast<std::size_t>(spec_index)], spec_index));
+  ArrayAd<double, 3> pf_min(
+      atm_->optical_properties(wmin[static_cast<std::size_t>(spec_index)],
+                               spec_index)
+          ->total_phase_function_moments());
+  ArrayAd<double, 3> pf_max(
+      atm_->optical_properties(wmax[static_cast<std::size_t>(spec_index)],
+                               spec_index)
+          ->total_phase_function_moments());
 
   setup_z_matrix_interpol(wmin[static_cast<std::size_t>(spec_index)], pf_min,
                           wmax[static_cast<std::size_t>(spec_index)], pf_max);
@@ -371,13 +375,11 @@ void LRadRtBase::apply_jacobians(
 
   Array<double, 3> jac_iv(0, 0, 0);
 
-  if(!Opt_prop) {
-    Array<double, 3> inter_jac(atm_->intermediate_jacobian(Wn, Spec_index));
-
-    if(inter_jac.cols() > 0)
-      jac_iv.reference(inter_jac);
-  } else if(Opt_prop->intermediate_jacobian().cols() > 0)
-    jac_iv.reference(Opt_prop->intermediate_jacobian());
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+  Array<double, 3> inter_jac(opt_prop->intermediate_jacobian());
+  if(inter_jac.cols() > 0)
+    jac_iv.reference(inter_jac);
   if(stokes.number_variable() != jac_iv.depth())
     stokes.resize_number_variable(jac_iv.depth());
 
@@ -419,14 +421,10 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
 
   Array<double, 1> tau;
   Array<double, 1> omega;
-  if(!Opt_prop) {
-    tau.reference(atm_->optical_depth_wrt_rt(Wn, Spec_index).value());
-    omega.reference(
-        atm_->single_scattering_albedo_wrt_rt(Wn, Spec_index).value());
-  } else {
-    tau.reference(Opt_prop->total_optical_depth().value());
-    omega.reference(Opt_prop->total_single_scattering_albedo().value());
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+  tau.reference(opt_prop->total_optical_depth().value());
+  omega.reference(opt_prop->total_single_scattering_albedo().value());
   Array<double, 3> pf(0, 0, 0);
 
   if(have_rt || do_second_order) {
@@ -434,12 +432,7 @@ blitz::Array<double, 1> LRadRtBase::stokes_corr(
     int nscat = (do_second_order ? -1 : 1);
     int nmom = 2 * number_stream();
 
-    if(!Opt_prop)
-      pf.reference(
-          atm_->phase_function_moments_wrt_rt(Wn, Spec_index, nmom, nscat)
-              .value());
-    else
-      pf.reference(Opt_prop->total_phase_function_moments(nmom, nscat).value());
+    pf.reference(opt_prop->total_phase_function_moments(nmom, nscat).value());
   }
   // For second order corrections, we need all the scattering
   // elements. However for first order we only need the first element,
@@ -496,20 +489,13 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
   ArrayAd<double, 1> omega;
   Array<double, 3> jac_iv(0, 0, 0);
 
-  if(!Opt_prop) {
-    tau.reference(atm_->optical_depth_wrt_rt(Wn, Spec_index));
-    omega.reference(atm_->single_scattering_albedo_wrt_rt(Wn, Spec_index));
-    Array<double, 3> inter_jac(atm_->intermediate_jacobian(Wn, Spec_index));
-
-    if(inter_jac.cols() > 0)
-      jac_iv.reference(inter_jac);
-  } else {
-    tau.reference(Opt_prop->total_optical_depth());
-    omega.reference(Opt_prop->total_single_scattering_albedo());
-
-    if(Opt_prop->intermediate_jacobian().cols() > 0)
-      jac_iv.reference(Opt_prop->intermediate_jacobian());
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm_->optical_properties(Wn, Spec_index);
+  tau.reference(opt_prop->total_optical_depth());
+  omega.reference(opt_prop->total_single_scattering_albedo());
+  Array<double, 3> inter_jac(opt_prop->intermediate_jacobian());
+  if(inter_jac.cols() > 0)
+    jac_iv.reference(inter_jac);
 
   ArrayAd<double, 3> pf(0, 0, 0, 0);
 
@@ -518,11 +504,7 @@ ArrayAd<double, 1> LRadRtBase::stokes_and_jacobian_corr(
     int nscat = (do_second_order ? -1 : 1);
     int nmom = 2 * number_stream();
 
-    if(!Opt_prop)
-      pf.reference(
-          atm_->phase_function_moments_wrt_rt(Wn, Spec_index, nmom, nscat));
-    else
-      pf.reference(Opt_prop->total_phase_function_moments(nmom, nscat));
+    pf.reference(opt_prop->total_phase_function_moments(nmom, nscat));
   }
 
   // For second order corrections, we need all the scattering

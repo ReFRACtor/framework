@@ -35,18 +35,9 @@ public:
   %python_attribute_abstract(number_layer, int)
   %python_attribute_abstract(number_spectrometer, int)
   virtual ArrayAdWithUnit<double, 1> altitude(int spec_index) const = 0;
-  virtual AutoDerivative<double> 
-  column_optical_depth(double wn, int spec_index, const std::string& Gas_name) const = 0;
-  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn, int spec_index) const = 0;
-  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_rt(double wn, int spec_index) const = 0;
-  virtual ArrayAd<double, 3> phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1, int numscat = -1) const = 0;
-  virtual ArrayAd<double, 1> optical_depth_wrt_state_vector(double wn, int spec_index) const;
-  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
-  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(double wn, int spec_index, int nummom = -1, int numscat = -1) const;
   virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index) const = 0;
   virtual AutoDerivative<double> surface_blackbody(double wn, int spec_index) const = 0;
   virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const = 0;
-  virtual blitz::Array<double, 3> intermediate_jacobian(double wn, int spec_index) const;
   %python_attribute_abstract(ground, boost::shared_ptr<Ground>)
   std::string print_to_string() const;
   std::string print_parent() const;

@@ -114,9 +114,9 @@ public:
       nlay = pressure->number_layer();
     return nlay;
   }
-  AutoDerivative<double>
+  virtual AutoDerivative<double>
   column_optical_depth(double wn, int spec_index,
-                       const std::string& Gas_name) const override
+                       const std::string& Gas_name) const
   {
     int gas_index = absorber->gas_index(Gas_name);
     if(gas_index < 0) {
@@ -142,25 +142,31 @@ public:
   {
     return totaltaug_cache;
   };
-  ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
-                                          int spec_index) const override
+  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
+                                                  int spec_index) const
   {
     fill_cache(wn, spec_index);
     return tau;
   }
-  ArrayAd<double, 1>
-  single_scattering_albedo_wrt_rt(double wn, int spec_index) const override
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_rt(double wn, int spec_index) const
   {
     fill_cache(wn, spec_index);
     return omega;
   }
-  ArrayAd<double, 3>
+  virtual ArrayAd<double, 3>
   phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1,
-                                int numscat = -1) const override
+                                int numscat = -1) const
   {
     fill_cache(wn, spec_index);
     return scattering_moment_common(wn, nummom, numscat);
   }
+  virtual ArrayAd<double, 1>
+  optical_depth_wrt_state_vector(double wn, int spec_index) const;
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
+  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(
+      double wn, int spec_index, int nummom = -1, int numscat = -1) const;
   virtual ArrayAd<double, 1>
   optical_depth_wrt_rt(double wn, [[maybe_unused]] int spec_index,
                        const ArrayAd<double, 2>& iv) const

@@ -479,8 +479,7 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
       atm->absorber_ptr(), atm->pressure_ptr(), atm->temperature_ptr(),
       atm->rayleigh_ptr(), atm->aerosol_ptr(), atm->relative_humidity_ptr(),
       atm->ground(), atm->altitude_ptr(), atm->constant_ptr()));
-  for(RtAtmosphere* a : {static_cast<RtAtmosphere*>(atm.get()),
-                         static_cast<RtAtmosphere*>(atm_legacy.get())}) {
+  auto check = [](const auto& a) {
     CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 0, "XX"),
                                    "Gas named XX is not in the absorber");
     CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, 99, "O2"),
@@ -488,7 +487,9 @@ BOOST_AUTO_TEST_CASE(column_optical_depth_bad_arguments)
     CHECK_THROW_EXCEPTION_CONTAINS(a->column_optical_depth(13179.0, -1, "O2"),
                                    "Value:           -1");
     BOOST_CHECK(a->column_optical_depth(13179.0, 0, "O2").value() > 0);
-  }
+  };
+  check(atm);
+  check(atm_legacy);
 }
 
 BOOST_AUTO_TEST_CASE(serialization)
@@ -653,7 +654,8 @@ BOOST_FIXTURE_TEST_SUITE(atmosphere_standard_jac,
 BOOST_AUTO_TEST_CASE(optical_depth_jac)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   IfstreamCs expected_data(
       test_data_dir() +
       "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -696,7 +698,8 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac)
 BOOST_AUTO_TEST_CASE(ssa_jac)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   IfstreamCs expected_data(
       test_data_dir() +
       "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -750,7 +753,8 @@ BOOST_AUTO_TEST_CASE(ssa_jac)
 BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
 {
   REFRACTOR_SKIP_UNLESS(long_tests_enabled(), long_test_skip_reason);
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
   int spec_index = 2;
@@ -787,7 +791,8 @@ BOOST_AUTO_TEST_CASE(phase_function_moments_jac)
 BOOST_AUTO_TEST_CASE(optical_depth_timing)
 {
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   for(int i = 1; i <= 28021; ++i) {
     double wn = 12929.93 + i * 0.01;
     ArrayAd<double, 1> od = atm.optical_depth_wrt_rt(wn, 0);
@@ -831,7 +836,8 @@ const std::vector<std::string> atm_quick_names = {
 BOOST_AUTO_TEST_CASE(optical_depth_jac_quick)
 {
   // Origin: plan FT9 step 3, quick version of optical_depth_jac
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   IfstreamCs expected_data(
       test_data_dir() +
       "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -865,7 +871,8 @@ BOOST_AUTO_TEST_CASE(optical_depth_jac_quick)
 BOOST_AUTO_TEST_CASE(ssa_jac_quick)
 {
   // Origin: plan FT9 step 3, quick version of ssa_jac
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   IfstreamCs expected_data(
       test_data_dir() +
       "expected/atmosphere_standard/rt_parameters_each_layer");
@@ -905,7 +912,8 @@ BOOST_AUTO_TEST_CASE(ssa_jac_quick)
 BOOST_AUTO_TEST_CASE(phase_function_moments_jac_quick)
 {
   // Origin: plan FT9 step 3, quick version of phase_function_moments_jac
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   StateVector& sv = *config_state_vector;
   Array<double, 1> sv0(sv.state().copy());
   int spec_index = 2;

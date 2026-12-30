@@ -391,6 +391,10 @@ from the plan's table when the bindings change.
   argument is a `std::vector<boost::shared_ptr<Absco>>`, in Python a list or `vector_absco` (`vector_gas_absorption` isn't accepted), in
   Lua `VectorAbsco` in place of `VectorGasAbsorption`. A class written on `Absorber`, `GasAbsorption` or `Ground` has to define
   `number_species`, `number_broadener` or `spurr_brdf_type`, which had a default nobody could use.
+* `RtAtmosphere` has what an RT needs: the numbers of layers and spectrometers, the altitude, the ground, the two blackbody functions
+  and `optical_properties`. `optical_depth_wrt_rt`, `single_scattering_albedo_wrt_rt`, `phase_function_moments_wrt_rt`, the three
+  `*_wrt_state_vector` functions, `column_optical_depth` and `intermediate_jacobian` are functions of `AtmosphereStandard`, with the same
+  arguments and results. `FluorescenceEffect` takes an `AtmosphereStandard`; in Lua it is made with `FluorescenceEffect.create`.
 * `SampleGrid.sample_grid` is removed, use `pixel_grid`, which had the same value. A sample grid written in Python defines
   `_v_pixel_grid` in place of `_v_sample_grid`. `IlsImpBase.sample_grid()`, which gives the `SampleGrid` object, is unchanged.
 * `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million

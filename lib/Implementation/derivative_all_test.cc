@@ -137,11 +137,13 @@ ArrayAd<double, 1> ad_ground(const Ground& G, const SpectralPoint& P)
 {
   return G.surface_parameter(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_atm_od(const RtAtmosphere& A, const SpectralPoint& P)
+ArrayAd<double, 1> ad_atm_od(const AtmosphereStandard& A,
+                             const SpectralPoint& P)
 {
   return A.optical_depth_wrt_state_vector(P.wn, P.spec_index);
 }
-ArrayAd<double, 1> ad_atm_ssa(const RtAtmosphere& A, const SpectralPoint& P)
+ArrayAd<double, 1> ad_atm_ssa(const AtmosphereStandard& A,
+                              const SpectralPoint& P)
 {
   return A.single_scattering_albedo_wrt_state_vector(P.wn, P.spec_index);
 }

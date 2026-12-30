@@ -33,8 +33,9 @@ BOOST_AUTO_TEST_CASE(creation)
   stokes_coeff_v = 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0;
   boost::shared_ptr<StokesCoefficient> stokes_coeff(
       new StokesCoefficientConstant(stokes_coeff_v));
-  FluorescenceEffect fluor_created(coeff, config_atmosphere, stokes_coeff, lza,
-                                   spec_index, reference_wn, conv_unit);
+  FluorescenceEffect fluor_created(
+      coeff, boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere),
+      stokes_coeff, lza, spec_index, reference_wn, conv_unit);
 
   BOOST_CHECK_MATRIX_CLOSE(config_fluor->coefficient().value(),
                            fluor_created.coefficient().value());
@@ -118,7 +119,8 @@ BOOST_AUTO_TEST_CASE(timing)
   REFRACTOR_SKIP_UNLESS(timing_tests_enabled(), timing_test_skip_reason);
   ForwardModelSpectralGrid fg(config_instrument, config_spectral_window,
                               config_spectrum_sampling);
-  RtAtmosphere& atm = *config_atmosphere;
+  AtmosphereStandard& atm =
+      dynamic_cast<AtmosphereStandard&>(*config_atmosphere);
   SpectralDomain sd = config_spectrum_sampling->spectral_domain(
       0, lowres_grid(0), high_res_extension(0));
   blitz::Array<double, 1> wn_arr(sd.data());
@@ -201,7 +203,7 @@ public:
   boost::shared_ptr<ForwardModelSpectralGrid> fg;
   SpectralDomain sd;
   boost::shared_ptr<StokesCoefficient> stokes_coeff;
-  boost::shared_ptr<RtAtmosphere> atm;
+  boost::shared_ptr<AtmosphereStandard> atm;
 };
 }
 
@@ -300,11 +302,14 @@ BOOST_AUTO_TEST_CASE(constructor_checks)
   DoubleWithUnit lza(0, units::deg), ref(13245.0, units::inv_cm);
   Unit u("W / cm^2 / sr / cm^-1");
   CHECK_THROW_EXCEPTION_CONTAINS(
-      FluorescenceEffect(coeff, boost::shared_ptr<RtAtmosphere>(), sc, lza, 0,
-                         ref, u),
+      FluorescenceEffect(coeff, boost::shared_ptr<AtmosphereStandard>(), sc,
+                         lza, 0, ref, u),
       "needs an AtmosphereStandard");
   CHECK_THROW_EXCEPTION_CONTAINS(
-      FluorescenceEffect(one, config_atmosphere, sc, lza, 0, ref, u),
+      FluorescenceEffect(
+          one,
+          boost::dynamic_pointer_cast<AtmosphereStandard>(config_atmosphere),
+          sc, lza, 0, ref, u),
       "needs 2 coefficients, got 1");
 }
 

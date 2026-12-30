@@ -123,27 +123,159 @@ public:
     return nlay;
   }
 
-  ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
-                                          int spec_index) const override;
+  //-----------------------------------------------------------------------
+  /// The optical depth for each layer, for the given wave number.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// radiative transfer variables, rather than the state vector variables (see
+  /// description of RtAtmosphere class for discussion of this).
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \return Optical depth for each layer. This is number_layer() in size
+  //-----------------------------------------------------------------------
 
-  ArrayAd<double, 1>
-  single_scattering_albedo_wrt_rt(double wn, int spec_index) const override
+  virtual ArrayAd<double, 1> optical_depth_wrt_rt(double wn,
+                                                  int spec_index) const;
+
+  //-----------------------------------------------------------------------
+  /// The single scattering albedo for each layer, for the given wave number.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// radiative transfer variables, rather than the state vector variables (see
+  /// description of RtAtmosphere class for discussion of this).
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \return Single scattering albedo for each layer. This is
+  /// number_layer() in size
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_rt(double wn, int spec_index) const
   {
     fill_cache(wn, spec_index);
     return opt_prop->total_single_scattering_albedo();
   }
 
-  ArrayAd<double, 3>
+  //-----------------------------------------------------------------------
+  /// The scattering moments for for each layer, for the given wave
+  /// number.
+  ///
+  /// The scattering moments use the de Rooij convention for the 6
+  /// scattering matrix element.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// radiative transfer variables, rather than the state vector variables (see
+  /// description of RtAtmosphere class for discussion of this).
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \param nummom Number of moments to include in
+  ///           scatt_mom_each_layer, the default it to include all of
+  ///           them.
+  /// \param numscat Number of scattering matrix elements to include in
+  ///           scatt_mom_each_layer, the default it to include all of
+  ///           them.
+  /// \return Scattering moments for each layer. This is
+  ///         number_moment + 1 x number_layer() x number scattering
+  ///         matrix elements
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 3>
   phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1,
-                                int numscat = -1) const override
+                                int numscat = -1) const
   {
     fill_cache(wn, spec_index);
     return opt_prop->total_phase_function_moments(nummom, numscat);
   }
 
-  AutoDerivative<double>
+  //-----------------------------------------------------------------------
+  /// The optical depth for each layer, for the given wave number.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// state vector variables.
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \return Optical depth for each layer. This is number_layer() in size
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 1>
+  optical_depth_wrt_state_vector(double wn, int spec_index) const;
+
+  //-----------------------------------------------------------------------
+  /// The single scattering albedo for each layer, for the given wave number.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// state vector variables.
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \return Single scattering albedo for each layer. This is
+  /// number_layer() in size
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 1>
+  single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
+
+  //-----------------------------------------------------------------------
+  /// The scattering moments for for each layer, for the given wave
+  /// number.
+  ///
+  /// The scattering moments use the de Rooij convention for the 6
+  /// scattering matrix element.
+  ///
+  /// The derivatives of the optical depth are with respect to the
+  /// state vector variables.
+  ///
+  /// \param wn The wave number to calculate parameters for.
+  /// \param spec_index The spectrometer index
+  /// \param nummom Number of moments to include in
+  ///           scatt_mom_each_layer, the default it to include all of
+  ///           them.
+  /// \param numscat Number of scattering matrix elements to include in
+  ///           scatt_mom_each_layer, the default it to include all of
+  ///           them.
+  /// \return Scattering moments for each layer. This is
+  ///         number_moment + 1 x number_layer() x number scattering
+  ///         matrix elements
+  //-----------------------------------------------------------------------
+
+  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(
+      double wn, int spec_index, int nummom = -1, int numscat = -1) const;
+
+  //-----------------------------------------------------------------------
+  /// This gives the values of the intermediate jacobian and that is used to
+  /// translate the jacobians with respect to the RT parameters to a jacobian
+  /// with respect to the state vector values.
+  //-----------------------------------------------------------------------
+
+  virtual blitz::Array<double, 3> intermediate_jacobian(double wn,
+                                                        int spec_index) const;
+
+  //-----------------------------------------------------------------------
+  /// The derivatives with respect to the state vector, from the ones with
+  /// respect to the intermediate variables and intermediate_jacobian.
+  //-----------------------------------------------------------------------
+
+  static ArrayAd<double, 1>
+  wrt_state_vector(const ArrayAd<double, 1>& V,
+                   const blitz::Array<double, 3>& Intermediate_jacobian);
+  static ArrayAd<double, 3>
+  wrt_state_vector(const ArrayAd<double, 3>& V,
+                   const blitz::Array<double, 3>& Intermediate_jacobian);
+
+  //-----------------------------------------------------------------------
+  /// Total column optical depth for the given gas. This is 0 if the band
+  /// isn't one that sees that gas.
+  ///
+  /// The jacobian output is with respect to the state vector.
+  //-----------------------------------------------------------------------
+
+  virtual AutoDerivative<double>
   column_optical_depth(double wn, int spec_index,
-                       const std::string& Gas_name) const override;
+                       const std::string& Gas_name) const;
 
   ArrayAd<double, 1> atmosphere_blackbody(double wn,
                                           int spec_index) const override;

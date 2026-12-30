@@ -106,6 +106,9 @@ public:
   virtual ArrayAd<double, 3>
   phase_function_moments_wrt_rt(double wn, int spec_index, int nummom = -1, 
                            int numscat = -1) const;
+  virtual ArrayAd<double, 1> optical_depth_wrt_state_vector(double wn, int spec_index) const;
+  virtual ArrayAd<double, 1> single_scattering_albedo_wrt_state_vector(double wn, int spec_index) const;
+  virtual ArrayAd<double, 3> phase_function_moments_wrt_state_vector(double wn, int spec_index, int nummom = -1, int numscat = -1) const;
   virtual ArrayAd<double, 1> atmosphere_blackbody(double wn, int spec_index) const;
   virtual AutoDerivative<double> surface_blackbody(double wn, int spec_index) const;
   virtual boost::shared_ptr<OpticalProperties> optical_properties(double wn, int spec_index) const;

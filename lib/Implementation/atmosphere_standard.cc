@@ -407,6 +407,71 @@ AtmosphereStandard::optical_depth_wrt_rt(double wn, int spec_index) const
   return (*total_od_cache)[wn];
 }
 
+ArrayAd<double, 1> AtmosphereStandard::wrt_state_vector(
+    const ArrayAd<double, 1>& V, const Array<double, 3>& Intermediate_jacobian)
+{
+  firstIndex i1;
+  secondIndex i2;
+  Range ra(Range::all());
+  ArrayAd<double, 1> res(V.rows(), Intermediate_jacobian.depth());
+  res.value() = V.value();
+  if(Intermediate_jacobian.depth() > 0)
+    for(int i = 0; i < res.rows(); ++i)
+      res.jacobian()(i, ra) = sum(
+          V.jacobian()(i, ra)(i2)*Intermediate_jacobian(i, ra, ra)(i2, i1), i2);
+  return res;
+}
+
+ArrayAd<double, 3> AtmosphereStandard::wrt_state_vector(
+    const ArrayAd<double, 3>& V, const Array<double, 3>& Intermediate_jacobian)
+{
+  firstIndex i1;
+  secondIndex i2;
+  thirdIndex i3;
+  fourthIndex i4;
+  fifthIndex i5;
+  const ArrayAd<double, 3>& pf = V;
+  const Array<double, 3>& ivjac = Intermediate_jacobian;
+  ArrayAd<double, 3> res(pf.rows(), pf.cols(), pf.depth(), ivjac.depth());
+  res.value() = pf.value();
+
+  if(ivjac.depth() > 0) {
+    res.jacobian() = sum(pf.jacobian()(i1, i2, i3, i5) * ivjac(i2, i5, i4), i5);
+  }
+
+  return res;
+}
+
+ArrayAd<double, 1>
+AtmosphereStandard::optical_depth_wrt_state_vector(double wn,
+                                                   int spec_index) const
+{
+  return wrt_state_vector(optical_depth_wrt_rt(wn, spec_index),
+                          intermediate_jacobian(wn, spec_index));
+}
+
+ArrayAd<double, 1>
+AtmosphereStandard::single_scattering_albedo_wrt_state_vector(
+    double wn, int spec_index) const
+{
+  return wrt_state_vector(single_scattering_albedo_wrt_rt(wn, spec_index),
+                          intermediate_jacobian(wn, spec_index));
+}
+
+ArrayAd<double, 3> AtmosphereStandard::phase_function_moments_wrt_state_vector(
+    double wn, int spec_index, int nummom, int numscat) const
+{
+  return wrt_state_vector(
+      phase_function_moments_wrt_rt(wn, spec_index, nummom, numscat),
+      intermediate_jacobian(wn, spec_index));
+}
+
+Array<double, 3> AtmosphereStandard::intermediate_jacobian(double wn,
+                                                           int spec_index) const
+{
+  return optical_properties(wn, spec_index)->intermediate_jacobian();
+}
+
 AutoDerivative<double>
 AtmosphereStandard::column_optical_depth(double wn, int spec_index,
                                          const std::string& Gas_name) const

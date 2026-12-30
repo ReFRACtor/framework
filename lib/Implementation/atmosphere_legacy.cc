@@ -9,6 +9,7 @@
 
 #include <cmath>
 
+#include "atmosphere_standard.h"
 #include "optical_properties_wrt_rt.h"
 
 using namespace FullPhysics;
@@ -579,6 +580,31 @@ AtmosphereLegacy::optical_properties(double wn, int spec_index) const
                        rayleigh, aerosol, sv_jac_size);
 
   return opt_prop;
+}
+
+ArrayAd<double, 1>
+AtmosphereLegacy::optical_depth_wrt_state_vector(double wn,
+                                                 int spec_index) const
+{
+  return AtmosphereStandard::wrt_state_vector(
+      optical_depth_wrt_rt(wn, spec_index),
+      optical_properties(wn, spec_index)->intermediate_jacobian());
+}
+
+ArrayAd<double, 1> AtmosphereLegacy::single_scattering_albedo_wrt_state_vector(
+    double wn, int spec_index) const
+{
+  return AtmosphereStandard::wrt_state_vector(
+      single_scattering_albedo_wrt_rt(wn, spec_index),
+      optical_properties(wn, spec_index)->intermediate_jacobian());
+}
+
+ArrayAd<double, 3> AtmosphereLegacy::phase_function_moments_wrt_state_vector(
+    double wn, int spec_index, int nummom, int numscat) const
+{
+  return AtmosphereStandard::wrt_state_vector(
+      phase_function_moments_wrt_rt(wn, spec_index, nummom, numscat),
+      optical_properties(wn, spec_index)->intermediate_jacobian());
 }
 
 void AtmosphereLegacy::print(std::ostream& Os) const

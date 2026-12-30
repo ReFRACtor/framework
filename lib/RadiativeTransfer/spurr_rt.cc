@@ -223,22 +223,13 @@ Array<double, 1> SpurrRt::stokes_geometry(
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   Array<double, 1> od_in, ssa_in;
   Array<double, 3> pf;
-  if(Opt_prop) {
-    od_in.reference(Opt_prop->total_optical_depth().value());
-    ssa_in.reference(Opt_prop->total_single_scattering_albedo().value());
-    if(number_moment() > 0)
-      pf.reference(
-          Opt_prop->total_phase_function_moments(number_moment(), nscatt)
-              .value());
-  } else {
-    od_in.reference(atm->optical_depth_wrt_rt(Wn, Spec_index).value());
-    ssa_in.reference(
-        atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value());
-    if(number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
-                                                      number_moment(), nscatt)
-                       .value());
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Spec_index);
+  od_in.reference(opt_prop->total_optical_depth().value());
+  ssa_in.reference(opt_prop->total_single_scattering_albedo().value());
+  if(number_moment() > 0)
+    pf.reference(opt_prop->total_phase_function_moments(number_moment(), nscatt)
+                     .value());
 
   update_driver_atmosphere();
 
@@ -319,21 +310,14 @@ ArrayAd<double, 1> SpurrRt::stokes_and_jacobian_geometry(
   ArrayAd<double, 1> od, ssa;
   ArrayAd<double, 3> pf;
   Array<double, 3> jac_iv(0, 0, 0);
-  if(Opt_prop) {
-    od.reference(Opt_prop->total_optical_depth());
-    ssa.reference(Opt_prop->total_single_scattering_albedo());
-    if(number_moment() > 0)
-      pf.reference(
-          Opt_prop->total_phase_function_moments(number_moment(), nscatt));
-    jac_iv.reference(Opt_prop->intermediate_jacobian());
-  } else {
-    od.reference(atm->optical_depth_wrt_rt(Wn, Spec_index));
-    ssa.reference(atm->single_scattering_albedo_wrt_rt(Wn, Spec_index));
-    if(number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
-                                                      number_moment(), nscatt));
-    jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Spec_index);
+  od.reference(opt_prop->total_optical_depth());
+  ssa.reference(opt_prop->total_single_scattering_albedo());
+  if(number_moment() > 0)
+    pf.reference(
+        opt_prop->total_phase_function_moments(number_moment(), nscatt));
+  jac_iv.reference(opt_prop->intermediate_jacobian());
 
   update_driver_atmosphere();
 
@@ -526,22 +510,13 @@ Array<double, 2> SpurrRt::stokes_multi_view_single_wn(
   int nscatt = rt_driver_->number_scattering_matrix_elements();
   Array<double, 1> od_in, ssa_in;
   Array<double, 3> pf;
-  if(Opt_prop) {
-    od_in.reference(Opt_prop->total_optical_depth().value());
-    ssa_in.reference(Opt_prop->total_single_scattering_albedo().value());
-    if(number_moment() > 0)
-      pf.reference(
-          Opt_prop->total_phase_function_moments(number_moment(), nscatt)
-              .value());
-  } else {
-    od_in.reference(atm->optical_depth_wrt_rt(Wn, Spec_index).value());
-    ssa_in.reference(
-        atm->single_scattering_albedo_wrt_rt(Wn, Spec_index).value());
-    if(number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
-                                                      number_moment(), nscatt)
-                       .value());
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Spec_index);
+  od_in.reference(opt_prop->total_optical_depth().value());
+  ssa_in.reference(opt_prop->total_single_scattering_albedo().value());
+  if(number_moment() > 0)
+    pf.reference(opt_prop->total_phase_function_moments(number_moment(), nscatt)
+                     .value());
 
   update_driver_atmosphere();
   update_altitude(Spec_index);
@@ -578,21 +553,14 @@ ArrayAd<double, 2> SpurrRt::stokes_and_jacobian_multi_view_single_wn(
   ArrayAd<double, 1> od, ssa;
   ArrayAd<double, 3> pf;
   Array<double, 3> jac_iv(0, 0, 0);
-  if(Opt_prop) {
-    od.reference(Opt_prop->total_optical_depth());
-    ssa.reference(Opt_prop->total_single_scattering_albedo());
-    if(number_moment() > 0)
-      pf.reference(
-          Opt_prop->total_phase_function_moments(number_moment(), nscatt));
-    jac_iv.reference(Opt_prop->intermediate_jacobian());
-  } else {
-    od.reference(atm->optical_depth_wrt_rt(Wn, Spec_index));
-    ssa.reference(atm->single_scattering_albedo_wrt_rt(Wn, Spec_index));
-    if(number_moment() > 0)
-      pf.reference(atm->phase_function_moments_wrt_rt(Wn, Spec_index,
-                                                      number_moment(), nscatt));
-    jac_iv.reference(atm->intermediate_jacobian(Wn, Spec_index));
-  }
+  const boost::shared_ptr<OpticalProperties> opt_prop =
+      Opt_prop ? Opt_prop : atm->optical_properties(Wn, Spec_index);
+  od.reference(opt_prop->total_optical_depth());
+  ssa.reference(opt_prop->total_single_scattering_albedo());
+  if(number_moment() > 0)
+    pf.reference(
+        opt_prop->total_phase_function_moments(number_moment(), nscatt));
+  jac_iv.reference(opt_prop->intermediate_jacobian());
 
   update_driver_atmosphere();
   update_altitude(Spec_index);

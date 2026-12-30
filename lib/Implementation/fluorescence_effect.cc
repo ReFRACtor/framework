@@ -18,33 +18,43 @@ void FluorescenceEffect::serialize(Archive& ar,
 FP_IMPLEMENT(FluorescenceEffect);
 
 #ifdef HAVE_LUA
+namespace {
+// Lua has the atmosphere as an RtAtmosphere
+boost::shared_ptr<SpectrumEffect> fluorescence_effect_create(
+    const blitz::Array<double, 1>& Coeff,
+    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
+    const DoubleWithUnit& Lza, int Spec_index, const DoubleWithUnit& Reference,
+    const Unit& Retrieval_unit)
+{
+  return boost::make_shared<FluorescenceEffect>(
+      Coeff, boost::dynamic_pointer_cast<AtmosphereStandard>(Atm), Stokes_coef,
+      Lza, Spec_index, Reference, Retrieval_unit);
+}
+}
+
 #include "register_lua.h"
 // clang-format off
 REGISTER_LUA_DERIVED_CLASS(FluorescenceEffect, SpectrumEffect)
-.def(luabind::constructor<const blitz::Array<double, 1>&,
-                          const boost::shared_ptr<RtAtmosphere>&,
-                          const boost::shared_ptr<StokesCoefficient>&,
-                          const DoubleWithUnit&, 
-                          const int,
-                          const DoubleWithUnit&,
-                          const Unit&>())
+.scope
+[
+ luabind::def("create", &fluorescence_effect_create)
+]
 REGISTER_LUA_END()
 // clang-format on
 #endif
 
 FluorescenceEffect::FluorescenceEffect(
     const blitz::Array<double, 1>& Coeff,
-    const boost::shared_ptr<RtAtmosphere>& Atm,
+    const boost::shared_ptr<AtmosphereStandard>& Atm,
     const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
     const DoubleWithUnit& Lza, const int Spec_index,
     const DoubleWithUnit& Reference, const Unit& Retrieval_unit,
     const boost::shared_ptr<StateMapping> Mapping)
   : SpectrumEffectImpBase(Coeff, Mapping), lza(Lza), reference(Reference),
-    retrieval_unit(Retrieval_unit), spec_index(Spec_index),
+    retrieval_unit(Retrieval_unit), spec_index(Spec_index), atm_oco(Atm),
     stokes_coef(Stokes_coef)
 {
-  // We need to use the AtmosphereStandard specific interfaces
-  atm_oco = boost::dynamic_pointer_cast<AtmosphereStandard>(Atm);
   if(!atm_oco)
     throw Exception("FluorescenceEffect needs an AtmosphereStandard");
   // The fluorescence at the reference point and its slope

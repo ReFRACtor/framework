@@ -17,7 +17,7 @@ namespace FullPhysics {
 class FluorescenceEffect : public SpectrumEffectImpBase {
 public:
   FluorescenceEffect(const blitz::Array<double, 1>& Coeff,
-                     const boost::shared_ptr<RtAtmosphere>& Atm,
+                     const boost::shared_ptr<AtmosphereStandard>& Atm,
                      const boost::shared_ptr<StokesCoefficient>& Stokes_coef,
                      const DoubleWithUnit& Lza, const int Spec_index,
                      const DoubleWithUnit& Reference,
