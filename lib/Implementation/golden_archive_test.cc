@@ -275,7 +275,7 @@ BOOST_AUTO_TEST_CASE(fixture_from_before_reads)
       old));
   int n = 0;
   for(const auto& e : golden_entries("configuration_fixture")) {
-    if(e.file.find("/lambertian_example_config.") == std::string::npos)
+    if(!e.file.contains("/lambertian_example_config."))
       continue;
     ++n;
     const std::string a = e.rewrite(old);

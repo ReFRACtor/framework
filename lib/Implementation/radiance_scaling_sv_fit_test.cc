@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(removed_from_the_state)
   x = 0.7, 0.0;
   SpectralDomain grid = config_instrument->pixel_spectral_domain(0);
   std::vector<int> pixels(static_cast<std::size_t>(grid.data().rows()));
-  std::iota(pixels.begin(), pixels.end(), 0);
+  std::ranges::iota(pixels, 0);
   auto check = [&](auto& Scaling, bool Keep) {
     StateVector sv;
     sv.add_observer(Scaling);
