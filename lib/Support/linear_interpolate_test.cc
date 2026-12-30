@@ -1,6 +1,8 @@
 #include "array_ad.h"
 #include "unit_test_support.h"
 #include "linear_interpolate.h"
+#include <cmath>
+#include <map>
 #include <blitz/array.h>
 #include "auto_derivative.h"
 #include "linear_interpolate_ad.h"
@@ -293,6 +295,61 @@ BOOST_AUTO_TEST_CASE(auto_derivative_argument_checks)
   LI li(x.begin(), x.end(), y.begin(), static_cast<LI::BehaviorOutOfRange>(99));
   CHECK_THROW_EXCEPTION_CONTAINS(li(AD(3.0)), "Unknown out_of_range value");
   CHECK_THROW_EXCEPTION_CONTAINS(li(AD(0.0)), "Unknown out_of_range value");
+}
+
+namespace {
+// What LinearInterpolate did before it kept its points in arrays: an object
+// for each interval, in a map.
+double by_intervals(const std::vector<double>& X, const std::vector<double>& Y,
+                    double x)
+{
+  std::map<double, LinearInterpolate2Point<double, double>> m;
+  for(std::size_t i = 0; i + 1 < X.size(); ++i)
+    m.emplace(X[i + 1], LinearInterpolate2Point<double, double>(
+                            X[i], Y[i], X[i + 1], Y[i + 1]));
+  auto i = m.lower_bound(x);
+  return i == m.end() ? m.rbegin()->second(x) : i->second(x);
+}
+}
+
+// Origin: FD7. The storage changed, the results are the same to the last bit.
+BOOST_AUTO_TEST_CASE(same_as_an_object_for_each_interval)
+{
+  std::vector<double> x, y;
+  for(int i = 0; i < 40; ++i) {
+    x.push_back(i + 0.3 * std::sin(i));
+    y.push_back(std::cos(1.7 * i));
+  }
+  LinearInterpolate<double, double> li(x.begin(), x.end(), y.begin());
+  BOOST_CHECK_EQUAL(li.x_min(), x.front());
+  BOOST_CHECK_EQUAL(li.x_max(), x.back());
+  auto lr = serialize_read_string<LinearInterpolate<double, double>>(
+      serialize_write_string(
+          boost::make_shared<LinearInterpolate<double, double>>(
+              x.begin(), x.end(), y.begin())));
+  std::vector<double> at(x);
+  for(int i = -30; i < 430; ++i)
+    at.push_back(0.1 * i);
+  for(double v : at) {
+    BOOST_CHECK_EQUAL(li(v), by_intervals(x, y, v));
+    BOOST_CHECK_EQUAL((*lr)(v), li(v));
+  }
+}
+
+// Origin: FD7. Archives from before the storage changed (class version 0).
+BOOST_AUTO_TEST_CASE(old_archive)
+{
+  std::vector<double> x = {0, 2, 6}, y = {1, 5, 20};
+  LinearInterpolate<double, double> li(x.begin(), x.end(), y.begin());
+  auto lr = serialize_read<LinearInterpolate<double, double>>(
+      test_data_dir() + "in/linear_interpolate/version_0.xml");
+  auto l1 = serialize_read<LinearInterpolate<double, double>>(
+      test_data_dir() + "in/linear_interpolate/version_0_one_point.xml");
+  for(double v : {-1.0, 0.0, 0.7, 2.0, 5.1, 6.0, 9.0}) {
+    BOOST_CHECK_EQUAL((*lr)(v), li(v));
+    BOOST_CHECK_EQUAL((*l1)(v), 4.0);
+  }
+  BOOST_CHECK_EQUAL(lr->x_max(), 6.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

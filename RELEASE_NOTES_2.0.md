@@ -325,6 +325,10 @@ from the plan's table when the bindings change.
   and goes in the release after 2.0; setting it to the total size stays.
 * `StateVector.update_state` refuses a state too short for an attached object before it changes anything.
 * `StateVector.remove_observer(obs)` no longer keeps the object's state because an earlier call asked to.
+* A Gaussian aerosol that isn't retrieved, with a surface pressure that is, raised an exception about the number of variables; its extinction
+  now has the pressure's derivatives.
+* An object removed from a state vector with `Keep_state_when_removed` keeps its values and covariance, but no longer the derivatives
+  with respect to that state vector. They were left at its size, and mixed with the ones of a smaller state in the next retrieval step.
 * `StateVector.default_state_vector_name` and `StateVectorObserver.sv_name` are saved in archives (and pickles); they came back empty.
 * C++: `SubStateVectorArray2<Base, ObservableBase>` is now `SubStateVectorArray<Base, ObservableBase>`, whose second argument is `Base`
   when left out, and `SUB_STATE_VECTOR_ARRAY2_SERIALIZE` is gone. The Python names and the archives don't change.
@@ -356,6 +360,8 @@ from the plan's table when the bindings change.
   with values from outside of the shorter gradient.
 * `ConnorSolverMAP` leaves the problem, the state vector and the fit statistic at the last good point when it gives up after too many
   diverging steps, or when the model gives a value that isn't finite. They stayed at the point that was refused.
+* `LinearInterpolate` keeps its points in arrays, not in an object for each interval. The results are the same; a table of a million
+  points takes 24 MB in place of 160 MB and is interpolated two to six times faster. Archives from earlier versions can still be read.
 * A Python class derived from `TemperatureImpBase` no longer needs its own `temperature_grid` and
   `important_pressure_level`, nor one from `SubStateVectorArrayInstrumentCorrection` its own `notify_update`,
   `notify_add`, `notify_remove` and `state_vector_name`: calling the C++ version from C++ ended in a `RecursionError`.

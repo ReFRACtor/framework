@@ -4,6 +4,7 @@
 #include "linear_interpolate.h"
 #include "fp_logger.h"
 #include <cmath>
+#include <map>
 
 using namespace FullPhysics;
 using namespace blitz;

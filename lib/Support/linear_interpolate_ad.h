@@ -39,6 +39,30 @@ private:
   AutoDerivative<double> y0_;
 };
 
+namespace detail {
+/// y0 + slope * (x - x0) into res, without temporaries for the gradients
+inline void interpolate_interval(const AutoDerivative<double>& x0,
+                                 const AutoDerivative<double>& y0,
+                                 const AutoDerivative<double>& slope,
+                                 const AutoDerivative<double>& x,
+                                 const AutoDerivativeRef<double>& res)
+{
+  res.value_ref() = y0.value() + slope.value() * (x.value() - x0.value());
+  if(x.is_constant() && y0.is_constant())
+    res.gradient_ref() = 0;
+  else if(x.is_constant())
+    res.gradient_ref() = y0.gradient() +
+                         slope.gradient() * (x.value() - x0.value()) -
+                         slope.value() * x0.gradient();
+  else if(y0.is_constant())
+    res.gradient_ref() = slope.value() * x.gradient();
+  else
+    res.gradient_ref() = y0.gradient() +
+                         slope.gradient() * (x.value() - x0.value()) +
+                         slope.value() * (x.gradient() - x0.gradient());
+}
+}
+
 /****************************************************************/ /**
   This is a specialization of LinearInterpolate2Point for AutoDerivative.
   This specialization should run faster.
@@ -63,20 +87,7 @@ public:
   void interpolate(const AutoDerivative<double>& x,
                    const AutoDerivativeRef<double>& res) const override
   {
-    res.value_ref() =
-        y0_.value() + delta_y0_.value() * (x.value() - x0_.value());
-    if(x.is_constant() && y0_.is_constant())
-      res.gradient_ref() = 0;
-    else if(x.is_constant())
-      res.gradient_ref() = y0_.gradient() +
-                           delta_y0_.gradient() * (x.value() - x0_.value()) -
-                           delta_y0_.value() * x0_.gradient();
-    else if(y0_.is_constant())
-      res.gradient_ref() = delta_y0_.value() * x.gradient();
-    else
-      res.gradient_ref() = y0_.gradient() +
-                           delta_y0_.gradient() * (x.value() - x0_.value()) +
-                           delta_y0_.value() * (x.gradient() - x0_.gradient());
+    detail::interpolate_interval(x0_, y0_, delta_y0_, x, res);
   }
   void print(std::ostream& Os) const { Os << "LinearInterpolate2Point"; }
 private:
@@ -114,88 +125,30 @@ public:
   LinearInterpolate(I1 xstart, I1 xend, I2 ystart,
                     BehaviorOutOfRange Out_of_range = OUT_OF_RANGE_EXTRAPOLATE)
     : out_of_range(Out_of_range)
-
   {
-    if(std::distance(xstart, xend) == 0) {
-      // If no values then we can not do any interpolation,
-      // error in operator if attempted
-      return;
-    } else {
-      // The number of variables of all the points: constant points are
-      // padded to it wherever they are, not only after the first.
-      I1 xi = xstart;
-      I2 yi = ystart;
-      for(; xi != xend; ++xi, ++yi)
-        nvar = std::max(nvar,
-                        std::max(xi->number_variable(), yi->number_variable()));
-      if(std::distance(xstart, xend) == 1) {
-        // If only one value available then just return that one point
-        // no need for interpolation
-        AutoDerivative<double> x0 = *xstart;
-        AutoDerivative<double> y0 = *ystart;
-        if(nvar > 0 && x0.is_constant()) {
-          x0.gradient().resize(nvar);
-          x0.gradient() = 0;
-        }
-        if(nvar > 0 && y0.is_constant()) {
-          y0.gradient().resize(nvar);
-          y0.gradient() = 0;
-        }
-        if(x0.number_variable() != y0.number_variable())
-          throw Exception(
-              "x0 and y0 need  to have the same number of variables");
-        inter[x0] = boost::shared_ptr<
-            InterpolatePoint<AutoDerivative<double>, AutoDerivative<double>>>(
-            new Return1Point<AutoDerivative<double>, AutoDerivative<double>>(
-                x0, y0));
-
-      } else
-        while(xstart != xend) {
-          // For two more points we can use linear interpolation
-          AutoDerivative<double> x0 = *xstart++;
-          AutoDerivative<double> y0 = *ystart++;
-          if(nvar > 0 && x0.is_constant()) {
-            x0.gradient().resize(nvar);
-            x0.gradient() = 0;
-          }
-          if(nvar > 0 && y0.is_constant()) {
-            y0.gradient().resize(nvar);
-            y0.gradient() = 0;
-          }
-          if(x0.number_variable() != nvar)
-            throw Exception(
-                "All X and Y need to have the same number of variables");
-          if(y0.number_variable() != nvar)
-            throw Exception(
-                "All X and Y need to have the same number of variables");
-
-          if(xstart == xend)
-            break;
-          AutoDerivative<double> x1 = *xstart;
-          AutoDerivative<double> y1 = *ystart;
-          if(nvar > 0 && x1.is_constant()) {
-            x1.gradient().resize(nvar);
-            x1.gradient() = 0;
-          }
-          if(nvar > 0 && y1.is_constant()) {
-            y1.gradient().resize(nvar);
-            y1.gradient() = 0;
-          }
-          if(x1.number_variable() != nvar)
-            throw Exception(
-                "All X and Y need to have the same number of variables");
-          if(y1.number_variable() != nvar)
-            throw Exception(
-                "All X and Y need to have the same number of variables");
-          if(x1 <= x0)
-            throw Exception("X needs to be sorted");
-
-          inter[x1] = boost::shared_ptr<
-              InterpolatePoint<AutoDerivative<double>, AutoDerivative<double>>>(
-              new LinearInterpolate2Point<AutoDerivative<double>,
-                                          AutoDerivative<double>>(x0, y0, x1,
-                                                                  y1));
-        }
+    // The number of variables of all the points: constant points are
+    // padded to it wherever they are, not only after the first.
+    I1 xi = xstart;
+    I2 yi = ystart;
+    for(; xi != xend; ++xi, ++yi)
+      nvar = std::max(nvar,
+                      std::max(xi->number_variable(), yi->number_variable()));
+    const auto n = static_cast<std::size_t>(std::distance(xstart, xend));
+    x_.reserve(n);
+    y_.reserve(n);
+    for(; xstart != xend; ++xstart, ++ystart) {
+      const AutoDerivative<double> x = padded(*xstart);
+      const AutoDerivative<double> y = padded(*ystart);
+      if(x.number_variable() != nvar || y.number_variable() != nvar)
+        throw Exception(
+            n == 1 ? "x0 and y0 need  to have the same number of variables"
+                   : "All X and Y need to have the same number of variables");
+      if(!x_.empty() && x <= x_.back())
+        throw Exception("X needs to be sorted");
+      if(!x_.empty())
+        slope_.push_back((y - y_.back()) / (x - x_.back()));
+      x_.push_back(x);
+      y_.push_back(y);
     }
   }
   AutoDerivative<double> operator()(const AutoDerivative<double>& x) const
@@ -213,67 +166,77 @@ public:
   void interpolate(const AutoDerivative<double>& x,
                    const AutoDerivativeRef<double>& res) const
   {
-    if(inter.empty()) {
+    if(x_.empty()) {
       throw Exception("Can not interpolate since interpolation map is empty.");
     }
-
-    using Itype = std::map<
-        AutoDerivative<double>,
-        boost::shared_ptr<InterpolatePoint<
-            AutoDerivative<double>, AutoDerivative<double>>>>::const_iterator;
-    Itype i = inter.lower_bound(x);
-    if(i == inter.end()) { // Are we past the end?
+    // The first interval that ends at x or after it
+    const std::size_t last = slope_.empty() ? 0 : slope_.size() - 1;
+    auto end_begin = x_.begin() + (slope_.empty() ? 0 : 1);
+    auto e = std::lower_bound(end_begin, x_.end(), x);
+    if(e == x_.end()) { // Are we past the end?
       switch(out_of_range) {
-      case OUT_OF_RANGE_ERROR: {
-        std::stringstream err_msg;
-        err_msg << "Linear interpolation AD point " << x.value()
-                << " is past the end of interpolation range: "
-                << "[" << inter.begin()->second->x_min().value() << ", "
-                << inter.rbegin()->first.value() << "]";
-        throw Exception(err_msg.str());
-      }
+      case OUT_OF_RANGE_ERROR:
+        range_error(x, "past the end of");
       case OUT_OF_RANGE_EXTRAPOLATE:
-        inter.rbegin()->second->interpolate(x, res);
-        break;
+        interval(last, x, res);
+        return;
       case OUT_OF_RANGE_CLIP:
-        inter.rbegin()->second->interpolate(inter.rbegin()->second->x_max(),
-                                            res);
-        break;
+        interval(last, x_.back(), res);
+        return;
       default:
         throw Exception("Unknown out_of_range value");
       }
-    } else {
-      if(x >= i->second->x_min())
-        i->second->interpolate(x, res);
-      else
-        switch(out_of_range) {
-        case OUT_OF_RANGE_ERROR: {
-          std::stringstream err_msg;
-          err_msg << "Linear interpolation AD point " << x.value()
-                  << " is outside of interpolation range: "
-                  << "[" << inter.begin()->second->x_min().value() << ", "
-                  << inter.rbegin()->first.value() << "]";
-          throw Exception(err_msg.str());
-        }
-        case OUT_OF_RANGE_EXTRAPOLATE:
-          i->second->interpolate(x, res);
-          break;
-        case OUT_OF_RANGE_CLIP:
-          i->second->interpolate(i->second->x_min(), res);
-          break;
-        default:
-          throw Exception("Unknown out_of_range value");
-        }
+    }
+    const auto i = static_cast<std::size_t>(e - end_begin);
+    if(x >= x_[i]) {
+      interval(i, x, res);
+      return;
+    }
+    switch(out_of_range) {
+    case OUT_OF_RANGE_ERROR:
+      range_error(x, "outside of");
+    case OUT_OF_RANGE_EXTRAPOLATE:
+      interval(i, x, res);
+      return;
+    case OUT_OF_RANGE_CLIP:
+      interval(i, x_[i], res);
+      return;
+    default:
+      throw Exception("Unknown out_of_range value");
     }
   }
   void print(std::ostream& Os) const { Os << "LinearInterpolate"; }
   static std::string name() { return "linear linear"; }
 private:
-  std::map<AutoDerivative<double>,
-           boost::shared_ptr<InterpolatePoint<AutoDerivative<double>,
-                                              AutoDerivative<double>>>>
-      inter;
+  // The points, by increasing x, and the slope of each interval (none for a
+  // single point)
+  std::vector<AutoDerivative<double>> x_, y_, slope_;
   BehaviorOutOfRange out_of_range{};
   int nvar = 0;
+  AutoDerivative<double> padded(AutoDerivative<double> V) const
+  {
+    if(nvar > 0 && V.is_constant()) {
+      V.gradient().resize(nvar);
+      V.gradient() = 0;
+    }
+    return V;
+  }
+  void interval(std::size_t i, const AutoDerivative<double>& x,
+                const AutoDerivativeRef<double>& res) const
+  {
+    if(slope_.empty())
+      res = y_.front();
+    else
+      detail::interpolate_interval(x_[i], y_[i], slope_[i], x, res);
+  }
+  [[noreturn]] void range_error(const AutoDerivative<double>& x,
+                                const char* Where) const
+  {
+    std::stringstream err_msg;
+    err_msg << "Linear interpolation AD point " << x.value() << " is " << Where
+            << " interpolation range: "
+            << "[" << x_.front().value() << ", " << x_.back().value() << "]";
+    throw Exception(err_msg.str());
+  }
 };
 }

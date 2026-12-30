@@ -2,6 +2,7 @@
 #include "fp_serialize_support.h"
 #include "ostream_pad.h"
 #include <algorithm>
+#include <map>
 
 using namespace FullPhysics;
 using namespace std;

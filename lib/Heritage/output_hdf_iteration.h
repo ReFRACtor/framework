@@ -2,6 +2,7 @@
 #include "output.h"
 #include "hdf_file_generating.h"
 #include "connor_solver.h"
+#include <map>
 
 namespace FullPhysics {
 // Helper class for OutputHdfIteration

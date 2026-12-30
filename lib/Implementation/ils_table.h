@@ -3,6 +3,7 @@
 #include "hdf_file.h"
 #include "linear_interpolate.h"
 #include "log_interpolate.h"
+#include <map>
 
 namespace FullPhysics {
 /****************************************************************/ /**
