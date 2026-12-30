@@ -141,7 +141,7 @@ private:
   // Options configured at construction
   int nstream = 0;
   int nstokes = 0;
-  BrdfType surface_type_{};
+  BrdfType surface_type_ = BrdfType::LAMBERTIAN;
   bool use_tms_correction = false;
   bool pure_nadir = false;
   bool regular_ps = false;

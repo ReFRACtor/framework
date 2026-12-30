@@ -450,7 +450,7 @@ BOOST_FIXTURE_TEST_CASE(announced_spectra_stay, LambertianConfigurationFixture)
 {
   SmallWindowFm s(*this);
   std::vector<std::vector<boost::shared_ptr<SpectrumEffect>>> effect(3);
-  effect[0].push_back(boost::make_shared<Cloud3dEffect>(1.0, 0.0, "A-Band"));
+  effect[0].emplace_back(boost::make_shared<Cloud3dEffect>(1.0, 0.0, "A-Band"));
   StandardForwardModel fm(config_instrument, s.swin, s.rt,
                           config_spectrum_sampling, effect);
   KeepSpectrum obs;

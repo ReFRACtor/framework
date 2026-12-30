@@ -395,16 +395,15 @@ BOOST_AUTO_TEST_CASE(blocks)
   // Used twice, and not used
   sv.attach(p2, 1);
   BOOST_CHECK_EXCEPTION(sv.check_blocks(), Exception, [](const Exception& E) {
-    return std::string(E.what()).find("elements 1 to 1 are used by both "
-                                      "unknown/not_set and "
-                                      "surface_pressure") != std::string::npos;
+    return std::string(E.what()).contains("elements 1 to 1 are used by both "
+                                          "unknown/not_set and "
+                                          "surface_pressure");
   });
   sv.remove_observer(p2);
   sv.check_blocks();
   sv.observer_claimed_size(6);
   BOOST_CHECK_EXCEPTION(sv.check_blocks(), Exception, [](const Exception& E) {
-    return std::string(E.what()).find("elements 4 to 5 are used by no") !=
-           std::string::npos;
+    return std::string(E.what()).contains("elements 4 to 5 are used by no");
   });
   sv.observer_claimed_size(4);
   sv.remove_observer(t);

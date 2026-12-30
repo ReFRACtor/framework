@@ -206,8 +206,9 @@ std::vector<StateVectorBlock> StateVector::blocks() const
   for(const auto& w : olist) {
     auto p = boost::dynamic_pointer_cast<SubStateVectorObserver>(w.lock());
     if(p && p->sub_vector_size() > 0)
-      res.push_back({p->sub_state_identifier(), p->state_vector_start_index(),
-                     p->sub_vector_size()});
+      res.push_back({.name = p->sub_state_identifier(),
+                     .start = p->state_vector_start_index(),
+                     .length = p->sub_vector_size()});
   }
   std::ranges::stable_sort(res, {}, &StateVectorBlock::start);
   return res;

@@ -234,7 +234,6 @@ void OpticalProperties::set_wrt_rt(const ArrayAd<double, 1>& rayleigh_od,
 
   // Jacobians for gas optical depth, rayleigh optical depth and aerosols
   int num_layers = rayleigh_od.rows();
-  int num_gas = gas_od.cols();
   int num_aer = aerosol_ext_od.cols();
 
   int num_interm_jac = 2 + num_aer;
