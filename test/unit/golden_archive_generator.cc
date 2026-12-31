@@ -17,6 +17,9 @@
 // noise isn't wanted (the XML the golden_archive test writes on a
 // difference, with script/golden_numeric_diff.py, tells the two apart).
 //
+// A file that differs from the new archive only in the header's version of
+// Boost's archive library (archive_test_support.h) is left alone.
+//
 // The program is the objects of test_all (the serialize_instances table
 // and the configuration fixture helpers live there) with this main in
 // place of Boost.Test's. Boost.Test is compiled in, as in test_all.cc,
@@ -27,6 +30,7 @@
 #include <boost/test/included/unit_test.hpp>
 #include "global_fixture.h"
 #include "golden_archive.h"
+#include "archive_test_support.h"
 #include <cstdlib>
 #include <exception>
 #include <fstream>
@@ -58,14 +62,20 @@ int main(int Argc, char* Argv[])
     std::cerr << "Warning: the golden archives are compared on Linux x86_64 "
                  "only; this is "
               << golden_platform() << std::endl;
-  int nwritten = 0, nfail = 0;
+  int nwritten = 0, nsame = 0, nfail = 0;
   for(const auto& g : golden_generated_groups())
     for(const auto& e : golden_entries(g)) {
       if(!std::regex_search(e.path, re))
         continue;
       try {
         std::string f = outdir + e.path + ".bin.gz";
-        golden_write(f, e.write());
+        const std::string a = e.write();
+        std::string old;
+        if(golden_read(f, old) && same_archive(a, old)) {
+          ++nsame;
+          continue;
+        }
+        golden_write(f, a);
         std::cout << f;
         if(!e.machine_dependent.empty())
           std::cout << "  (machine dependent: " << e.machine_dependent << ")";
@@ -81,7 +91,8 @@ int main(int Argc, char* Argv[])
     std::ofstream p(outdir + "PLATFORM");
     p << golden_platform() << "\n";
   }
-  std::cout << "Wrote " << nwritten << " golden archives to " << outdir;
+  std::cout << "Wrote " << nwritten << " golden archives to " << outdir
+            << ", left " << nsame << " unchanged";
   if(nfail > 0)
     std::cout << ", " << nfail << " failed";
   std::cout << ". Check git status and git diff (new files to add, "

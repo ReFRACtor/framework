@@ -4,6 +4,9 @@
 //                      committed .bin.gz (uncompressed bytes compared);
 //   rewrite_identical  each committed file read and written again gives
 //                      the same bytes.
+// "The same" leaves out one number, the version of Boost's archive library
+// in the header, which a new Boost release may raise
+// (archive_test_support.h).
 // The configuration fixtures (golden_archive_fixture) are their own golden
 // files and only have the rewrite check.
 //
@@ -29,6 +32,9 @@
 // computed at construction, Fortran record images) skip the fresh write
 // comparison; their committed file is still read and rewritten.
 #include "golden_archive.h"
+#include "archive_test_support.h"
+#include "pressure_sigma.h"
+#include "serialize_function.h"
 #include "unit_test_support.h"
 #include "expected_failure_support.h"
 #include <filesystem>
@@ -80,7 +86,7 @@ void check_fresh_write(const std::string& Group)
       continue;
     try {
       std::string a = e.write();
-      bool same = (a == golden);
+      bool same = same_archive(a, golden);
       BOOST_CHECK_MESSAGE(
           same, "Archive of "
                     << e.path << " differs from " << e.file << ":\n"
@@ -111,7 +117,7 @@ void check_rewrite(const std::string& Group)
       continue;
     try {
       std::string a = e.rewrite(golden);
-      bool same = (a == golden);
+      bool same = same_archive(a, golden);
       BOOST_CHECK_MESSAGE(
           same, "Reading and writing "
                     << e.file << " again gives other bytes:\n"
@@ -126,6 +132,46 @@ void check_rewrite(const std::string& Group)
 }
 
 BOOST_FIXTURE_TEST_SUITE(golden_archive, GlobalFixture)
+
+// The comparison the other cases use leaves out the header's version of
+// Boost's archive library, and nothing else.
+// Origin: plan F3, 2026-12-31 (cxx-python-skeleton's test)
+BOOST_AUTO_TEST_CASE(archive_version_ignored)
+{
+  auto xml = [](const std::string& Version, const std::string& Class_version) {
+    return "<boost_serialization signature=\"serialization::archive\" "
+           "version=\"" +
+           Version + "\">\n<value class_id=\"0\" version=\"" + Class_version +
+           "\">\n";
+  };
+  BOOST_CHECK(same_archive(xml("20", "1"), xml("21", "1")));
+  BOOST_CHECK(same_archive(xml("20", "1"), xml("100", "1")));
+  BOOST_CHECK(!same_archive(xml("20", "1"), xml("20", "2")));
+  BOOST_CHECK(!same_archive(xml("20", "1"), xml("21", "2")));
+
+  auto binary = [](char Version, char Data) {
+    std::string r(8, '\0');
+    r[0] = 22;
+    r += "serialization::archive";
+    r += Version;
+    r += '\0';
+    r += Data;
+    return r;
+  };
+  BOOST_CHECK(same_archive(binary(20, 'a'), binary(21, 'a')));
+  BOOST_CHECK(!same_archive(binary(20, 'a'), binary(20, 'b')));
+  BOOST_CHECK(!same_archive("a", "b"));
+
+  // The headers this Boost writes are the ones recognized
+  blitz::Array<double, 1> a(1), b(1);
+  a = 0;
+  b = 1;
+  auto p = boost::make_shared<PressureSigma>(a, b, 10);
+  std::string s = serialize_write_string(p);
+  BOOST_CHECK(without_archive_version(s) != s);
+  s = serialize_write_binary(p);
+  BOOST_CHECK(without_archive_version(s) != s);
+}
 
 // Origin: plan F0 step 6
 BOOST_AUTO_TEST_CASE(fresh_write)
@@ -199,11 +245,11 @@ BOOST_AUTO_TEST_CASE(archive_with_null_observer_entries_reads)
     BOOST_CHECK(old != golden);
     BOOST_CHECK(old.size() > golden.size());
     std::string a = e.rewrite(old);
+    const bool same = same_archive(a, golden);
     BOOST_CHECK_MESSAGE(
-        a == golden,
-        "The old archive written again differs from "
-            << e.file << ":\n"
-            << (a == golden ? std::string() : golden_explain(e, golden, a)));
+        same, "The old archive written again differs from "
+                  << e.file << ":\n"
+                  << (same ? std::string() : golden_explain(e, golden, a)));
   }
   BOOST_CHECK_EQUAL(n, 1);
 }
@@ -238,7 +284,7 @@ BOOST_AUTO_TEST_CASE(rewrite_same_content)
     try {
       std::string a = e.rewrite(golden);
       ++n;
-      if(a == golden)
+      if(same_archive(a, golden))
         continue;
       ++byte_differences;
       std::string d = golden_difference(e.to_xml(golden), e.to_xml(a));

@@ -1,3 +1,4 @@
+import base64
 import gzip
 import os
 import platform
@@ -226,7 +227,8 @@ def test_shelve_time_after_paths(isolated_dir):
 # golden archives is lib/Implementation/golden_archive.h): a shelf written
 # now is the committed one byte for byte (on Linux x86_64 only, where they
 # are written: the archives are binary), and a committed one read and
-# written again gives the same bytes. A .gz file is compared uncompressed.
+# written again gives the same bytes. A .gz file is compared uncompressed, and
+# the version of Boost's archive library in an archive's header is left out.
 # A difference isn't an error by itself (nothing has to stay loadable), but
 # look at why; regenerate the files in the same commit if the change is
 # intended.
@@ -263,7 +265,33 @@ def _skip_unless_reference_python(name):
 def _content(f):
     with open(f, "rb") as fh:
         d = fh.read()
-    return gzip.decompress(d) if f.endswith(".gz") else d
+    d = gzip.decompress(d) if f.endswith(".gz") else d
+    if f.endswith(".json"):
+        # jsonpickle holds bytes as base64 text
+        d = re.sub(rb'("py/b64": ")([^"]*)', lambda m: m[1] + repr(
+            _without_archive_version(base64.b64decode(m[2]))).encode(), d)
+    return _without_archive_version(d)
+
+
+def _without_archive_version(d):
+    """Binary archives with the version of Boost's archive library blanked out in
+    their headers (an archive can be inside a pickle in another one): a new Boost
+    release may raise it. The C++ tests' is lib/Support/archive_test_support.h."""
+    return re.sub(rb"(\x16\0{7}serialization::archive)..", rb"\1**", d, flags=re.DOTALL)
+
+
+# Origin: plan F3, 2026-12-31
+@pytest.mark.parametrize("ext", ["bin", "json"])
+def test_golden_shelve_ignores_only_archive_version(isolated_dir, ext):
+    def content(version, data):
+        d = b"\x16" + bytes(7) + b"serialization::archive" + bytes([version, 0]) + data
+        if ext == "json":
+            d = b'{"py/b64": "' + base64.b64encode(d) + b'"}'
+        Path("a." + ext).write_bytes(d)
+        return _content("a." + ext)
+    assert content(20, b"a") == content(21, b"a")
+    assert content(10, b"a") == content(21, b"a")
+    assert content(20, b"a") != content(20, b"b")
 
 
 # Origin: plan F0 step 6
