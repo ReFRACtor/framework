@@ -1,7 +1,8 @@
 # ReFRACtor framework: modernization plan
 
-**Date:** 2026-11-10, last revised 2026-12-29. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-29): Phase F1 is done and accepted by the maintainer; review pass 1 is done and accepted by the
+**Date:** 2026-11-10, last revised 2026-12-30. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
+**Status (2026-12-30): Phase F2 is done and waits for the maintainer's review; Phase FD is accepted** (progress log, "2026-12-30: Phase F2").
+**Status (2026-12-29), kept: Phase F1 is done and accepted by the maintainer; review pass 1 is done and accepted by the
 maintainer; Phase FD is running** (`review_pass1_2026_12/ANALYSIS.md`, all 14 decisions ruled and carried out; the results in the progress log, "2026-12-29"). F1's handoff note is
 `f1_handoff_2026-12-27.md` (where things stand, the results of the phase-end checks, the queue, the questions). Every
 numbered step of F1 is done (each says so in §5); the plan review at the phase end found rulings of 2026-12-13 that
@@ -116,12 +117,18 @@ Companion documents:
 FD8's rename, `AtmosphereLegacy`'s removal, the fixtures, the review by sessions that made none of the changes
 (`review_fd_2026_12/README.md`), the numbers and the timings (progress log, "The review, the numbers and the timings"), the Lua variant.
 The sanitizer run, the clean check on the final tree and the long tests are done too (progress log, "The final checks").
-**Accepted by the maintainer on 2026-12-30** (§0). The other configurations (clang, OSS, multiview, minimums, ...) hadn't been
-run on the phase's end; they run before F2 changes anything and are F2's baseline.
+**Accepted by the maintainer on 2026-12-30** (§0). The configurations not run on the phase's end (clang, OSS, multiview, minimums, ...)
+ran before F2 changed anything and are F2's baseline.
+
+**Phase F2 (2026-12-30): done and committed, not pushed** (`7e59762b` to `581826de`), waiting for the maintainer's review. Boost is left where it is
+serialized, in the API or needed by luabind (`shared_ptr`, `optional`, `array`, `rational`, `operators`, serialization, iostreams, ...); only its iostreams and
+serialization libraries are linked. The results of every configuration, the long tests, the numbers and the timings are in the progress log,
+"2026-12-30: Phase F2". Open for the maintainer: whether the golden archive tests leave out the archive header's library version, so that
+Boost 1.92 and 1.93 both pass (geocal's suggestion).
 
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
-the same day, are decision 1 of `review_pass1_2026_12/ANALYSIS.md`); then F2.
+the same day, are decision 1 of `review_pass1_2026_12/ANALYSIS.md`); F2 is done (2026-12-30); then F3, after the maintainer's review of F2.
 
 **The record of the end of F0 (2026-12-12), kept.**
 
@@ -2657,6 +2664,8 @@ to an interface with twenty implementers stops one short as easily as a fix does
 maintainer.
 
 ### Phase F2: Boost to `std`, not in the API
+
+**DONE 2026-12-30** (progress log of that day). The text below is the plan as it was.
 
 `BOOST_FOREACH` (done in F1 step 5), `lexical_cast` (43; `std::to_string`, `std::from_chars`, `std::format`),
 `boost::bind`/`boost::function` (42; lambdas and `std::function`; the uses inside `lib/Lua` stay if luabind's

@@ -3672,3 +3672,49 @@ compare them in turn. Whether the option stays is with the maintainer.
   archive header's library version (20 or 21), as cxx-python-skeleton's `lib/archive_test_support.h` does (`same_archive`, its commit `ad711f9`, not pushed).
   Here it would serve `golden_archive_test.cc` (`fresh_write`, `rewrite`, the fixtures) and `swig_shelve_test.py`. Not done; the `newest` canary fails until then.
   Also: pixi refuses an environment reached by another path than the one it was made through (matters only if `framework-build` moves).
+
+## 2026-12-30: Phase F2, Boost to `std`
+
+`7e59762b` to `581826de`, one commit per library, each compiled on its own (98 files, 1350 lines in, 612 out, tests included).
+
+* **Replaced:** Spirit, Function/Bind/Lambda, Any, `lexical_cast`, `noncopyable`, Geometry, DateTime, Timer, Filesystem, StringAlgorithms, Range, Assign;
+  `M_PI` is `std::numbers::pi`. The hand-written replacements, for review pass 2's reading list, are in the section "Phase FD accepted; before F2".
+* **Still Boost, for later phases:** `shared_ptr`/`weak_ptr`, `optional`, `array`, `rational`, `operators`, serialization and archive, iostreams, `core/demangle`,
+  stacktrace, test, and `boost::function` in `lib/Lua/register_lua.h`, where luabind needs it.
+* **Linked:** `readelf -d librefractor.so` shows only `libboost_iostreams` and `libboost_serialization` (`filesystem` and `timer` before too).
+* **Changed for a user:** `Time.parse_time` refuses what it misread (`RuntimeError` with the string); `RELEASE_NOTES_2.0.md` has it.
+* **Python API:** the names snapshot is identical; the full one differs only in docstrings (deleted copies, the `std::chrono` type in `Time`).
+* **Found by the phase's own checks and fixed** (`581826de`): `Time`'s conversion compared a NaN, which raised a floating point exception; seven clang-tidy findings.
+* **`fp_time` with `TZ`** Pacific/Kiritimati, America/St_Johns, Pacific/Pago_Pago and UTC, after that fix: all pass.
+
+### The phase-end checks (on `581826de`)
+
+| Configuration | C++ | Python | Other |
+|---|---|---|---|
+| debug (incremental; the clean build before the last fix had no new warning) | ok | 2793 passed, 98 skipped | no-optional, format, rt-files, clang-tidy ok |
+| release | ok | 2790, 101 | ok |
+| lua | ok | (not run in this configuration) | ok |
+| clang16 | ok | 2788, 103 | ok, no new warning |
+| nobindings | ok | (no bindings) | ok |
+| multiview | ok | 2786, 105 | ok |
+| minimums | ok | 2786, 105 | ok |
+| oss | ok | 2789, 102 | ok |
+| coverage | ok | 2786, 105 | no warnings baseline, as before |
+| asan (address, undefined) | ok | 2781, 110 | ok, no new warning, no sanitizer report |
+| newest (canary) | `golden_archive`, `golden_archive_fixture` fail | 2784, 105, 2 failed | Boost 1.93's archive number, the same four as before F2 |
+
+* **Long tests** (full ABSCO): 300 of 301 suites; `nonuniform_lsi_rt/stokes_and_jacobian` fails as known (bug 124), 20 failed checks before and after F2.
+* **Timings** (Release, before and after F2 in alternation on an idle machine, 4 runs, the best, in seconds): nothing got slower beyond the noise.
+
+  | Workload | Before | After |
+  |---|---|---|
+  | `standard_forward_model_timing/timing` | 33.88 | 33.10 |
+  | `l_rad_rt_lambertian/l_rad_timing` | 8.17 | 7.91 |
+  | `atmosphere_standard_jac/optical_depth_timing` | 5.07 | 4.86 |
+  | `ils_instrument_timing/timing` | 0.93 | 0.94 |
+  | `lidort_rt_lambertian_compare` | 0.78 | 0.74 |
+  | `absco_hdf/timing` | 0.45 | 0.45 |
+  | `connor_solver` | 0.31 | 0.31 |
+* **Coverage** (C++ tests alone, hand-written): 94.6% of 26,977 lines; 94.6% of 26,699 at Phase FD's end. The Python part wasn't measured again.
+* **Numbers:** radiances and Jacobians of the eight example configurations (full ABSCO, Release), the library from before F2 against the one after: difference
+  exactly 0 in all eight.
