@@ -12,10 +12,10 @@
 #include <boost/archive/polymorphic_xml_oarchive.hpp>
 #include <boost/iostreams/filter/gzip.hpp>
 #include <boost/iostreams/filtering_stream.hpp>
-#include <boost/serialization/boost_array.hpp>
+#include <boost/serialization/array.hpp>
 #include <boost/serialization/optional.hpp>
 #include <boost/serialization/vector.hpp>
-#include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdint>
 #include <cstring>
@@ -275,18 +275,17 @@ std::vector<GoldenEntry> member_entries()
       "optional_int_empty", [] { return std::optional<int>(); }));
   res.push_back(member_entry<std::optional<int>>(
       "optional_int_set", [] { return std::optional<int>(-3); }));
-  res.push_back(member_entry<boost::array<boost::rational<int>, 11>>(
+  res.push_back(member_entry<std::array<boost::rational<int>, 11>>(
       "array_rational_int_11", [] {
-        boost::array<boost::rational<int>, 11> a;
+        std::array<boost::rational<int>, 11> a;
         for(int i = 0; i < 11; ++i)
           a[static_cast<std::size_t>(i)] = boost::rational<int>(i - 5, 3);
         return a;
       }));
-  res.push_back(
-      member_entry<boost::array<double, 7>>("boost_array_double_7", [] {
-        boost::array<double, 7> a = {{1, 0.1, -2, 3.5, 1e-30, 1e30, 0}};
-        return a;
-      }));
+  res.push_back(member_entry<std::array<double, 7>>("array_double_7", [] {
+    std::array<double, 7> a = {{1, 0.1, -2, 3.5, 1e-30, 1e30, 0}};
+    return a;
+  }));
   res.push_back(member_entry<std::vector<double>>(
       "vector_double", [] { return std::vector<double>{0.1, -2, 1e300}; }));
   return res;

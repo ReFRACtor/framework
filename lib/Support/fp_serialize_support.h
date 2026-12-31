@@ -11,13 +11,7 @@
 #include <boost/serialization/list.hpp>
 #include <boost/serialization/vector.hpp>
 #include <boost/serialization/map.hpp>
-// At boost 1.64, the header file to include for boost::array changed
-// names. Pretty annoying, but select the right file to include. array.hpp
-// is always needed too: it has the std::array serializer.
-#include <boost/version.hpp>
-#if BOOST_VERSION >= 106400
-#include <boost/serialization/boost_array.hpp>
-#endif
+// Has the std::array serializer
 #include <boost/serialization/array.hpp>
 #include <boost/archive/polymorphic_iarchive.hpp>
 #include <boost/archive/polymorphic_oarchive.hpp>

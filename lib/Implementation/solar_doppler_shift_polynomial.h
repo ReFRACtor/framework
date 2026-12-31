@@ -2,7 +2,6 @@
 #include "solar_doppler_shift.h"
 #include "fp_time.h"
 #include "double_with_unit.h"
-#include <boost/array.hpp>
 #include "default_constant.h"
 
 namespace FullPhysics {

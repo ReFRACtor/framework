@@ -8,6 +8,28 @@
 %base_import(generic_object)
 %fp_shared_ptr(FullPhysics::Unit)
 namespace FullPhysics {
+// Python gets a tuple of fractions.Fraction. The size is Unit::number_base_unit,
+// written out because SWIG only matches the number.
+%typemap(out) const std::array<boost::rational<int>, 11>&
+{
+  PythonObject mod(PyImport_ImportModule("fractions"));
+  if(!mod.obj)
+    SWIG_fail;
+  PythonObject res(PyTuple_New(static_cast<Py_ssize_t>($1->size())));
+  if(!res.obj)
+    SWIG_fail;
+  Py_ssize_t i = 0;
+  for(const auto& p : *$1) {
+    PyObject* f = PyObject_CallMethod(mod.obj, "Fraction", "ii", p.numerator(),
+                                      p.denominator());
+    if(!f)
+      SWIG_fail;
+    PyTuple_SET_ITEM(res.obj, i++, f);
+  }
+  $result = res.obj;
+  res.obj = nullptr;
+}
+
 class Unit : public GenericObject {
 public:
   std::string print_to_string() const;
@@ -27,7 +49,7 @@ public:
               const boost::rational<int>& Sample_index);
   Unit(const std::string& Name, const Unit& Dunit);
   Unit(const std::string& Name_to_parse);
-  %python_attribute(base_unit_powers, const boost::array<boost::rational<int>, number_base_unit>&);
+  %python_attribute(base_unit_powers, const std::array<boost::rational<int>, number_base_unit>&);
   %python_attribute(conversion_to_si, double)
   %python_attribute(name, std::string)
   bool is_commensurate(const Unit& Units) const;

@@ -26,7 +26,7 @@
 //               (serialize_all_instances.h) that has its own archive
 //     member/   Blitz arrays of every element type, rank and storage
 //               order framework serializes, and the other member types
-//               (optional, rational, boost::array, vector), on their own
+//               (optional, rational, std::array, vector), on their own
 //     python/   shelves written through the Python bindings
 //               (test/unit/serialization/write_golden_shelves.py, checked
 //               by python/tests/swig_shelve_test.py)

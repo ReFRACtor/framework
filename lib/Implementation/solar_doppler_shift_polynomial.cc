@@ -176,7 +176,7 @@ SolarDopplerShiftPolynomial::SolarDopplerShiftPolynomial(
 void SolarDopplerShiftPolynomial::calc_solar_distance(const Constant& constant,
                                                       const Time& t)
 {
-  boost::array<double, 7> sdp = constant.solar_distance_param();
+  std::array<double, 7> sdp = constant.solar_distance_param();
   std::vector<double> solar_distance_param_v(sdp.begin(), sdp.end());
   // The polynomial is relative to day of the year, with midnight at the
   // start of January 1 set to 1.5 (noon is 2).

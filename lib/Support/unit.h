@@ -1,8 +1,8 @@
 #pragma once
 #include "printable.h"
 #include <boost/rational.hpp>
-#include <boost/array.hpp>
 #include <boost/operators.hpp>
+#include <array>
 #include <numbers>
 
 namespace FullPhysics {
@@ -60,7 +60,7 @@ public:
   /// Array of the powers of the base units (so m^2 would return (1,0,0,0,0,0,0,0))
   //-----------------------------------------------------------------------
 
-  const boost::array<boost::rational<int>, number_base_unit>&
+  const std::array<boost::rational<int>, number_base_unit>&
   base_unit_powers() const
   {
     return base_unit_powers_;
@@ -107,7 +107,7 @@ public:
   bool operator==(const Unit& U) const;
   void print(std::ostream& Os) const;
 private:
-  boost::array<boost::rational<int>, number_base_unit> base_unit_powers_;
+  std::array<boost::rational<int>, number_base_unit> base_unit_powers_;
   double conversion_to_si_ = 0.0;
   std::string name_;
   FP_SERIALIZABLE();

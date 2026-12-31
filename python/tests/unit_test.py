@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 import refractor.framework as rf
 
@@ -22,3 +24,12 @@ def test_unit_divided_by_something_else_is_a_type_error():
 def test_unit_hash():
     assert len({rf.Unit("m"), rf.Unit("m"), rf.Unit("s")}) == 2
     assert {rf.Unit("m s^-1"): 1}[rf.Unit("m / s")] == 1
+
+
+# The powers of the base units were an opaque pointer to a C++ object.
+# Origin: plan F3, 2026-12-31
+def test_unit_base_unit_powers():
+    p = rf.Unit("m^2 s^-1").base_unit_powers
+    assert isinstance(p, tuple)
+    assert p == (2, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0)
+    assert all(isinstance(v, Fraction) for v in p)

@@ -3718,3 +3718,16 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **Coverage** (C++ tests alone, hand-written): 94.6% of 26,977 lines; 94.6% of 26,699 at Phase FD's end. The Python part wasn't measured again.
 * **Numbers:** radiances and Jacobians of the eight example configurations (full ABSCO, Release), the library from before F2 against the one after: difference
   exactly 0 in all eight.
+
+## 2026-12-31: Phase F2 accepted; Phase F3, `std::optional` and `std::array`
+
+* **Rulings (maintainer, 2026-12-31):** F2 is accepted; the golden archive tests leave out the archive header's library version; the scratch copies of FD and
+  F2 are deleted (`fd0_framework`, `fd0_skeleton`, `fd0_skeleton_build`, four local tags, F2's old library; the patch of FD0's sample stays in `framework-build/fd1`).
+* **Archives across Boost versions:** `lib/Support/archive_test_support.h` (`same_archive`, from cxx-python-skeleton) in `golden_archive_test.cc`, the same in
+  `swig_shelve_test.py`, where the archive can also be inside a pickle or the base64 text of a `.json`. The generator leaves a file alone that differs only there.
+* **"Before starting", counted in the tree:** `optional` in 10 files, all of them `stacked_pixel_range` and the RT's progress message, none of them serialized;
+  `array` in `Unit::base_unit_powers` (serialized) and `Constant::solar_distance_param`. Missing from the corpus and added with Boost's types first: a set
+  `optional<int>` and an array of 11 rationals. No code was unchecked before a dereference.
+* **Different from the plan:** the `double` typemap for size 7 isn't needed, `solar_distance_param` isn't in any `.i` file. `Unit.base_unit_powers` gave Python an
+  opaque pointer; it is a tuple of `fractions.Fraction` now, by a typemap in `unit.i`, not `std_array.i`, whose elements would have been opaque too.
+* `boost::none` stays in `lib/Lua/luabind_object.h`: luabind's own interface returns a `boost::optional`.

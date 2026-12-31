@@ -1,5 +1,6 @@
 #pragma once
 #include "double_with_unit.h"
+#include <array>
 namespace FullPhysics {
 /****************************************************************/ /**
 This class contains various constants. We have this in a separate
@@ -49,7 +50,7 @@ public:
   //-----------------------------------------------------------------------
   /// The polynomial used to find the distance to the sun
   //-----------------------------------------------------------------------
-  virtual boost::array<double, 7> solar_distance_param() const = 0;
+  virtual std::array<double, 7> solar_distance_param() const = 0;
 
 private:
   FP_SERIALIZABLE();

@@ -491,6 +491,10 @@ from the plan's table when the bindings change.
 * The SDK's CMake package asks only for Boost's `iostreams` and `serialization` libraries. A project that used
   `Boost::filesystem`, `Boost::date_time`, `Boost::system` or `Boost::timer` through `find_package(Refractor)` finds
   them itself.
+* C++: `stacked_pixel_range` and the message of `RadiativeTransfer::progress_display` are a `std::optional` (was `boost::optional`);
+  `Unit::base_unit_powers` and `Constant::solar_distance_param` return a `std::array` (was `boost::array`). A class that overrides one
+  of them changes its signature. Archives don't change.
+* `Unit.base_unit_powers` can be used from Python: a tuple of `fractions.Fraction` (it was an opaque pointer).
 * `rf.Time` can be compared, sorted and hashed by value. `GenericObjectMap[key]` raises `KeyError` for a missing key; it returned `None`. `Level1bCache.number_spectrometer()` is a method, as in the other
   `Level1b` classes. `MaxAPosteriori.averaging_kernel` is available in Python.
 

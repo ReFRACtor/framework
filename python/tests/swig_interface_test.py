@@ -15,8 +15,6 @@ def test_second_class():
     u = rf.Unit("m")
     assert u.conversion_to_si == approx(1.0)
     assert u.name == "m"
-    # Not working yet
-    #print u.base_unit_powers
 
 def test_header_only_class():
     '''Test handling of a class with a .h but not a .cc file. This is 

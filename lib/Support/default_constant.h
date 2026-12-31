@@ -77,11 +77,11 @@ public:
   //-----------------------------------------------------------------------
   /// The polynomial used to find the distance to the sun
   //-----------------------------------------------------------------------
-  boost::array<double, 7> solar_distance_param() const override
+  std::array<double, 7> solar_distance_param() const override
   {
-    const boost::array<double, 7> sdp = {{0.98334, -1.82823e-5, 2.30179e-6,
-                                          6.62402e-9, -1.33287e-10, 3.98445e-13,
-                                          -3.54239e-16}};
+    const std::array<double, 7> sdp = {{0.98334, -1.82823e-5, 2.30179e-6,
+                                        6.62402e-9, -1.33287e-10, 3.98445e-13,
+                                        -3.54239e-16}};
     return sdp;
   }
 

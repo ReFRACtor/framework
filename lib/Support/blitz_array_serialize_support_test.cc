@@ -1,5 +1,5 @@
 // Origin: plan FT4, FT4's general list (serialization support: Blitz
-// arrays of every order, boost::rational, optional, boost::array). The
+// arrays of every order, boost::rational, optional, std::array). The
 // classes' own round trips are in serialize_all_test.cc (FT3); these
 // are the free functions they rely on, through the polymorphic archive
 // the library writes with (blitz_array_serialize_support.cc instantiates
@@ -14,8 +14,9 @@
 #include "boost_rational_serialize_support.h"
 #include <boost/archive/polymorphic_text_iarchive.hpp>
 #include <boost/archive/polymorphic_text_oarchive.hpp>
-#include <boost/serialization/boost_array.hpp>
+#include <boost/serialization/array.hpp>
 #include <boost/serialization/optional.hpp>
+#include <array>
 #include <optional>
 #include <sstream>
 
@@ -187,7 +188,7 @@ BOOST_AUTO_TEST_CASE(rational_optional_array)
   BOOST_CHECK(round_trip(o) == o);
   BOOST_CHECK(!round_trip(none));
 
-  boost::array<double, 7> a = {{1, 2, 3, 4, 5, 6, 7}};
+  std::array<double, 7> a = {{1, 2, 3, 4, 5, 6, 7}};
   BOOST_CHECK(round_trip(a) == a);
 }
 

@@ -41,10 +41,9 @@ explain any difference from the committed `test/unit/data/expected/oss_interface
 taking the new one. Both sides call the same `liboss`; the test checks framework's wrapper against
 refractor-muses' `MusesOssHandle`.
 
-**The golden archives and Boost** (F1's phase end, 2026-12-27): each Boost release may raise the library version written
-in every archive (1.92 writes 20, 1.93 writes 21), so `golden_archive`'s byte comparison fails at the first build with
-the new one, and Python tests that write the same bytes with it. Before regenerating them (`ninja
-golden_archive_generator && ninja golden_archive_generate`), check that the old archives still read, and that the
-new ones differ only in that number (their XML forms are the same but for `version=`). Boost 1.93 also reports a damaged
-XML archive with another exception class (`xml_archive_exception`; `serialize_function.cc` knows both). After that,
-older Boost can't read the new files: the `minimums` configuration's Boost has to be at least the one that wrote them.
+**The golden archives and Boost** (F1's phase end, 2026-12-27; changed 2026-12-31): each Boost release may raise the library version
+written in every archive (1.92 writes 20, 1.93 writes 21). The golden archive tests leave that number out
+(`lib/Support/archive_test_support.h`, `swig_shelve_test.py`), and the generator leaves a file alone that differs only there, so a
+new Boost needs no new files: a failure is a real difference. Boost 1.93 also reports a damaged XML archive with another
+exception class (`xml_archive_exception`; `serialize_function.cc` knows both). Files regenerated for another reason with a newer
+Boost can't be read by an older one: the `minimums` configuration's Boost has to be at least the one that wrote them.
