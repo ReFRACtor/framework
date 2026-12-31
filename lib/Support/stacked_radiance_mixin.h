@@ -3,7 +3,7 @@
 #include "spectral_domain.h"
 #include "spectrum.h"
 #include <blitz/array.h>
-#include <boost/optional.hpp>
+#include <optional>
 
 namespace FullPhysics {
 
@@ -29,11 +29,11 @@ public:
   /// The range may well be empty if a band is not used at all.
   /// This is a useful edge case, but unfortunately blitz::Range does not
   /// support empty ranges. As a simple work around, we use the
-  /// boost::optional class to return a value only if the range is not
+  /// std::optional class to return a value only if the range is not
   /// empty.
   //-----------------------------------------------------------------------
 
-  virtual boost::optional<blitz::Range>
+  virtual std::optional<blitz::Range>
   stacked_pixel_range(int sensor_index) const;
 
   //-----------------------------------------------------------------------

@@ -6,7 +6,7 @@
 #include "spectrum.h"
 #include <blitz/array.h>
 #include <boost/shared_ptr.hpp>
-#include <boost/optional.hpp>
+#include <optional>
 
 namespace FullPhysics {
 /****************************************************************/ /**
@@ -63,10 +63,9 @@ public:
   }
 protected:
   static AccumulatedTimer timer;
-  boost::shared_ptr<ProgressDisplay>
-  progress_display(const blitz::Array<double, 1>& wn,
-                   boost::optional<std::string> message =
-                       boost::optional<std::string>()) const;
+  boost::shared_ptr<ProgressDisplay> progress_display(
+      const blitz::Array<double, 1>& wn,
+      std::optional<std::string> message = std::optional<std::string>()) const;
 private:
   FP_SERIALIZABLE();
 };

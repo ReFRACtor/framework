@@ -21,7 +21,7 @@ void StackedRadianceMixin::serialize(
 
 FP_IMPLEMENT(StackedRadianceMixin);
 
-boost::optional<Range>
+std::optional<Range>
 StackedRadianceMixin::stacked_pixel_range(int sensor_index) const
 {
   range_check(sensor_index, 0, num_channels());
@@ -34,9 +34,9 @@ StackedRadianceMixin::stacked_pixel_range(int sensor_index) const
   int nrow = spectral_domain(sensor_index).data().rows();
 
   if(nrow > 0) {
-    return boost::optional<Range>(Range(sind, sind + nrow - 1));
+    return std::optional<Range>(Range(sind, sind + nrow - 1));
   } else {
-    return boost::optional<Range>();
+    return std::optional<Range>();
   }
 }
 
@@ -46,7 +46,7 @@ Spectrum StackedRadianceMixin::radiance_all(bool skip_jacobian) const
   std::vector<Range> prall;
 
   for(int i = 0; i < num_channels(); ++i) {
-    boost::optional<Range> pr = stacked_pixel_range(i);
+    std::optional<Range> pr = stacked_pixel_range(i);
 
     if(pr) {
       sall.push_back(radiance(i, skip_jacobian));
@@ -119,7 +119,7 @@ SpectralDomain StackedRadianceMixin::spectral_domain_all() const
   std::vector<Range> prall;
 
   for(int i = 0; i < num_channels(); ++i) {
-    boost::optional<Range> pr = stacked_pixel_range(i);
+    std::optional<Range> pr = stacked_pixel_range(i);
 
     if(pr) {
       sall.push_back(spectral_domain(i));

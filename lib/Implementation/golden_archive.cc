@@ -21,6 +21,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 using namespace FullPhysics;
@@ -266,14 +267,14 @@ std::vector<GoldenEntry> member_entries()
   // The other member types with serialization support of their own.
   res.push_back(member_entry<boost::rational<int>>(
       "rational_int", [] { return boost::rational<int>(-3, 7); }));
-  res.push_back(member_entry<boost::optional<double>>(
-      "optional_double_set", [] { return boost::optional<double>(0.1); }));
-  res.push_back(member_entry<boost::optional<double>>(
-      "optional_double_empty", [] { return boost::optional<double>(); }));
-  res.push_back(member_entry<boost::optional<int>>(
-      "optional_int_empty", [] { return boost::optional<int>(); }));
-  res.push_back(member_entry<boost::optional<int>>(
-      "optional_int_set", [] { return boost::optional<int>(-3); }));
+  res.push_back(member_entry<std::optional<double>>(
+      "optional_double_set", [] { return std::optional<double>(0.1); }));
+  res.push_back(member_entry<std::optional<double>>(
+      "optional_double_empty", [] { return std::optional<double>(); }));
+  res.push_back(member_entry<std::optional<int>>(
+      "optional_int_empty", [] { return std::optional<int>(); }));
+  res.push_back(member_entry<std::optional<int>>(
+      "optional_int_set", [] { return std::optional<int>(-3); }));
   res.push_back(member_entry<boost::array<boost::rational<int>, 11>>(
       "array_rational_int_11", [] {
         boost::array<boost::rational<int>, 11> a;

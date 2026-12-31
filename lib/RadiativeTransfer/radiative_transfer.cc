@@ -37,7 +37,7 @@ REGISTER_LUA_END()
 //-----------------------------------------------------------------------
 boost::shared_ptr<ProgressDisplay>
 RadiativeTransfer::progress_display(const blitz::Array<double, 1>& wn,
-                                    boost::optional<std::string> message) const
+                                    std::optional<std::string> message) const
 {
   boost::shared_ptr<ProgressDisplay> res;
   if(wn.size() > 100 && Logger::stream()) {

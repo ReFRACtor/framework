@@ -186,7 +186,7 @@ blitz::Array<double, 2> ErrorAnalysis::averaging_kernel() const
 double ErrorAnalysis::residual_sum_sq(int Band) const
 {
   FeDisableException disable_fp;
-  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  std::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
   if(!pr) {
     return 0;
@@ -208,7 +208,7 @@ double ErrorAnalysis::residual_sum_sq(int Band) const
 double ErrorAnalysis::residual_mean_sq(int Band) const
 {
   FeDisableException disable_fp;
-  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  std::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
   if(!pr) {
     return 0;
@@ -224,7 +224,7 @@ double ErrorAnalysis::residual_mean_sq(int Band) const
 double ErrorAnalysis::reduced_chisq(int Band) const
 {
   FeDisableException disable_fp;
-  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  std::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
   if(!pr) {
     return 0;
@@ -247,7 +247,7 @@ double ErrorAnalysis::reduced_chisq(int Band) const
 double ErrorAnalysis::relative_residual_mean_sq(int Band) const
 {
   FeDisableException disable_fp;
-  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  std::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
 
   if(!pr) {
     return 0;

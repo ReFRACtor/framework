@@ -17,7 +17,7 @@ def test_gsl_bard():
 
 def test_fm(sample_forward_model):
     '''This illustrates our previous lack of support of 
-    boost::optional<blitz::Range> - fixed now'''
+    std::optional<blitz::Range> - fixed now'''
     assert sample_forward_model.stacked_pixel_range(0).first() == 0
     assert sample_forward_model.stacked_pixel_range(0).last() == 835
 

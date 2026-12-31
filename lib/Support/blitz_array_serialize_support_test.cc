@@ -16,6 +16,7 @@
 #include <boost/archive/polymorphic_text_oarchive.hpp>
 #include <boost/serialization/boost_array.hpp>
 #include <boost/serialization/optional.hpp>
+#include <optional>
 #include <sstream>
 
 using namespace FullPhysics;
@@ -182,7 +183,7 @@ BOOST_AUTO_TEST_CASE(rational_optional_array)
   BOOST_CHECK(round_trip(q) == q);
   BOOST_CHECK(round_trip(boost::rational<int>(0)) == boost::rational<int>(0));
 
-  boost::optional<double> o(2.5), none;
+  std::optional<double> o(2.5), none;
   BOOST_CHECK(round_trip(o) == o);
   BOOST_CHECK(!round_trip(none));
 

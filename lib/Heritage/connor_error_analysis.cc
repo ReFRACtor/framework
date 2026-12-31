@@ -32,7 +32,7 @@ ConnorErrorAnalysis::ConnorErrorAnalysis(
 double ConnorErrorAnalysis::reduced_chisq(int Band) const
 {
   FeDisableException disable_fp;
-  boost::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
+  std::optional<blitz::Range> pr = fm->stacked_pixel_range(Band);
   if(!pr || solver->residual().rows() == 0)
     return 0;
   return chisq_measure_norm(solver->residual()(*pr),

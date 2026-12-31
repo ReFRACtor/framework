@@ -52,7 +52,7 @@ public:
   %python_attribute(statevector_covariance, blitz::Array<double, 2>);
   %python_attribute_abstract(num_channels, int);
   virtual SpectralDomain spectral_domain(int sensor_index) const = 0;
-  boost::optional<blitz::Range> stacked_pixel_range(int sensor_index) const;
+  std::optional<blitz::Range> stacked_pixel_range(int sensor_index) const;
   virtual Spectrum radiance(int sensor_index, bool skip_jacobian = false)
     const = 0;
   virtual SpectralDomain spectral_domain_all() const;
