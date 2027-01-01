@@ -3780,3 +3780,11 @@ interpolated z matrix in `LRadRtBase`, and the arrays `OpticalProperties::set_wr
 Golden archives: 38 of the C++ ones and `python/pressure_sigma.json` regenerated, after a comparison as XML: 52 lines differ, each `is_const` from 0 to 1.
 The entries that depend on the machine, and the configuration fixtures, keep what they hold (an archive's own flag is read, so they load as before).
 Debug, clean, before the regeneration: only those 39 archives failed; no new warning, no clang-tidy finding.
+After the regeneration, on `3c98afc3`:
+
+* **Release:** 2793 Python tests passed, 101 skipped; **OSS:** 2792 passed, 102 skipped; the C++ suites pass in both.
+* **Numbers:** the eight example configurations against the library from before F3: difference exactly 0 in all eight.
+* **C++ coverage:** 94.6% of 27,004 hand-written lines (94.6% of 26,977 before). Measured with the C++ tests alone; the Python part wasn't run again.
+* **Sanitizers** (address and undefined behaviour, clean build): C++ suites pass, 2784 Python tests passed, 110 skipped, no report, no new warning.
+
+**F3 ends here and waits for the maintainer's review.** Proposed before F4: the parts of the first cheap bug-hunt round never run (listed above).
