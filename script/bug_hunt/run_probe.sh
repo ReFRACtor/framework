@@ -8,6 +8,8 @@ pre=
 [ -f "$BH_BUILD/test/pytest_wrap.sh" ] && pre=$(sed -n '/^export \(LD_PRELOAD\|ASAN\|UBSAN\|LSAN\)/p; /^# options, only in/,/^# No __pycache__/p' "$BH_BUILD/test/pytest_wrap.sh")
 bh_run bash -c "
   source '$BH_ENV_DIR/.pixi/envs/default/setup_fp_env.sh'
+  # the full ABSCO tables, which some builds are not set up with
+  export abscodir='${BH_ABSCO:-/data2/smythdata/Absco}'
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
   export PYTHONPATH=\$PYTHONPATH:$BH_REPO/python/tests\${BH_EXTRA_PYTHONPATH:+:\$BH_EXTRA_PYTHONPATH}
 $pre

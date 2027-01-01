@@ -7,12 +7,9 @@ maintainer at the end, then the fixes. Kit: `script/bug_hunt/` (from cxx-python-
 ## Where it stands (update this first when stopping)
 
 * Cores on frenchpeas, agreed with the other sessions: geocal 0-2, framework 3-8, MAIA 9-11, one heavy job each.
-* Running, in order: `queue.sh` (locale runs done; **valgrind** of all C++ suites, Release, `cxx_valgrind/summary.txt`); the argument probe beside it
-  (`typed_debug.log`, `typed_release.log`); then `queue2.sh` by itself: Python suite in the comma locale (`py_comma/log.txt`), gcc's extra warnings,
-  gcc's analyzer, cppcheck, clang's analyzer (`static/`).
-* Uncommitted in the tree: the kit; `snapshot_test_support.h` and `log_timing_test.cc` (test helpers that took the C locale's decimal point: keep);
-  `filtering_fstream.h` (`imbue(std::locale::classic())`: the trial fix of finding 2, built into `build-release`, not installed; a fix needs its test).
-* To do: read the results; the experiment of finding 5; valgrind and sanitizer runs of the probe (`BH_NAME=debug-asan ... --small`); the list.
+* **All runs are finished (11:02).** The findings are rows 328 to 336 of the progress log's bug list, given to the maintainer on 2027-01-01,
+  waiting for the ruling; then the fixes, then F4's rehearsal on a throwaway branch.
+* Uncommitted in the tree: `filtering_fstream.h` (`imbue(std::locale::classic())`), the trial fix of 330; it needs its test first.
 
 ## Findings so far
 
@@ -111,3 +108,14 @@ all the pixels its ILS reaches.
 Static tools: gcc's extra warnings (`-Wfloat-equal` 25 read one by one, `-Wdouble-promotion` 64: float ABSCO tables,
 `-Wuseless-cast`, `-Wextra-semi`, `-Wredundant-tags`: style) and cppcheck (45 lines: Blitz fills by comma, GSL
 allocations not checked for null, the timer that shares a pointer): no defect.
+
+clang's analyzer (157 warnings): no defect. 134 are padding in the generated interface types; 15 virtual calls in
+constructors (meant: the class's own version); `absco_aer.cc:406/447/488` "garbage value" assumes `itype_` changes
+between two lines; the two `strcpy` go to a buffer sized from the longest string. Left: gcc's analyzer (running since
+10:25), then the argument probe in the asan build, then the list for the maintainer.
+
+gcc's `-fanalyzer` with 3.5 GB a process: 226 of 318 files analyzed, 92 out of memory (clang's analyzer read those);
+3 reports (`hdf_file.cc:328`, `logger.h:63`, `output.cc:36`), all false. The probe in the asan build started 10:52.
+
+The probe in the asan build (17,174 calls, `typed_asan/`): 209 calls end the process, in 35 functions, all of them among the 59 above.
+Not covered by the probe: the functions of `typed_*/never_called.txt`, observers, `PyObject*` arguments.
