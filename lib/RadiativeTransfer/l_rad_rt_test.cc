@@ -657,6 +657,22 @@ BOOST_AUTO_TEST_CASE(plane_parallel_ps_serialization)
                                stokes_expect, 1e-6);
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
+{
+  Array<double, 1> wn(1);
+  wn = 13145.0;
+  for(int i : {-1, rt_first_order2->number_spectrometer()}) {
+    const std::string msg = "Value:           " + std::to_string(i);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt_first_order2->stokes(wn, i), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt_first_order2->stokes_and_jacobian(wn, i),
+                                   msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt_lrad_only->stokes(wn, i), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt_lrad_only->stokes_and_jacobian(wn, i),
+                                   msg);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 // --------- coxmunk ----------- //

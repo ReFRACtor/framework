@@ -212,6 +212,8 @@ bool ConnorSolver::solve(const blitz::Array<double, 1>& Initial_guess,
     // To aid in testing, save state if requested.
     if(first && !save_test_data_.empty()) {
       std::ofstream save(save_test_data_.c_str());
+      // The same numbers in every locale, as IfstreamCs reads them
+      save.imbue(std::locale::classic());
       save.precision(12);
       to_stream(save);
     }

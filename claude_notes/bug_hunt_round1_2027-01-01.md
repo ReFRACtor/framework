@@ -7,9 +7,8 @@ maintainer at the end, then the fixes. Kit: `script/bug_hunt/` (from cxx-python-
 ## Where it stands (update this first when stopping)
 
 * Cores on frenchpeas, agreed with the other sessions: geocal 0-2, framework 3-8, MAIA 9-11, one heavy job each.
-* **All runs are finished (11:02).** The findings are rows 328 to 336 of the progress log's bug list, given to the maintainer on 2027-01-01,
-  waiting for the ruling; then the fixes, then F4's rehearsal on a throwaway branch.
-* Uncommitted in the tree: `filtering_fstream.h` (`imbue(std::locale::classic())`), the trial fix of 330; it needs its test first.
+* **All runs are finished (11:02).** Findings: rows 328 to 336 of the progress log's bug list. 328 to 332 are fixed (the maintainer's
+  ruling, 2027-01-01), 328 and 329 on `maintain_1.12` too. 333 to 336 wait for the ruling; then F4's rehearsal on a throwaway branch.
 
 ## Findings so far
 

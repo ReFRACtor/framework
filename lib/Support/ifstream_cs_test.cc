@@ -1,4 +1,5 @@
 #include "ifstream_cs.h"
+#include "locale_test_support.h"
 #include "unit_test_support.h"
 #include <cstdio>
 #include <fstream>
@@ -61,6 +62,28 @@ BOOST_AUTO_TEST_CASE(comment_start_is_plain_text)
   while(in2 >> i)
     v.push_back(i);
   BOOST_CHECK_EQUAL(v.size(), 3u);
+  std::remove(fname.c_str());
+}
+
+// Origin: bug hunt round 1, bug list row 330
+BOOST_AUTO_TEST_CASE(decimal_comma_locale)
+{
+  // A data file is read the same whatever the program's locale is
+  std::string fname = "ifstream_cs_decimal_comma_test.txt";
+  {
+    std::ofstream out(fname);
+    out << "1.5 1234.25 # comment\n-2.5e-3\n";
+  }
+  {
+    const DecimalCommaLocale comma;
+    IfstreamCs in(fname);
+    double a = 0, b = 0, c = 0;
+    in >> a >> b >> c;
+    BOOST_CHECK(in);
+    BOOST_CHECK_EQUAL(a, 1.5);
+    BOOST_CHECK_EQUAL(b, 1234.25);
+    BOOST_CHECK_EQUAL(c, -2.5e-3);
+  }
   std::remove(fname.c_str());
 }
 

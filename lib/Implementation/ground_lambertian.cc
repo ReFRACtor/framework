@@ -161,6 +161,7 @@ GroundLambertian::albedo_covariance(const int sensor_index) const
 
 std::string GroundLambertian::state_vector_name_i(int i) const
 {
+  range_check(i, 0, number_params() * number_spectrometer());
   int b_idx = (i / number_params());
   int c_idx = i - number_params() * b_idx;
   return "Ground Lambertian " +

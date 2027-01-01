@@ -137,4 +137,16 @@ BOOST_AUTO_TEST_CASE(pressure_changed_alone)
   BOOST_CHECK_CLOSE(v2->volume_mixing_ratio(p600).value(), 2.0, 1e-10);
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_index)
+{
+  // Python can call these with any index
+  Array<double, 1> vmr(19);
+  vmr = 1e-4;
+  auto avmr = boost::make_shared<AbsorberVmrLevel>(pressure, vmr, "CO2");
+  for(int i : {-1, 19})
+    CHECK_THROW_EXCEPTION_CONTAINS(avmr->state_vector_name_i(i),
+                                   "Value:           " + std::to_string(i));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

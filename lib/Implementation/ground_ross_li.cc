@@ -118,6 +118,7 @@ const AutoDerivative<double> GroundRossLi::kgeo(int sensor_index) const
 
 std::string GroundRossLi::state_vector_name_i(int i) const
 {
+  range_check(i, 0, NUMBER_PARAMS * number_spectrometer());
   static const char* names[NUMBER_PARAMS] = {"Kiso", "Kvol", "Kgeo"};
   int b_idx = int(i / NUMBER_PARAMS);
   int c_idx = i - NUMBER_PARAMS * b_idx;

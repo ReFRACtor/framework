@@ -18,6 +18,18 @@ namespace {
 const double SSA_LIMIT = 0.9999999;
 }
 
+namespace {
+// Where the beam's secant (or a viewing one) is almost a layer's eigenvalue
+// the closed formulas lose their digits, the Jacobian's all of them. Closer
+// than taylor_small 2stream uses a series of this order. With 0 and 0, what
+// the interface starts with, it never does.
+void set_taylor_limits(Twostream_Lps_Master& Interface)
+{
+  Interface.taylor_order(3);
+  Interface.taylor_small(1e-4);
+}
+}
+
 template<class Archive>
 void TwostreamBrdfDriver::serialize(Archive& ar, const unsigned int version)
 {
@@ -58,6 +70,10 @@ template<class Archive>
 void TwostreamRtDriver::load([[maybe_unused]] Archive& ar,
                              [[maybe_unused]] const unsigned int version)
 {
+  // Archives from before the limits were set have 0
+  if(twostream_interface_->taylor_small() == 0)
+    set_taylor_limits(*twostream_interface_);
+
   // Link twostream interface brdf inputs to brdf interface
   twostream_interface_->brdf_f_0().reference(brdf_interface()->brdf_f_0());
   twostream_interface_->brdf_f().reference(brdf_interface()->brdf_f());
@@ -236,6 +252,7 @@ void TwostreamBrdfDriver::n_surface_wfs([[maybe_unused]] int n_wfs)
 
 bool TwostreamBrdfDriver::do_kparams_derivs(int kernel_index) const
 {
+  range_check(kernel_index, 0, twostream_brdf_->do_kparams_derivs().rows());
   return twostream_brdf_->do_kparams_derivs()(kernel_index);
 }
 
@@ -339,6 +356,8 @@ void TwostreamRtDriver::initialize_rt()
 
   // Set a value or divide by zeros will occur
   twostream_interface_->bvpscalefactor(1.0);
+
+  set_taylor_limits(*twostream_interface_);
 
   // 2stream guide says this:
   // For scattering applications, should be set to 0.5

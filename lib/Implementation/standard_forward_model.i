@@ -1,6 +1,7 @@
 %include "fp_common.i"
 %{
 #include "standard_forward_model.h"
+#include "fp_exception.h"
 #include "ils_instrument.h"
 #include "pressure.h"
 #include "spectrum.h"
@@ -68,9 +69,16 @@ public:
   // python. So just brute force a conversion.
   %extend {
     int _speceff_size() { return (int) $self->spectrum_effect().size(); }
-    int speceff_size2(int i) { return (int) $self->spectrum_effect()[i].size();}
+    int speceff_size2(int i) {
+      FullPhysics::range_check(i, 0, (int) $self->spectrum_effect().size());
+      return (int) $self->spectrum_effect()[i].size();
+    }
     boost::shared_ptr<SpectrumEffect> speceff_val(int i, int j)
-    {return $self->spectrum_effect()[i][j];}
+    {
+      FullPhysics::range_check(i, 0, (int) $self->spectrum_effect().size());
+      FullPhysics::range_check(j, 0, (int) $self->spectrum_effect()[i].size());
+      return $self->spectrum_effect()[i][j];
+    }
   }
   %pythoncode {
 @property

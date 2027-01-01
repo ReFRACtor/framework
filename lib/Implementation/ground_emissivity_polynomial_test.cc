@@ -226,4 +226,20 @@ BOOST_AUTO_TEST_CASE(coefficient_layout)
   }
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_index)
+{
+  // Python can call these with any index
+  Array<double, 2> coeffs(1, 2);
+  coeffs = 0.95, 1e-4;
+  Array<double, 1> ref(1);
+  ref = 900;
+  auto g = boost::make_shared<GroundEmissivityPolynomial>(
+      coeffs, ArrayWithUnit<double, 1>(ref, units::inv_cm),
+      std::vector<std::string>{"Channel_1"});
+  for(int i : {-1, 2})
+    CHECK_THROW_EXCEPTION_CONTAINS(g->state_vector_name_i(i),
+                                   "Value:           " + std::to_string(i));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

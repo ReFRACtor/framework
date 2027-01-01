@@ -398,6 +398,7 @@ double GroundBrdfSoil::kernel_value(int Sensor_index, double Sza, double Vza,
 
 std::string GroundBrdf::state_vector_name_i(int i) const
 {
+  range_check(i, 0, num_coeff * number_spectrometer());
   int b_idx = int(i / num_coeff);
   int c_idx = i - num_coeff * b_idx;
 

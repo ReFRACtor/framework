@@ -135,6 +135,7 @@ std::string AbsorberVmrLevel::state_vector_name_i(int coeff_idx) const
   // The same name in every locale, it is an identifier
   sv_name.imbue(std::locale::classic());
   if(coeff.rows() == press_grid.rows()) {
+    range_check(coeff_idx, 0, press_grid.rows());
     // Output the pressure associated with the retrieval value in millibars
     double press_val =
         coeff_pressure->pressure_grid(Pressure::NATIVE_ORDER)(coeff_idx)

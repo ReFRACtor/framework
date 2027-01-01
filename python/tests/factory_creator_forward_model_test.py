@@ -477,3 +477,19 @@ def test_oss_forward_model_creator_finds_components_by_object():
         rf.ArrayWithUnit_double_1(np.linspace(0.7, 2.1, 5), "micron"),
         np.full(5, 0.2), rf.StateMappingLinear())
     assert len(c.ground_flags([other])[1]) == 0
+
+
+# Origin: bug hunt round 1, bug list row 332: an index out of range read
+# beyond the end of the C++ vectors
+def test_spectrum_effect_bad_index(sample_forward_model):
+    fm = sample_forward_model
+    nchan = fm.speceff_size
+    neff = fm.speceff_size2(0)
+    for i in (-1, nchan):
+        with pytest.raises(RuntimeError, match="Out of range error"):
+            fm.speceff_size2(i)
+        with pytest.raises(RuntimeError, match="Out of range error"):
+            fm.speceff_val(i, 0)
+    for j in (-1, neff):
+        with pytest.raises(RuntimeError, match="Out of range error"):
+            fm.speceff_val(0, j)

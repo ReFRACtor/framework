@@ -137,4 +137,18 @@ BOOST_AUTO_TEST_CASE(state_vector_name_other_locale)
   BOOST_CHECK_EQUAL(n2, "Ground Lambertian Piecewise at 13000.25 " + u);
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_index)
+{
+  // Python can call these with any index
+  Array<double, 1> grid(2), values(2);
+  grid = 900, 1000;
+  values = 0.1, 0.2;
+  auto g = boost::make_shared<GroundLambertianPiecewise>(
+      ArrayWithUnit<double, 1>(grid, units::inv_cm), values);
+  for(int i : {-1, 2})
+    CHECK_THROW_EXCEPTION_CONTAINS(g->state_vector_name_i(i),
+                                   "Value:           " + std::to_string(i));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

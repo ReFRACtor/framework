@@ -307,6 +307,16 @@ BOOST_AUTO_TEST_CASE(covariance_of_part_of_the_parameters)
   BOOST_CHECK_MATRIX_CLOSE(g.brdf_covariance(1), e1);
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_index)
+{
+  // Python can call these with any index
+  const int n = brdf_soil->coefficient().rows();
+  for(int i : {-1, n})
+    CHECK_THROW_EXCEPTION_CONTAINS(brdf_soil->state_vector_name_i(i),
+                                   "Value:           " + std::to_string(i));
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_brdf_veg_config, BrdfVegConfigurationFixture)

@@ -265,7 +265,7 @@
 
 !  other help variables
 
-      INTEGER ::          N, IB, Q, M, NSTOKES_ACTUAL
+      INTEGER ::          N, N1, IB, Q, M, NSTOKES_ACTUAL
       INTEGER ::          K, KO1, K0, K1, K2
       INTEGER ::          I, J, O1, O2, OM, IR, IROW, IROW1, IROW_S, IROW1_S, C0, CM
       DOUBLE PRECISION :: L_BEAM, L_HOM_R, L_HOM_CR, H1R, H1I, REFL_B
@@ -511,8 +511,8 @@
 !  Copy for the single layer case
 
           IF ( NLAYERS .EQ. 1 ) THEN
-            DO N = 1, NTOTAL
-              SCOL2_SWF(N,Q) = COL2_SWF(N,Q)
+            DO N1 = 1, NTOTAL   ! ReFRACtor fix: the counter was N, the surface layer's index, which the next Q needs
+              SCOL2_SWF(N1,Q) = COL2_SWF(N1,Q)
             ENDDO
           ENDIF
 
@@ -673,8 +673,8 @@
 !  Copy for the single layer case
 
           IF ( NLAYERS .EQ. 1 ) THEN
-             DO N = 1, NTOTAL
-              SCOL2_SWF(N,Q) = COL2_SWF(N,Q)
+             DO N1 = 1, NTOTAL   ! ReFRACtor fix: the counter was N, the surface layer's index, which the next Q needs
+              SCOL2_SWF(N1,Q) = COL2_SWF(N1,Q)
             ENDDO
           ENDIF
 
@@ -1130,8 +1130,8 @@
 !  Copy for the single layer case
 
         IF ( NLAYERS_TEL .EQ. 1 ) THEN
-           DO N = 1, NSTKS_NSTRMS_2
-            SCOL2_SWF(N,Q) = COLTEL2_SWF(N,Q)
+           DO N1 = 1, NSTKS_NSTRMS_2   ! ReFRACtor fix: the counter was N, the last active layer's index, which the next Q needs
+            SCOL2_SWF(N1,Q) = COLTEL2_SWF(N1,Q)
           ENDDO
         ENDIF
 

@@ -22,6 +22,7 @@ protected:
   explicit FilteringOstream(const std::string& Fname)
     : std::ostream(&sb), f(Fname.c_str())
   {
+    imbue(std::locale::classic());
   }
 
   //-----------------------------------------------------------------------
@@ -56,6 +57,7 @@ protected:
   explicit FilteringIstream(const std::string& Fname)
     : std::istream(&sb), f(Fname.c_str())
   {
+    imbue(std::locale::classic());
   }
 
   //-----------------------------------------------------------------------

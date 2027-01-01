@@ -174,4 +174,14 @@ BOOST_AUTO_TEST_CASE(coefficient_layout)
   }
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_index)
+{
+  // Python can call these with any index
+  boost::shared_ptr<GroundRossLi> g = make_ground();
+  for(int i : {-1, 6})
+    CHECK_THROW_EXCEPTION_CONTAINS(g->state_vector_name_i(i),
+                                   "Value:           " + std::to_string(i));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

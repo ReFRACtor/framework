@@ -2,6 +2,7 @@
 #include "chisq_convergence.h"
 #include "connor_convergence.h"
 #include "model_measure_test_double.h"
+#include "locale_test_support.h"
 #include "unit_test_support.h"
 #include <cstdio>
 
@@ -552,6 +553,34 @@ BOOST_AUTO_TEST_CASE(save_test_data)
   Array<double, 2> ktkexpect(2, 2);
   ktkexpect = 6.25, 7.25, 7.25, 17.25;
   BOOST_CHECK_MATRIX_CLOSE_TOL(ktk, ktkexpect, 1e-9);
+  std::remove(fname.c_str());
+}
+
+// Origin: bug hunt round 1, bug list row 330
+BOOST_AUTO_TEST_CASE(save_test_data_decimal_comma)
+{
+  // The state is saved the same whatever the program's locale is, so that
+  // another program can read it
+  std::string fname = "connor_solver_save_test_data_comma.txt";
+  ConnorSolver cs(boost::make_shared<LinearCost>(),
+                  connor_conv(3, 1e-6, 10, 4, 1.0));
+  cs.save_test_data(fname);
+  Array<double, 1> xa, ig(2);
+  Array<double, 2> sa;
+  linear_apriori(xa, sa);
+  ig = xa;
+  {
+    const DecimalCommaLocale comma;
+    BOOST_CHECK(cs.solve(ig, xa, sa));
+  }
+  ConnorSolver cs2(boost::make_shared<LinearCost>(),
+                   connor_conv(3, 1e-6, 10, 4, 1.0));
+  Array<double, 1> dx;
+  Array<double, 2> ktk;
+  cs2.test_do_inversion(fname, dx, ktk);
+  Array<double, 1> dxexpect(2);
+  dxexpect = 0.5916849548890516 - 0.5, 1.976956839795172 - 1.5;
+  BOOST_CHECK_MATRIX_CLOSE_TOL(dx, dxexpect, 1e-9);
   std::remove(fname.c_str());
 }
 

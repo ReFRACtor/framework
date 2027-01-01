@@ -315,6 +315,7 @@ ArrayAd<double, 2> LsiRt::correction_only(const SpectralDomain& Spec_domain,
 void LsiRt::calc_correction(const SpectralDomain& Spec_domain, int Sensor_index,
                             bool Calc_jacobian, bool Skip_stokes_calc) const
 {
+  range_check(Sensor_index, 0, number_spectrometer());
   Range ra(Range::all());
   Array<double, 1> wn(Spec_domain.wavenumber());
 

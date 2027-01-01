@@ -30,6 +30,7 @@ std::string GroundLambertianPiecewise::sub_state_identifier() const
 
 std::string GroundLambertianPiecewise::state_vector_name_i(int i) const
 {
+  range_check(i, 0, spectral_points_.rows());
   return "Ground Lambertian Piecewise at " +
          std::format("{:.17g}", spectral_points_.value(i)) + " " +
          spectral_points_.units.name();

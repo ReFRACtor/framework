@@ -80,6 +80,16 @@ BOOST_AUTO_TEST_CASE(identifier)
   BOOST_CHECK_EQUAL(coxmunk->sub_state_identifier(), "ground/coxmunk");
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
+{
+  for(int i : {-1, 3}) {
+    const std::string msg = "Value:           " + std::to_string(i);
+    CHECK_THROW_EXCEPTION_CONTAINS(coxmunk->refractive_index(i), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(coxmunk->surface_parameter(13000, i), msg);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(ground_coxmunk_config, CoxmunkConfigurationFixture)

@@ -1,6 +1,7 @@
 #include "lsi_rt.h"
 #include "fp_logger.h"
 #include "lidort_fixture.h"
+#include "locale_test_support.h"
 #include "unit_test_support.h"
 #include "hdf_file.h"
 #include "snapshot_test_support.h"
@@ -428,6 +429,39 @@ BOOST_AUTO_TEST_CASE(results_are_copies)
   rt.stokes_and_jacobian(wn2, 0);
   BOOST_CHECK_MATRIX_CLOSE(s, s_before);
   BOOST_CHECK_MATRIX_CLOSE(j.value(), j_before);
+}
+
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
+{
+  HdfFile config(test_data_dir() + "lua/example_static_input.h5");
+  LsiRt rt(low_rt, high_rt, config);
+  Array<double, 1> wn(wn_grid(13145.0, 13145.04, 0.01));
+  for(int i : {-1, rt.number_spectrometer()}) {
+    const std::string msg = "Value:           " + std::to_string(i);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt.stokes(wn, i), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt.stokes_and_jacobian(wn, i), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(rt.correction_only(wn, i), msg);
+  }
+}
+
+// Origin: bug hunt round 1, bug list row 330
+BOOST_AUTO_TEST_CASE(text_configuration_decimal_comma)
+{
+  // The file is read the same whatever the program's locale is
+  {
+    std::ofstream out("lsi_rt_text_comma.txt");
+    out << "O2 2 0.5 1.25\nCO2 1 1234.5\nCO2 1 2.5\n";
+  }
+  add_file_to_cleanup("lsi_rt_text_comma.txt");
+  const auto text = [&] {
+    LsiRt rt(low_rt, high_rt, "lsi_rt_text_comma.txt");
+    Array<double, 1> wn(wn_grid(13145.0, 13145.04, 0.01));
+    return rt.reflectance(wn, 0, true).spectral_range().data().copy();
+  };
+  Array<double, 1> expect(text());
+  const DecimalCommaLocale comma;
+  BOOST_CHECK(all(text() == expect));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

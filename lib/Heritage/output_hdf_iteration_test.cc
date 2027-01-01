@@ -75,6 +75,10 @@ BOOST_AUTO_TEST_CASE(bigger_iterations)
   BOOST_CHECK_EQUAL(a_read.extent(fourthDim), 3);
   BOOST_CHECK_EQUAL(a_read(0, 0, 1, 2), 6);
   BOOST_CHECK_EQUAL(a_read(0, 1, 2, 2), 7);
+  // Origin: bug hunt round 1, bug list row 331. The elements the first
+  // iteration didn't have
+  for(int j = 0; j < 3; ++j)
+    BOOST_CHECK_EQUAL(a_read(0, 0, 2, j), 0);
 }
 
 // Origin: plan FT9 step 4c

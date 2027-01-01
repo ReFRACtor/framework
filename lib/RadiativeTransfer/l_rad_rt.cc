@@ -312,6 +312,7 @@ void LRadRtBase::setup_z_matrix_interpol(const double Wmin,
 
 void LRadRtBase::update_altitude(int sensor_index) const
 {
+  range_check(sensor_index, 0, sza.rows());
   if(sensor_index == alt_sensor_index_cache)
     return;
 
@@ -590,6 +591,7 @@ blitz::Array<double, 2>
 LRadRtFixedStokesCoefficient::stokes(const SpectralDomain& Spec_domain,
                                      int Sensor_index) const
 {
+  range_check(Sensor_index, 0, number_spectrometer());
   Array<double, 2> stokes = rt->stokes(Spec_domain, Sensor_index);
   Array<double, 1> wn(Spec_domain.wavenumber());
   for(int i = 0; i < wn.rows(); ++i) {
@@ -604,6 +606,7 @@ LRadRtFixedStokesCoefficient::stokes(const SpectralDomain& Spec_domain,
 ArrayAd<double, 2> LRadRtFixedStokesCoefficient::stokes_and_jacobian(
     const SpectralDomain& Spec_domain, int Sensor_index) const
 {
+  range_check(Sensor_index, 0, number_spectrometer());
   ArrayAd<double, 2> stokes =
       rt->stokes_and_jacobian(Spec_domain, Sensor_index);
   Array<double, 1> wn(Spec_domain.wavenumber());

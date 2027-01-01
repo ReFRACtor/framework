@@ -188,6 +188,10 @@ from the plan's table when the bindings change.
   with (`Lidort_Pars.maxlayers()`), and the `setup_height_grid` of the LIDORT, VLIDORT and first order drivers a
   height grid with no layers or more than that maximum, with a `RuntimeError` naming the number. These used to be
   taken, and the first use aborted (Debug) or wrote past the RT's arrays (an optimized build).
+* An index out of range raises a `RuntimeError` in `state_vector_name_i` of the ground classes and `AbsorberVmrLevel`,
+  `GroundCoxmunk.refractive_index` and `surface_parameter`, the `stokes` functions of `LsiRt` and
+  `LRadRtFixedStokesCoefficient`, `AbsorberAbsco.integrand` and `gravity_sublayer`, the 2stream BRDF driver's
+  `do_kparams_derivs`, and `StandardForwardModel`'s `speceff_size2` and `speceff_val`. It ended Python or read beyond the end of an array.
 * `AtmosphereStandard.column_optical_depth` and `AtmosphereLegacy.column_optical_depth` raise a `RuntimeError` for
   a gas the absorber doesn't have ("Gas named XX is not in the absorber") and for a spectrometer index out of range;
   both crashed (a Debug build aborted, an optimized one read outside the array).
@@ -550,6 +554,17 @@ Nothing in framework or refractor-muses used these, unless noted.
   pressure (and anything else that moves the pressure levels) was wrong: each level's temperature had a derivative
   of the profile's slope times the level's movement, where its value doesn't change. Now 0, as the value. Only a
   retrieval of the surface pressure together with one of these temperatures sees it.
+* `VlidortRt` (and the VLIDORT driver) with a single layer: the Jacobian with respect to the second and later surface
+  parameters was wrong, by more than 100% at an optical depth of 1 and by less than 0.01% at 0.01. Two or more layers
+  were right.
+* `TwostreamRt` (and `LsiRt` and `LRadRt` over it): the Jacobian was meaningless at a wavenumber where a layer's
+  eigenvalue almost equals the secant of the solar zenith angle. 2stream now uses its Taylor series there
+  (`taylor_order` 3, closer than `taylor_small` 1e-4; both were 0). Radiances change by about 1e-10. An archive
+  written before gets the new limits when it is read.
+* `OutputHdfIteration`: when an array grows from one iteration to the next, the elements the earlier iterations didn't
+  have are 0 in the file (an empty string for text). They were whatever was in memory.
+* Text data files (`IfstreamCs`) are read, and `ConnorSolver`'s test data is written, with a decimal point in every
+  C++ global locale. With a decimal comma the numbers were misread. Python's `locale.setlocale` never mattered.
 * `VlidortRt` (and the VLIDORT driver) with nstokes 4 and an aerosol: the element b2 of the scattering matrix had the
   wrong sign in one of its two places, (3,4), against VLIDORT's convention. V changes, and through it slightly I, Q and U.
   nstokes 1 and 3, and Rayleigh scattering alone, don't use b2.

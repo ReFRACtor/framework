@@ -350,6 +350,20 @@ BOOST_AUTO_TEST_CASE(settings_that_change_the_answer)
                                upper->h2o_vmr_sublayer().value.value(), 1e-14);
 }
 
+// Origin: bug hunt round 1, bug list row 332
+BOOST_AUTO_TEST_CASE(bad_sensor_index)
+{
+  auto a = boost::dynamic_pointer_cast<AbsorberAbsco>(config_absorber);
+  BOOST_REQUIRE(a);
+  for(int i : {-1, config_atmosphere->number_spectrometer()}) {
+    const std::string msg = "Value:           " + std::to_string(i);
+    CHECK_THROW_EXCEPTION_CONTAINS(a->integrand(12929.94, 50000, i, 0), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(
+        a->integrand_independent_wn(i, 0, DoubleWithUnit(50000, "Pa")), msg);
+    CHECK_THROW_EXCEPTION_CONTAINS(a->gravity_sublayer(i), msg);
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_FIXTURE_TEST_SUITE(absorber_absco_aer, TwoBroadenerConfigurationFixture)

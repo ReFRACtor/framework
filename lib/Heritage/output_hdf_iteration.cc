@@ -20,6 +20,7 @@ public:
   {
     TinyVector<int, D + 1> sz;
     bool incoming_smaller = false;
+    const TinyVector<int, D + 1> sz_old(data.shape());
     if(data.cols() == 0) {
       for(int i = 0; i < D - 1; ++i)
         sz[static_cast<unsigned int>(i + 2)] =
@@ -48,6 +49,16 @@ public:
       sz[1] = data.cols() + 1;
     }
     data.resizeAndPreserve(sz);
+    // resizeAndPreserve leaves the new elements unset. The earlier iterations
+    // have some where a dimension grew
+    for(int i = 2; i < D + 1; ++i) {
+      const unsigned int d_i = static_cast<unsigned int>(i);
+      if(sz[1] > 1 && sz[d_i] > sz_old[d_i]) {
+        TinyVector<int, D + 1> lower(0), upper(data.shape() - 1);
+        lower[d_i] = sz_old[d_i];
+        data(RectDomain<D + 1>(lower, upper)) = T();
+      }
+    }
 
     if(incoming_smaller) {
       // Match data portion that is only as

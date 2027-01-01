@@ -284,6 +284,7 @@ private:
   AutoDerivativeWithUnit<double> gravity_func(int Sensor_index,
                                               const DoubleWithUnit& P) const
   {
+    range_check(Sensor_index, 0, static_cast<int>(alt.size()));
     return alt[static_cast<std::size_t>(Sensor_index)]->gravity(
         AutoDerivativeWithUnit<double>(P.value, P.units));
   }

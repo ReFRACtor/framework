@@ -53,6 +53,7 @@ const AutoDerivative<double> GroundCoxmunk::windspeed() const
 
 double GroundCoxmunk::refractive_index(const int Spec_idx) const
 {
+  range_check(Spec_idx, 0, refractive_index_.rows());
   return refractive_index_(Spec_idx);
 }
 

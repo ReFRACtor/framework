@@ -663,4 +663,81 @@ BOOST_AUTO_TEST_CASE(intensity_unchanged_with_stokes_3)
   BOOST_CHECK_SMALL(r3(1), 1e-6);
   BOOST_CHECK_SMALL(r3(2), 1e-6);
 }
+
+// Origin: bug hunt round 1, bug list row 328
+// Checks the Jacobian by the three surface parameters against the finite
+// difference, for an atmosphere where the surface sees the scattering. Of
+// the nl layers the first Nlayer_no_scat don't scatter, which makes VLIDORT
+// solve the boundary value problem of the others only ("telescoped").
+void check_thick_surface_jacobian(int nl, int Nstokes, int Nlayer_no_scat = 0)
+{
+  const int nmom = 8;
+  const double zen = 60, sza = 65, azm = 20;
+  Array<double, 1> zen_a(1);
+  zen_a = zen;
+  VLidortRtDriver d(4, nmom, false, SpurrBrdfType::ROSSLI, zen_a, false,
+                    Nstokes);
+  auto& mbool = d.vlidort_interface()->vlidort_modin().mbool();
+  mbool.ts_do_deltam_scaling(false);
+  d.set_plane_parallel();
+  if(Nlayer_no_scat > 0) {
+    auto& fixin = d.vlidort_interface()->vlidort_fixin();
+    fixin.f_bool().ts_do_specialist_option_2(true);
+    fixin.cont().ts_nlayers_noms(Nlayer_no_scat);
+  }
+  Array<double, 1> heights(nl + 1);
+  for(int i = 0; i <= nl; ++i)
+    heights(i) = 100.0 * (nl - i) / nl;
+  ArrayAd<double, 1> od(nl, 1), ssa(nl, 1), surf(3, 3);
+  ArrayAd<double, 3> pf(nmom, nl, 6, 1);
+  od.value() = 1.0 / nl;
+  od.jacobian() = 0;
+  ssa.value() = 0.9;
+  ssa.jacobian() = 0;
+  pf.value() = 0;
+  pf.jacobian() = 0;
+  pf.value()(0, Range::all(), 0) = 1;
+  for(int m = 1; m < nmom; ++m)
+    pf.value()(m, Range::all(), 0) = (2 * m + 1) * std::pow(0.7, m);
+  surf.value() = 0.17, 0.08, 0.03;
+  surf.jacobian() = 0;
+  for(int i = 0; i < 3; ++i)
+    surf.jacobian()(i, i) = 1;
+  const auto refl = [&](const Array<double, 1>& s) {
+    return d.reflectance_calculate(heights, sza, azm, zen,
+                                   SpurrBrdfType::ROSSLI, s, od.value(),
+                                   ssa.value(), pf.value())(0);
+  };
+  Array<double, 1> r, jt;
+  Array<double, 3> ja;
+  Array<double, 2> js, jat;
+  d.reflectance_and_jacobian_calculate(heights, sza, azm, zen,
+                                       SpurrBrdfType::ROSSLI, surf, od, ssa, pf,
+                                       r, ja, js, jt, jat);
+  js.reference(js.copy());
+  for(int p = 0; p < 3; ++p) {
+    const double eps = 1e-4;
+    Array<double, 1> up(surf.value().copy()), down(surf.value().copy());
+    up(p) += eps;
+    down(p) -= eps;
+    BOOST_CHECK_CLOSE(js(p, 0), (refl(up) - refl(down)) / (2 * eps), 1e-3);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(surface_jacobian_fd_single_layer)
+{
+  for(int nstokes : {1, 3}) {
+    check_thick_surface_jacobian(1, nstokes);
+    check_thick_surface_jacobian(2, nstokes);
+  }
+}
+
+BOOST_AUTO_TEST_CASE(surface_jacobian_fd_single_active_layer)
+{
+  for(int nstokes : {1, 3}) {
+    check_thick_surface_jacobian(3, nstokes, 2); // one layer scatters
+    check_thick_surface_jacobian(3, nstokes, 1); // two do
+  }
+}
+
 BOOST_AUTO_TEST_SUITE_END()
