@@ -287,12 +287,11 @@ void OpticalProperties::set_wrt_rt(const ArrayAd<double, 1>& rayleigh_od,
   }
 
   // At rayleigh intermediate index the jacobian is the rayleigh jacobian itself
-  rayleigh_optical_depth_.value().reference(rayleigh_od.value());
-
   Array<double, 2> ray_jac(num_layers, num_interm_jac);
   ray_jac = 0.0;
   ray_jac(ra, rayleigh_jac_index) = 1.0;
-  rayleigh_optical_depth_.jacobian().reference(ray_jac);
+  rayleigh_optical_depth_.reference(
+      ArrayAd<double, 1>(rayleigh_od.value(), ray_jac));
 
   if(!rayleigh_od.is_constant()) {
     intermediate_jacobian_(ra, rayleigh_jac_index, ra) = rayleigh_od.jacobian();
@@ -305,13 +304,9 @@ void OpticalProperties::set_wrt_rt(const ArrayAd<double, 1>& rayleigh_od,
   // At each aerosol intermediate index the jacobian is the aerosol extinction optical depth jacobian
   // the scattering jacobian is not included to reduce the number of jacobians even if it reduces the
   // accuracy of the aerosol jacobians
-  aerosol_extinction_optical_depth_per_particle_.value().reference(
-      aerosol_ext_od.value());
-  aerosol_scattering_optical_depth_per_particle_.value().reference(
-      aerosol_sca_od.value());
-
-  Array<double, 3> aer_ext_jac(num_layers, num_aer, num_interm_jac);
-  Array<double, 3> aer_sca_jac(num_layers, num_aer, num_interm_jac);
+  // (without aerosols the arrays may have no layers either)
+  Array<double, 3> aer_ext_jac(aerosol_ext_od.rows(), num_aer, num_interm_jac);
+  Array<double, 3> aer_sca_jac(aerosol_sca_od.rows(), num_aer, num_interm_jac);
 
   aer_ext_jac = 0.0;
   aer_sca_jac = 0.0;
@@ -348,10 +343,10 @@ void OpticalProperties::set_wrt_rt(const ArrayAd<double, 1>& rayleigh_od,
     }
   }
 
-  aerosol_extinction_optical_depth_per_particle_.jacobian().reference(
-      aer_ext_jac);
-  aerosol_scattering_optical_depth_per_particle_.jacobian().reference(
-      aer_sca_jac);
+  aerosol_extinction_optical_depth_per_particle_.reference(
+      ArrayAd<double, 2>(aerosol_ext_od.value(), aer_ext_jac));
+  aerosol_scattering_optical_depth_per_particle_.reference(
+      ArrayAd<double, 2>(aerosol_sca_od.value(), aer_sca_jac));
 }
 
 int OpticalProperties::number_layers() const

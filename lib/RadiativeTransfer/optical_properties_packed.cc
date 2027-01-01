@@ -55,17 +55,17 @@ OpticalPropertiesPacked::OpticalPropertiesPacked(
   }
 
   int packed_idx = 0;
-  gas_optical_depth_per_layer_.value().reference(
-      packed_properties.value()(ra, packed_idx).copy());
-  gas_optical_depth_per_layer_.resize_number_variable(num_rt_var);
+  gas_optical_depth_per_layer_.reference(ArrayAd<double, 1>(
+      packed_properties.value()(ra, packed_idx).copy(), num_rt_var));
+  gas_optical_depth_per_layer_.jacobian() = 0;
   if(!packed_properties.is_constant()) {
     gas_optical_depth_per_layer_.jacobian()(ra, packed_idx) = 1.0;
   }
   packed_idx += 1;
 
-  rayleigh_optical_depth_.value().reference(
-      packed_properties.value()(ra, packed_idx).copy());
-  rayleigh_optical_depth_.resize_number_variable(num_rt_var);
+  rayleigh_optical_depth_.reference(ArrayAd<double, 1>(
+      packed_properties.value()(ra, packed_idx).copy(), num_rt_var));
+  rayleigh_optical_depth_.jacobian() = 0;
   if(!packed_properties.is_constant()) {
     rayleigh_optical_depth_.jacobian()(ra, packed_idx) = 1.0;
   }
@@ -73,10 +73,9 @@ OpticalPropertiesPacked::OpticalPropertiesPacked(
 
   if(num_aerosol > 0) {
     Range r_aer_ext(packed_idx, packed_idx + num_aerosol - 1);
-    aerosol_extinction_optical_depth_per_particle_.value().reference(
-        packed_properties.value()(ra, r_aer_ext).copy());
-    aerosol_extinction_optical_depth_per_particle_.resize_number_variable(
-        num_rt_var);
+    aerosol_extinction_optical_depth_per_particle_.reference(ArrayAd<double, 2>(
+        packed_properties.value()(ra, r_aer_ext).copy(), num_rt_var));
+    aerosol_extinction_optical_depth_per_particle_.jacobian() = 0;
     if(!packed_properties.is_constant()) {
       for(int aer_idx = 0; aer_idx < num_aerosol; aer_idx++) {
         aerosol_extinction_optical_depth_per_particle_.jacobian()(

@@ -234,6 +234,10 @@ from the plan's table when the bindings change.
 * `ArrayAd(value, jacobian)` (C++, and `ArrayAd_double_N(value, jacobian)` in Python) raises a `RuntimeError` when
   the jacobian's first extents aren't the value's shape (an empty jacobian, no variables, is still taken). It was
   accepted, and the object read or wrote outside the jacobian later.
+* An empty `ArrayAd()` (C++) is a constant: `is_constant()` is true, `number_variable()` is 0 (it was 1, with a
+  Jacobian of no rows) and the `const` `jacobian()` is empty. An archive written before keeps what it holds. Code
+  that fills one by setting `value()` and `jacobian()` directly has to assign or `reference` an
+  `ArrayAd(value, jacobian)` instead, or the Jacobian is ignored. `>>` always makes the array read not a constant.
 * `np.asarray(a)` of an `ArrayAd_double_1` to `_3` gives the object array of `AutoDerivativeDouble` again; it raised
   `AttributeError` (`np.object` is gone from numpy).
 * `ArrayAd_double_N` (and `ArrayAdWithUnit_double_N`) element access from Python, `a[i, j]`, `a[i, j] = x`, `read`

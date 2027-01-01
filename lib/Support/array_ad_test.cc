@@ -1,6 +1,7 @@
 #include "array_ad.h"
 #include "unit_test_support.h"
 #include "fp_exception.h"
+#include <sstream>
 
 using namespace FullPhysics;
 using namespace blitz;
@@ -36,6 +37,39 @@ BOOST_AUTO_TEST_CASE(io_test)
   ArrayAd<double, 1> adin;
   is >> adin;
   BOOST_CHECK_ARRAYAD_CLOSE(adin, ad);
+}
+
+// Origin: plan F3, ruling of 2026-12-30 (from Phase FD). An empty ArrayAd
+// said it had one variable.
+BOOST_AUTO_TEST_CASE(default_constructed)
+{
+  const ArrayAd<double, 1> e;
+  BOOST_CHECK_EQUAL(e.rows(), 0);
+  BOOST_CHECK_EQUAL(e.number_variable(), 0);
+  BOOST_CHECK(e.is_constant());
+  BOOST_CHECK_EQUAL(e.jacobian().size(), 0);
+  const ArrayAd<double, 3> e3;
+  BOOST_CHECK_EQUAL(e3.number_variable(), 0);
+
+  // It takes the variables of what it is given
+  ArrayAd<double, 1> a(2, 3);
+  a.value() = 1, 2;
+  a.jacobian() = 4;
+  ArrayAd<double, 1> b;
+  b = a;
+  BOOST_CHECK_EQUAL(b.number_variable(), 3);
+  BOOST_CHECK_ARRAYAD_CLOSE(b, a);
+  ArrayAd<double, 1> c;
+  c.resize(2, 3);
+  BOOST_CHECK_EQUAL(c.number_variable(), 3);
+
+  // Reading gives it the Jacobian in the text
+  std::stringstream s;
+  s << a;
+  ArrayAd<double, 1> d;
+  s >> d;
+  BOOST_CHECK_EQUAL(d.number_variable(), 3);
+  BOOST_CHECK_ARRAYAD_CLOSE(d, a);
 }
 
 // Origin: plan FT4, DR26 (design review 2026-12-07; bug 75 is one

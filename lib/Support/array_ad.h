@@ -143,7 +143,8 @@ public:
     if(is_const)
       jac = 0;
   }
-  ArrayAd() : val(0), jac(0, 1), is_const(false) {}
+  /// Empty, and a constant: there are no variables until it is given some
+  ArrayAd() : val(0), jac(0, 1), is_const(true) {}
   ArrayAd(int n1, int nvar)
     : val(n1), jac(n1, std::max(nvar, 1)), is_const(nvar == 0)
   {
@@ -457,6 +458,8 @@ public:
   friend std::istream& operator>>(std::istream& is, ArrayAd<T, D>& V)
   {
     is >> V.val >> V.jac;
+    // The text has the Jacobian but not if it is a constant
+    V.is_const = false;
     return is;
   }
 

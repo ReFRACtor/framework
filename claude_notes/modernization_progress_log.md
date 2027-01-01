@@ -3731,3 +3731,52 @@ compare them in turn. Whether the option stays is with the maintainer.
 * **Different from the plan:** the `double` typemap for size 7 isn't needed, `solar_distance_param` isn't in any `.i` file. `Unit.base_unit_powers` gave Python an
   opaque pointer; it is a tuple of `fractions.Fraction` now, by a typemap in `unit.i`, not `std_array.i`, whose elements would have been opaque too.
 * `boost::none` stays in `lib/Lua/luabind_object.h`: luabind's own interface returns a `boost::optional`.
+* **Debug, clean** (`05292836`): every step ok, 2796 passed and 98 skipped, no new warning, no clang-tidy finding, golden archives unchanged.
+* **A miss, found 2026-12-31 when the plan's steps were listed:** FB's first cheap round, due after FT8 and before F0 step 9, has no record as a step.
+  Done on the way: the suites under the sanitizers (each phase), the API compared by script (each phase), the review's waiting probes (F0 step 8b), and
+  the locale (review pass 1, bug 271, with `*_other_locale` tests). Not found in the notes or `script/bug_hunt`: the skeleton's kit with its planted
+  bugs, the suites under valgrind and all of them under a decimal-comma locale, the static tools not yet run, the check that expected values have a
+  recorded reason. For the maintainer at F3's review: do these before F4, whose conversion they are to be told apart from.
+
+### The phase-end checks (on `05292836`)
+
+| Configuration | C++ | Python | Other |
+|---|---|---|---|
+| debug (clean) | ok | 2796 passed, 98 skipped | all other steps ok |
+| release | ok | 2793, 101 | ok |
+| lua | ok | (not run in this configuration) | ok |
+| clang16 | ok | 2791, 103 | ok, no new warning |
+| nobindings | ok | (no bindings) | ok |
+| multiview | ok | 2789, 105 | ok |
+| minimums | ok | 2789, 105 | ok |
+| oss | ok | 2792, 102 | ok |
+| coverage | ok | 2789, 105 | no warnings baseline, as before |
+| asan (address, undefined) | ok | 2784, 110 | ok, no new warning, no sanitizer report |
+| newest (canary) | ok | 2789, 105 | ok: the archive tests pass with Boost 1.93 too |
+
+* **Long tests** (full ABSCO): 300 of 301 suites; `nonuniform_lsi_rt` fails as known (bug 124), the same 20 failed checks as at F2's end.
+* **Timings** (Release, before and after F3 in alternation, 4 runs, the best, in seconds): nothing got slower.
+
+  | Workload | Before | After |
+  |---|---|---|
+  | `standard_forward_model_timing/timing` | 33.35 | 33.54 |
+  | `l_rad_rt_lambertian/l_rad_timing` | 7.95 | 7.92 |
+  | `atmosphere_standard_jac/optical_depth_timing` | 4.90 | 4.85 |
+  | `ils_instrument_timing/timing` | 0.94 | 0.94 |
+  | `lidort_rt_lambertian_compare` | 0.75 | 0.75 |
+  | `absco_hdf/timing` | 0.46 | 0.46 |
+  | `connor_solver` | 0.31 | 0.31 |
+* **Numbers:** radiances and Jacobians of the eight example configurations (full ABSCO, Release), the library from before F3 against the one after:
+  difference exactly 0 in all eight.
+* **`.i` files changed by the phase:** `forward_model.i`, `observation_sv_imp_base.i`, `stacked_radiance_mixin.i` (the type's name) and `unit.i`
+  (`base_unit_powers`, the one change a Python user sees).
+
+### The last step: an empty `ArrayAd()` is a constant (ruled 2026-12-30)
+
+Missed until the phase-end checks were nearly over, found on reading the plan's open table again. `number_variable()` is 0 and `is_constant()` true
+(1 and false before). Four places had relied on it: `operator>>` (it doesn't read the flag; the Jacobian it had read would have been ignored), the
+interpolated z matrix in `LRadRtBase`, and the arrays `OpticalProperties::set_wrt_rt` and `OpticalPropertiesPacked` made by setting `value()` and
+`jacobian()` one by one. Test `array_ad/default_constructed`, which fails with the old header and without the `operator>>` part. In the release notes.
+Golden archives: 38 of the C++ ones and `python/pressure_sigma.json` regenerated, after a comparison as XML: 52 lines differ, each `is_const` from 0 to 1.
+The entries that depend on the machine, and the configuration fixtures, keep what they hold (an archive's own flag is read, so they load as before).
+Debug, clean, before the regeneration: only those 39 archives failed; no new warning, no clang-tidy finding.

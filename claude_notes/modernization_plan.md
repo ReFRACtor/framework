@@ -229,7 +229,7 @@ Q24 (conda package, wheel or both) is in no round: it is answered at the end of 
 | **From F1:** `UNUSED` in the docstrings of `check_all_baseline/swig_era/api_full.txt`; `pytest_wrap.sh` doesn't set `LUA_PATH` | F5 step 8 (the snapshot is replaced there); the first Python test that needs Lua |
 | **From F1:** licences of LIDORT, 2stream and `l_rad` | **Settled 2026-12-27** (the maintainer): LIDORT and 2stream GPL 3, `l_rad` framework's (`thirdparty/README.md`) |
 | **From F1:** "Porting refractor-muses" in `RELEASE_NOTES_2.0.md` is empty | The step that first breaks refractor-muses' code; at the latest F5's end (§9 has the list) |
-| **From FD:** an empty `ArrayAd()` has `number_variable() == 1` and isn't constant; make it 0 (ruled 2026-12-30) | A step of its own, before F4 (it changes archives, and the fixtures can't be regenerated in the window); proposed place: with F3, whose golden archives change anyway |
+| ~~**From FD:** an empty `ArrayAd()` has `number_variable() == 1` and isn't constant; make it 0 (ruled 2026-12-30)~~ | **Done 2026-12-31**, the last step of F3 (progress log) |
 | **From FD:** `AerosolOptical.pf_mom`'s plain-array overload | F5 step 5a |
 | **From FD:** test gaps: `PCARt` with a changed number of layers; nothing fails if the atmosphere isn't read at the start of a calculation; removing only the atmosphere from the state drops the ground's derivatives | FB's tests, or the first step that touches the code |
 | **From FD:** the geometry type for the RT drivers (review pass 1's decision 7) and the b2 sign fix, for James McDuffie | Maintainer |

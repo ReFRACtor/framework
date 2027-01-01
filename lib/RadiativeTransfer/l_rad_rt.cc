@@ -344,10 +344,11 @@ ArrayAd<double, 2> LRadRtBase::get_z_matrix(
   // If we aren't passed in intermediate variables to use by the LSI,
   // then we can use our interpolated value.
   if(!Opt_prop) {
-    zmat.value().reference((*zmat_interpolate)(Wn));
-
     if(l_zmat_interpolate)
-      zmat.jacobian().reference((*l_zmat_interpolate)(Wn));
+      zmat.reference(ArrayAd<double, 2>((*zmat_interpolate)(Wn),
+                                        (*l_zmat_interpolate)(Wn)));
+    else
+      zmat.reference(ArrayAd<double, 2>((*zmat_interpolate)(Wn)));
   } else {
     // l_rad fortran code expects there to be 6 scattering moments, so
     // ensure that this number is passed through regardless of the source data
