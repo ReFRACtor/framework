@@ -47,7 +47,9 @@ BOOST_FIXTURE_TEST_CASE(wall_clock_seconds, GlobalFixture)
   const std::string label = "Total Wall clock time:";
   const auto pos = log->res.find(label);
   BOOST_REQUIRE(pos != std::string::npos);
-  const double t = std::stod(log->res.substr(pos + label.size()));
+  std::istringstream is(log->res.substr(pos + label.size()));
+  double t = 0;
+  BOOST_REQUIRE(is >> t);
   BOOST_CHECK_GE(t, 0.3);
   BOOST_CHECK_LT(t, 60);
 }

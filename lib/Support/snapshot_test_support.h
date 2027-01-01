@@ -5,6 +5,7 @@
 #include <blitz/array.h>
 #include <sys/stat.h>
 #include <cerrno>
+#include <charconv>
 #include <cmath>
 #include <cstdlib>
 #include <format>
@@ -13,6 +14,7 @@
 #include <limits>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 //-----------------------------------------------------------------------
@@ -185,11 +187,16 @@ inline bool parse(std::istream& In, const std::string& Fname, Snapshot& S,
   while(std::getline(In, line)) {
     if(line.find_first_not_of(" \t\r") == std::string::npos)
       continue;
-    // istream can't read "nan" or "inf"; strtod can
-    char* end = nullptr;
-    S.data.push_back(std::strtod(line.c_str(), &end));
-    if(end == line.c_str() ||
-       std::string(end).find_first_not_of(" \t\r") != std::string::npos) {
+    // istream can't read "nan" or "inf", and strtod takes the decimal point
+    // of the C locale
+    const char* b = line.data() + line.find_first_not_of(" \t\r+");
+    const char* e = line.data() + line.size();
+    double v = 0;
+    const std::from_chars_result r = std::from_chars(b, e, v);
+    S.data.push_back(v);
+    if(r.ec != std::errc() ||
+       std::string_view(r.ptr, e).find_first_not_of(" \t\r") !=
+           std::string_view::npos) {
       Err = std::format("snapshot file {} has a line that isn't a number: {}",
                         Fname, line);
       return false;
