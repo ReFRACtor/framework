@@ -22,6 +22,12 @@ Fixes brought back from the development of 2.0. The numbers in parentheses are r
   Jacobian yet (31), and `FdForwardModel` with more than one element perturbed (121).
 * `VlidortRt` (and the VLIDORT driver) with a surface albedo of exactly 0: the Jacobian with respect to the albedo
   lacked the light scattered in the atmosphere before or after the surface. Radiances are unchanged (230).
+* `VlidortRt` (and the VLIDORT driver) with a single layer: the Jacobian with respect to the second and later surface
+  parameters was wrong, by more than 100% at an optical depth of 1 and by less than 0.01% at 0.01. Two or more layers
+  were right (328).
+* `TwostreamRt` (and `LsiRt`, `LRadRt` over it): the Jacobian was meaningless at a wavenumber where a layer's eigenvalue
+  almost equals the secant of the solar zenith angle. 2stream now uses its Taylor series there (order 3, closer than
+  1e-4). Radiances change by about 1e-10 (329).
 * A `StateMapping` other than the linear one was ignored by the cloud fraction, the 3D cloud effect, the fluorescence,
   the Coxmunk ground and the Raman scale factor (117, 122), and by `DispersionPolynomial`'s constructor with a `Unit`
   (191). `GroundPiecewise` left out points with a mapping that changes the size (192).

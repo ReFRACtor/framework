@@ -795,6 +795,83 @@ BOOST_AUTO_TEST_CASE(valgrind_problem)
     if(std::isnan(jac_surf_param(i, 0)))
       std::cerr << "Nan at jac_surf_param(" << i << ")\n";
 }
+// Origin: bug hunt round 1, bug list row 329
+BOOST_AUTO_TEST_CASE(jacobian_near_resonance)
+{
+  // With the secant of the solar zenith angle almost equal to a layer's
+  // eigenvalue the closed formulas subtract almost equal numbers, and
+  // 2stream has to use its Taylor series. Compare the Jacobian with the
+  // finite difference of the radiance, which has no such problem.
+  const int nlayer = 2;
+  TwostreamRtDriver d(nlayer, LAMBERTIAN, false);
+  d.twostream_interface()->do_plane_parallel(true);
+  Range all = Range::all();
+  Array<double, 1> heights(nlayer + 1);
+  heights = 100, 50, 0;
+  ArrayAd<double, 1> od(nlayer, 2), ssa(nlayer, 2), surf(1, 2);
+  ArrayAd<double, 3> pf(3, nlayer, 1, 2);
+  od.value() = 0.3, 0.5;
+  ssa.value() = 0.5, 0.45;
+  od.jacobian() = 0;
+  ssa.jacobian() = 0;
+  od.jacobian()(all, 0) = 1;
+  ssa.jacobian()(all, 1) = 1;
+  surf.value() = 0.2;
+  surf.jacobian() = 0;
+  pf.value() = 0;
+  pf.jacobian() = 0;
+  pf.value()(0, all, 0) = 1;
+  pf.value()(1, all, 0) = 0.9;
+  // The first layer's eigenvalue for the stream at 0.5, azimuth average
+  const double w = 0.5, mu = 0.5;
+  const double eigenvalue =
+      std::sqrt((1 - w) * (1 - w * 0.9 * mu * mu)) / mu;
+  for(double delta : {1e-12, 1e-10, 1e-8, 1e-6, 1e-5}) {
+    const double sza =
+        std::acos(1 / (eigenvalue * (1 + delta))) * 180 / OldConstant::pi;
+    const auto refl = [&](const Array<double, 1>& o, const Array<double, 1>& s) {
+      return d.reflectance_calculate(heights, sza, 10, 20,
+                                     LAMBERTIAN, surf.value(), o,
+                                     s, pf.value())(0);
+    };
+    Array<double, 1> r, jt;
+    Array<double, 3> ja;
+    Array<double, 2> js, jat;
+    d.reflectance_and_jacobian_calculate(heights, sza, 10, 20,
+                                         LAMBERTIAN, surf, od,
+                                         ssa, pf, r, ja, js, jt, jat);
+    ja.reference(ja.copy());
+    const double eps = 1e-4;
+    for(int i = 0; i < nlayer; ++i) {
+      Array<double, 1> up(od.value().copy()), down(od.value().copy());
+      up(i) += eps;
+      down(i) -= eps;
+      BOOST_CHECK_CLOSE(
+          ja(0, i, 0),
+          (refl(up, ssa.value()) - refl(down, ssa.value())) / (2 * eps), 1e-3);
+      up = ssa.value();
+      down = ssa.value();
+      up(i) += eps;
+      down(i) -= eps;
+      BOOST_CHECK_CLOSE(
+          ja(1, i, 0),
+          (refl(od.value(), up) - refl(od.value(), down)) / (2 * eps), 1e-3);
+    }
+  }
+}
+
+// Origin: bug hunt round 1, bug list row 329
+BOOST_AUTO_TEST_CASE(old_archive_gets_taylor_limits)
+{
+  // An archive from before the limits were set has 0 and 0
+  auto d = boost::make_shared<TwostreamRtDriver>(2, LAMBERTIAN, false);
+  d->twostream_interface()->taylor_order(0);
+  d->twostream_interface()->taylor_small(0);
+  auto r = serialize_read_string<TwostreamRtDriver>(serialize_write_string(d));
+  BOOST_CHECK_EQUAL(r->twostream_interface()->taylor_order(), 3);
+  BOOST_CHECK_EQUAL(r->twostream_interface()->taylor_small(), 1e-4);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 //=======================================================================
