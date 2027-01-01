@@ -1,7 +1,7 @@
 # ReFRACtor framework: modernization plan
 
 **Date:** 2026-11-10, last revised 2026-12-31. **Branch:** `develop_2_0` (cut from `master` at `0521a2dd` as `develop_9_0`, renamed on 2026-11-22; the commits since then are this plan and the notes, the merge of the `rifle` branch on 2026-11-20, `d7ddc15c`, and the merge of `master` at release 1.12.0, `4519caea`, on 2026-11-22).
-**Status (2026-12-31): Phase F2 is accepted by the maintainer; Phase F3 is done and waits for the maintainer's review** (progress log, "2026-12-30: Phase F2" and "2026-12-31: Phase F3").
+**Status (2027-01-01): Phases F2 and F3 are accepted by the maintainer; the missing parts of the first cheap bug-hunt round (FB) are running, before F4** (progress log, "2026-12-30: Phase F2" and "2026-12-31: Phase F3").
 **Status (2026-12-29), kept: Phase F1 is done and accepted by the maintainer; review pass 1 is done and accepted by the
 maintainer; Phase FD is running** (`review_pass1_2026_12/ANALYSIS.md`, all 14 decisions ruled and carried out; the results in the progress log, "2026-12-29"). F1's handoff note is
 `f1_handoff_2026-12-27.md` (where things stand, the results of the phase-end checks, the queue, the questions). Every
@@ -128,7 +128,7 @@ pass (geocal's suggestion, approved the same day; `lib/Support/archive_test_supp
 
 **Next** (from §4): review pass 1 is done (2026-12-29); Phase FD (FD0's sample first; no last backport
 batch for F1's bugs, ruled 2026-12-28: 66, 84, 106 and 211 stay out of `maintain_1.12`; review pass 1's own backports, ruled
-the same day, are decision 1 of `review_pass1_2026_12/ANALYSIS.md`); F2 is done (2026-12-30) and accepted; F3 is done (2026-12-31) and waits for review.
+the same day, are decision 1 of `review_pass1_2026_12/ANALYSIS.md`); F2 is done (2026-12-30) and accepted; F3 is done (2026-12-31) and accepted (2027-01-01); then the missing parts of FB's first cheap round (ruled the same day), then F4.
 
 **The record of the end of F0 (2026-12-12), kept.**
 
